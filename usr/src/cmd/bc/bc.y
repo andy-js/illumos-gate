@@ -38,8 +38,15 @@
 #include <signal.h>
 
 static void getout(int)	__NORETURN;
+static void checkbuffer(void);
 static int *bundle(int, ...);
 static void usage(void);
+static int *getf(char *);
+static int *geta(char *);
+static void output(int *);
+static void conout(int *, char *);
+static void pp(int *);
+static void tp(int *);
 
 int	cpeek(char, int, char, int, char);
 int	yyerror(const char *);
@@ -916,7 +923,6 @@ bundle(int i, ...)
 		*b_sp_nxt++ = va_arg(ap, int);
 	}
 	* b_sp_nxt++ = 0;
-	yyval.iptr = q;
 	va_end(ap);
 	return (q);
 }
@@ -934,7 +940,7 @@ routput(int *p)
 		printf((char *)p);	 /* character string */
 }
 
-void
+static void
 output(int *p)
 {
 	routput(p);
@@ -945,7 +951,7 @@ output(int *p)
 	crs = rcrs;
 }
 
-void
+static void
 conout(int *p, char *s)
 {
 	printf("[");
@@ -986,24 +992,20 @@ checkbuffer(void)
 	}
 }
 
-void
+static void
 pp(int *s)
 {
 	/* puts the relevant stuff on pre and post for the letter s */
 
-	(void) bundle(3, "S", s, pre);
-	pre = yyval.iptr;
-	(void) bundle(4, post, "L", s, "s.");
-	post = yyval.iptr;
+	pre = bundle(3, "S", s, pre);
+	post = bundle(4, post, "L", s, "s.");
 }
 
-void
+static void
 tp(int *s)
 {		/* same as pp, but for temps */
-	bundle(3, "0S", s, pre);
-	pre = yyval.iptr;
-	bundle(4, post, "L", s, "s.");
-	post = yyval.iptr;
+	pre = bundle(3, "0S", s, pre);
+	post = bundle(4, post, "L", s, "s.");
 }
 
 void
@@ -1036,15 +1038,17 @@ getout(int code)
 	printf("q");
 	(void) fflush(stdout);
 	exit(code);
+	/* NOTREACHED */
+	__builtin_unreachable();
 }
 
-int *
+static int *
 getf(char *p)
 {
 	return ((int *) &funtab[2*(*p -0141)]);
 }
 
-int *
+static int *
 geta(char *p)
 {
 	return ((int *) &atab[2*(*p - 0141)]);

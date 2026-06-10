@@ -25,6 +25,9 @@ struct	subcmd *last_sc;
 
 static void append(char *label, struct namelist *files, char *stamp,
     struct subcmd *subcmds);
+static struct namelist *dupnl(struct namelist *);
+void insert(char *label, struct namelist *files, struct namelist *hosts,
+    struct subcmd *subcmds);
 int yyerror(const char *s);
 
 %}

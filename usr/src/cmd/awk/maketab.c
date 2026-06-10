@@ -161,14 +161,13 @@ main(int argc, char *argv[])
 	i = 0;
 	while (fgets(buf, sizeof (buf), fp) != NULL) {
 		n = sscanf(buf, "%1c %s %s %d", &c, def, name, &tok);
-		if (c != '#' || (n != 4 && strcmp(def, "define") != 0)) {
-			/* not a valid #define */
+		if (c != '#' || strcmp(def, "define") != 0 || n != 4) {
+			/* not a valid #define with a numeric value */
 			continue;
 		}
 		if (tok < FIRSTTOKEN || tok > LASTTOKEN) {
-			fprintf(stderr, gettext("maketab funny token %d %s\n"),
-			    tok, buf);
-			exit(1);
+			/* not a parser token; skip it */
+			continue;
 		}
 		names[tok-FIRSTTOKEN] = (char *)malloc(strlen(name)+1);
 		strcpy(names[tok-FIRSTTOKEN], name);

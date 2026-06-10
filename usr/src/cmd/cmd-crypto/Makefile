@@ -29,8 +29,11 @@ SUBDIRS1 = \
 	digest \
 	elfsign \
 	kmfcfg \
-	pktool \
-	tpmadm
+	pktool
+
+# tpmadm requires TrouSerS (libtss) headers; only build on Solaris/illumos hosts
+SUBDIRS1_SunOS =	tpmadm
+SUBDIRS1_Linux =	tpmadm
 
 SUBDIRS2 = \
 	etc \
@@ -44,11 +47,11 @@ _msg:=          TARGET= _msg
 
 .KEEP_STATE:
 
-all clean clobber _msg: $(SUBDIRS1) $($(MACH)_SUBDIRS)
+all clean clobber _msg: $(SUBDIRS1) $(SUBDIRS1_$(BUILD_OS)) $($(MACH)_SUBDIRS)
 
-install: $(SUBDIRS1) $(SUBDIRS2) $($(MACH)_SUBDIRS)
+install: $(SUBDIRS1) $(SUBDIRS1_$(BUILD_OS)) $(SUBDIRS2) $($(MACH)_SUBDIRS)
 
-$(SUBDIRS1) $(SUBDIRS2) $($(MACH)_SUBDIRS) : FRC
+$(SUBDIRS1) $(SUBDIRS1_SunOS) $(SUBDIRS1_Linux) $(SUBDIRS2) $($(MACH)_SUBDIRS) : FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:
