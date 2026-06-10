@@ -198,7 +198,6 @@ COMMON_SUBDIRS=		\
 	growfs		\
 	grpck		\
 	gss		\
-	hal		\
 	halt		\
 	head		\
 	hostid		\
@@ -357,9 +356,7 @@ COMMON_SUBDIRS=		\
 	rm		\
 	rmdir		\
 	rmformat	\
-	rmmount		\
 	rmt		\
-	rmvolmgr	\
 	roles		\
 	rpcbind		\
 	rpcgen		\
@@ -449,8 +446,6 @@ COMMON_SUBDIRS=		\
 	varpd		\
 	vgrind		\
 	vi		\
-	volcheck	\
-	volrmmount	\
 	vrrpadm		\
 	vscan		\
 	vt		\
@@ -688,8 +683,6 @@ MSGSUBDIRS=		\
 	rm		\
 	rmdir		\
 	rmformat	\
-	rmmount		\
-	rmvolmgr	\
 	sasinfo		\
 	sbdadm		\
 	scadm		\
@@ -733,8 +726,6 @@ MSGSUBDIRS=		\
 	valtools	\
 	vgrind		\
 	vi		\
-	volcheck	\
-	volrmmount	\
 	vrrpadm		\
 	vscan		\
 	w		\
@@ -806,9 +797,15 @@ _dc :=		TARGET = _dc
 
 .KEEP_STATE:
 
-SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS)
+# Packages requiring dbus-glib; only available on Solaris/illumos and Linux hosts
+DBUS_SUBDIRS_SunOS =	hal rmmount rmvolmgr volcheck volrmmount
+DBUS_SUBDIRS_Linux =	hal rmmount rmvolmgr volcheck volrmmount
+DBUS_MSGSUBDIRS_SunOS =	rmmount rmvolmgr volcheck volrmmount
+DBUS_MSGSUBDIRS_Linux =	rmmount rmvolmgr volcheck volrmmount
 
-.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(AUDITSUBDIRS)
+SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS))
+
+.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AUDITSUBDIRS)
 
 all install clean clobber: $(FIRST_SUBDIRS) .WAIT $(SUBDIRS) \
 	$(AUDITSUBDIRS)
@@ -828,7 +825,7 @@ check:
 # some level of parallelization, causing some of the _dc objects
 # not to be built.
 #
-_msg: $(MSGSUBDIRS) $($(MACH)_MSGSUBDIRS) .WAIT _dc
+_msg: $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $($(MACH)_MSGSUBDIRS) .WAIT _dc
 
 _dc: $(DCSUBDIRS)
 
@@ -840,7 +837,8 @@ ast:	isaexec
 print:	lp
 fmt:	mailx
 
-$(FIRST_SUBDIRS) $(SUBDIRS) $(AUDITSUBDIRS): FRC
+$(FIRST_SUBDIRS) $(SUBDIRS) $(DBUS_SUBDIRS_SunOS) $(DBUS_SUBDIRS_Linux) \
+$(AUDITSUBDIRS): FRC
 		cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

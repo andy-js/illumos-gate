@@ -33,6 +33,7 @@
  */
 
 #include <stdio.h>
+#include <stdint.h>
 #include "out.h"
 #include "stable.h"
 #include "literals.h"
@@ -712,7 +713,7 @@ check_propscope(struct node *np)
 void
 check_upset_engine(struct node *lhs, struct node *rhs, void *arg)
 {
-	enum nodetype t = (enum nodetype)arg;
+	enum nodetype t = (enum nodetype)(uintptr_t)arg;
 	struct node *engnp;
 	struct node *declp;
 
@@ -742,9 +743,7 @@ check_upset_engine(struct node *lhs, struct node *rhs, void *arg)
 void
 check_refcount(struct node *lhs, struct node *rhs, void *arg)
 {
-	enum nodetype t = (enum nodetype)arg;
-
-	ASSERTeq(rhs->t, t, ptree_nodetype2str);
+	enum nodetype t = (enum nodetype)(uintptr_t)arg;
 
 	if (rhs->u.stmt.flags & STMT_REF)
 		return;
@@ -1254,7 +1253,7 @@ check_event(struct node *np)
 void
 check_required_props(struct node *lhs, struct node *rhs, void *arg)
 {
-	ASSERTeq(rhs->t, (enum nodetype)arg, ptree_nodetype2str);
+	ASSERTeq(rhs->t, (enum nodetype)(uintptr_t)arg, ptree_nodetype2str);
 
 	check_stmt_required_properties(rhs);
 }

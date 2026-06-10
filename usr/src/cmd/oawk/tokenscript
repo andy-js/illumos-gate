@@ -1,5 +1,7 @@
 e awk.h
-g/#ident	"%Z%%M%	%I%	%E% SMI"/p
+v/define/d
+g/YYTOKENTYPE/d
+g/YYSTYPE_IS_DECLARED/d
 1,$s/# *define *//
 1,$s/^/"/
 1,$s/ /", /

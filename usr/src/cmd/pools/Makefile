@@ -29,7 +29,11 @@ SVCMETHOD=	svc-pools
 
 include ../Makefile.cmd
 
-SUBDIRS=	pooladm poolbind poolcfg poolstat poold
+SUBDIRS=	pooladm poolbind poolcfg poolstat
+
+# poold requires JNI (Java Native Interface) headers; only available on illumos
+SUBDIRS_SunOS =	poold
+SUBDIRS_Linux =	poold
 
 ROOTMANIFESTDIR=	$(ROOTSVCSYSTEM)
 
@@ -44,13 +48,13 @@ $(ROOTMANIFEST):=	FILEMODE= 444
 
 .KEEP_STATE:
 
-all lint clean clobber _msg: $(SUBDIRS)
+all lint clean clobber _msg: $(SUBDIRS) $(SUBDIRS_$(BUILD_OS))
 
-install: $(SUBDIRS) $(ROOTMANIFEST) $(ROOTSVCMETHOD)
+install: $(SUBDIRS) $(SUBDIRS_$(BUILD_OS)) $(ROOTMANIFEST) $(ROOTSVCMETHOD)
 
 check:	$(CHKMANIFEST)
 
-$(SUBDIRS): FRC
+$(SUBDIRS) $(SUBDIRS_SunOS) $(SUBDIRS_Linux): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

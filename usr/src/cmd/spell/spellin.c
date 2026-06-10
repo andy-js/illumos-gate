@@ -32,6 +32,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <locale.h>
+#if defined(__APPLE__)
+/* gettext/textdomain are not in macOS locale.h; stub for native build tools */
+#define textdomain(x)	((void)0)
+#define gettext(x)	(x)
+#endif
 #include "hash.h"
 #include "huff.h"
 

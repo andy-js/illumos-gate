@@ -28,7 +28,9 @@
  */
 
 #include <stdio.h>
+#ifndef __APPLE__
 #include <fm/fmd_api.h>
+#endif
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdarg.h>

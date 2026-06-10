@@ -38,7 +38,7 @@
 
 %start itm_def
 
-%union		yystacktype
+%union
 {
 	int		intval;
 

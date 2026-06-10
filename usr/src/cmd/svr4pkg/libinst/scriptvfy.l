@@ -38,6 +38,21 @@
 #undef	input
 #undef	unput
 FILE *scr_fp;
+
+/*
+ * Old-style lex pushback buffer variables that modern flex doesn't generate.
+ * Needed by the input() macro below.
+ */
+#define	YYNEEDUNPUT	256
+static int	yytchar;
+static char	yysbuf[YYNEEDUNPUT];
+static char	*yysptr = yysbuf;
+
+/* U(x) converts to unsigned char value (provided by Solaris lex, define here) */
+#ifndef U
+#define	U(x)	((x) & 0377)
+#endif
+
 #define	input()		(((yytchar=yysptr>yysbuf?U(*--yysptr):getc(scr_fp))==10?(yylineno++,yytchar):yytchar)==EOF?0:yytchar)
 #define	unput(p)	ungetc(p, scr_fp)
 
