@@ -29,6 +29,22 @@
 
 #include <sys/types.h>
 #include <sys/time.h>	/* for hrtime_t */
+#ifdef __APPLE__
+/*
+ * macOS does not provide hrtime_t or gethrtime().
+ * hrtime_t is a signed 64-bit nanosecond counter; use clock_gettime(CLOCK_MONOTONIC).
+ */
+#include <stdint.h>
+#include <time.h>
+typedef int64_t hrtime_t;
+static inline hrtime_t
+gethrtime(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ((hrtime_t)ts.tv_sec * 1000000000LL + ts.tv_nsec);
+}
+#endif	/* __APPLE__ */
 #include <strings.h>
 #include "stats.h"
 #include "alloc.h"
