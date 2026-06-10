@@ -39,8 +39,17 @@ SRCS = $(LOCALOBJS:.o=.c) $(COMMONSRCS)
 
 CPPFLAGS += $(BASECPPFLAGS) -I../../esc/common
 CFLAGS += -DESC
-LDLIBS = -lumem
-NATIVE_LIBS = libumem.so libc.so
+# On Darwin, libumem is not available; the eversholt esc tool uses umem
+# only for its enhanced malloc/free debugging, which the system allocator
+# can substitute.
+LDLIBS_SunOS =	-lumem
+LDLIBS_Linux =	-lumem
+LDLIBS_Darwin =
+LDLIBS = $(LDLIBS_$(BUILD_OS))
+NATIVE_LIBS_SunOS =	libumem.so libc.so
+NATIVE_LIBS_Linux =	libumem.so libc.so
+NATIVE_LIBS_Darwin =	libc.so
+NATIVE_LIBS = $(NATIVE_LIBS_$(BUILD_OS))
 
 all: $(PROG)
 

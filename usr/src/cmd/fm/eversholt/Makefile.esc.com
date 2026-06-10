@@ -50,6 +50,10 @@ CERRWARN += -_gcc=-Wno-switch
 # because of labels from yacc
 escparse.o := CERRWARN += -_gcc=-Wno-unused-label
 
+# esclex.c is flex-generated; flex uses uint8_t* internally while the
+# .l source treats yytext as char*: suppress pointer-sign mismatches.
+esclex.o := CERRWARN += -_gcc=-Wno-pointer-sign -_gcc=-Wno-incompatible-pointer-types
+
 SMOFF += all_func_returns
 
 CTFCONVO = $(CTFCONVERT_O)
