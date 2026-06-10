@@ -2,6 +2,8 @@ e awk.h
 v/define/d
 g/YYTOKENTYPE/d
 g/YYSTYPE_IS_DECLARED/d
+g/YYSTYPE_IS_TRIVIAL/d
+g/yystype /d
 1,$s/# *define *//
 1,$s/^/"/
 1,$s/ /", /

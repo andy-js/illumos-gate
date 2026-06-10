@@ -22,7 +22,7 @@ POFILE = generic.po
 POFILES = kadmin.po k5srvutil.po
 
 DEFS = -DHAVE_LIBSOCKET=1 -DHAVE_LIBNSL=1 -DHAVE_UNISTD_H=1 -DHAVE_SYS_TIMEB_H=1 \
-	-DHAVE_ALLOCA_H=1 -DHAVE_FTIME=1 -DHAVE_TIMEZONE
+	-DHAVE_ALLOCA_H=1 -DHAVE_FTIME=1 -DHAVE_TIMEZONE -DHAVE_STDLIB_H=1
 
 CPPFLAGS += -I$(SRC)/uts/common/gssapi/include/ \
 		-I$(SRC)/uts/common/gssapi/mechs/krb5/include \

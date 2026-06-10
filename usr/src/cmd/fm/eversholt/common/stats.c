@@ -28,6 +28,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/time.h>	/* for hrtime_t */
 #include <strings.h>
 #include "stats.h"
 #include "alloc.h"

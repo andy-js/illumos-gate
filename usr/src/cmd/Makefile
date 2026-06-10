@@ -66,7 +66,6 @@ COMMON_SUBDIRS=		\
 	acctadm		\
 	arch		\
 	asa		\
-	ast		\
 	audio		\
 	auths		\
 	autopush	\
@@ -525,7 +524,6 @@ MSGSUBDIRS=		\
 	acctadm		\
 	allocate	\
 	asa		\
-	ast		\
 	audio		\
 	audit		\
 	auditconfig	\
@@ -803,9 +801,15 @@ DBUS_SUBDIRS_Linux =	hal rmmount rmvolmgr volcheck volrmmount
 DBUS_MSGSUBDIRS_SunOS =	rmmount rmvolmgr volcheck volrmmount
 DBUS_MSGSUBDIRS_Linux =	rmmount rmvolmgr volcheck volrmmount
 
-SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS))
+# ksh93/ast packages require /usr/bin/ksh93 (bootstrap dep); exclude on Darwin
+AST_SUBDIRS_SunOS =	ast
+AST_SUBDIRS_Linux =	ast
+AST_MSGSUBDIRS_SunOS =	ast
+AST_MSGSUBDIRS_Linux =	ast
 
-.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AUDITSUBDIRS)
+SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS)) $(AST_SUBDIRS_$(BUILD_OS))
+
+.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AST_MSGSUBDIRS_$(BUILD_OS)) $(AUDITSUBDIRS)
 
 all install clean clobber: $(FIRST_SUBDIRS) .WAIT $(SUBDIRS) \
 	$(AUDITSUBDIRS)
@@ -825,7 +829,7 @@ check:
 # some level of parallelization, causing some of the _dc objects
 # not to be built.
 #
-_msg: $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $($(MACH)_MSGSUBDIRS) .WAIT _dc
+_msg: $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AST_MSGSUBDIRS_$(BUILD_OS)) $($(MACH)_MSGSUBDIRS) .WAIT _dc
 
 _dc: $(DCSUBDIRS)
 
@@ -838,6 +842,7 @@ print:	lp
 fmt:	mailx
 
 $(FIRST_SUBDIRS) $(SUBDIRS) $(DBUS_SUBDIRS_SunOS) $(DBUS_SUBDIRS_Linux) \
+$(AST_SUBDIRS_SunOS) $(AST_SUBDIRS_Linux) \
 $(AUDITSUBDIRS): FRC
 		cd $@; pwd; $(MAKE) $(TARGET)
 
