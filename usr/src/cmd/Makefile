@@ -263,7 +263,7 @@ COMMON_SUBDIRS=		\
 	makekey		\
 	man		\
 	mandoc		\
-	mdb		\
+	$(MDB_SUBDIRS_$(BUILD_OS))	\
 	mesg		\
 	mkdir		\
 	mkfifo		\
@@ -806,6 +806,10 @@ AST_SUBDIRS_SunOS =	ast
 AST_SUBDIRS_Linux =	ast
 AST_MSGSUBDIRS_SunOS =	ast
 AST_MSGSUBDIRS_Linux =	ast
+
+# mdb (Modular Debugger) is deeply Solaris/kernel-specific; exclude on Darwin
+MDB_SUBDIRS_SunOS =	mdb
+MDB_SUBDIRS_Linux =	mdb
 
 SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS)) $(AST_SUBDIRS_$(BUILD_OS))
 

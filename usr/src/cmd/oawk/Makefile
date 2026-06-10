@@ -69,6 +69,12 @@ CERRWARN +=	-_gcc=-Wno-parentheses
 # because of labels from yacc
 awk.lx.o awk.g.o := CERRWARN +=	-_gcc=-Wno-unused-label
 
+# awk.lx.l uses Solaris lex -w (wide char) mode where yytext is wchar_t*.
+# With flex, yytext is char*; suppress the pointer type mismatches that
+# result from passing yytext to wchar_t* functions (values are ASCII/byte
+# so the cast is safe at runtime).
+awk.lx.o := CERRWARN +=	-_gcc=-Wno-pointer-sign -_gcc=-Wno-incompatible-pointer-types
+
 # missing type declarations
 SMATCH =	off
 
