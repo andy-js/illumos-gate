@@ -195,7 +195,17 @@ extern void	generate(void);
 extern ndr_symbol_t	*symbol_list;
 extern int		line_number;
 extern int		n_compile_error;
-extern struct node	*yylval;
+/*
+ * ndr_parse.y defines YYSTYPE as struct node * via #define YYSTYPE node_ptr.
+ * Define it here too so that when y.tab.h is included after ndrgen.h, the
+ * extern yylval declaration uses the same type (avoiding a redeclaration
+ * mismatch on bison-generated y.tab.h which defaults YYSTYPE to int).
+ */
+#ifndef YYSTYPE
+typedef struct node *node_ptr;
+#define YYSTYPE node_ptr
+#endif
+extern YYSTYPE		yylval;
 extern void		set_lex_input(FILE *, char *);
 extern int		yylex(void);
 extern void *		ndr_alloc(size_t nelem, size_t elsize);

@@ -39,10 +39,15 @@ SUBDIRS=		\
 	configd		\
 	milestone	\
 	profile		\
-	seed		\
+	$(SEED_SUBDIRS_$(BUILD_OS))	\
 	shell		\
 	startd		\
 	$(SUBDIR_CMD)
+
+# svc/seed builds SMF seed repositories by running svccfg; this requires
+# a working native svccfg and svc.configd which are not available on Darwin.
+SEED_SUBDIRS_SunOS =	seed
+SEED_SUBDIRS_Linux =	seed
 
 all :=		TARGET = all
 install :=	TARGET = install

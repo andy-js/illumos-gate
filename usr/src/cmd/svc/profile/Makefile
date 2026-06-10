@@ -56,7 +56,7 @@ CHECK_LMTD = check_limited
 
 COMM =	/usr/bin/comm
 TEE =	/usr/bin/tee
-TEST =	/usr/bin/test
+TEST =	test
 LISTSVCS = listsvcs.pl
 
 install: all $(PROFILES)

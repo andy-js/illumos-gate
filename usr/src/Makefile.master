@@ -623,8 +623,12 @@ DCMSGDOMAINPOFILE = $(DCMSGDOMAIN)/$(DCFILE:.dc=.po)
 CLOBBERFILES += $(POFILE) $(POFILES)
 COMPILE.cpp= $(CC) -E -C $(CFLAGS) $(CPPFLAGS)
 XGETTEXT= /usr/bin/xgettext
+XGETTEXT_Darwin= /usr/local/bin/xgettext
+XGETTEXT= $(XGETTEXT_$(BUILD_OS))
 XGETFLAGS= -c TRANSLATION_NOTE
 GNUXGETTEXT= /usr/gnu/bin/xgettext
+GNUXGETTEXT_Darwin= /usr/local/bin/xgettext
+GNUXGETTEXT= $(GNUXGETTEXT_$(BUILD_OS))
 GNUXGETFLAGS= --add-comments=TRANSLATION_NOTE --keyword=_ \
 	--strict --no-location --omit-header
 BUILD.po= $(XGETTEXT) $(XGETFLAGS) -d $(<F) $<.i ;\
@@ -789,6 +793,11 @@ BUILD_CC=		$(CW) $(CWOPTS) --tag target $(CW_LINKER) \
 BUILD_CCC=		$(CW) $(CWOPTS) --tag target -C $(CW_LINKER) \
 	$(CW_CCC_COMPILERS) --
 BUILD_CPP=		/usr/lib/cpp
+# On Darwin, cpp is at /usr/bin/cpp (Xcode CommandLineTools)
+BUILD_CPP_SunOS=	/usr/lib/cpp
+BUILD_CPP_Linux=	/usr/lib/cpp
+BUILD_CPP_Darwin=	/usr/bin/cpp
+BUILD_CPP=		$(BUILD_CPP_$(BUILD_OS))
 BUILD_LD=		$(ONBLD_TOOLS)/bin/$(MACH64)/ld
 BUILD_AS=		$(BUILD_CC)
 
@@ -796,7 +805,7 @@ NATIVEBUILD_CC=		$(NATIVE_CW) $(CWOPTS) --tag native \
 	$(CW_NATIVE_CC_COMPILERS) --
 NATIVEBUILD_CCC=	$(NATIVE_CW) $(CWOPTS) --tag native -C \
 	$(CW_NATIVE_CCC_COMPILERS) --
-NATIVEBUILD_CPP=	/usr/lib/cpp
+NATIVEBUILD_CPP=	$(BUILD_CPP)
 NATIVEBUILD_LD=		$(ONBLD_TOOLS)/bin/$(MACH64)/ld
 NATIVEBUILD_AS=		$(NATIVEBUILD_CC)
 

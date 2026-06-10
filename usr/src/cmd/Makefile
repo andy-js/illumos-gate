@@ -233,7 +233,7 @@ COMMON_SUBDIRS=		\
 	kvmstat		\
 	last		\
 	lastcomm	\
-	latencytop	\
+	$(LATENCYTOP_SUBDIRS_$(BUILD_OS))	\
 	ldap		\
 	ldapcachemgr	\
 	lgrpinfo	\
@@ -810,6 +810,11 @@ AST_MSGSUBDIRS_Linux =	ast
 # mdb (Modular Debugger) is deeply Solaris/kernel-specific; exclude on Darwin
 MDB_SUBDIRS_SunOS =	mdb
 MDB_SUBDIRS_Linux =	mdb
+
+# latencytop uses DTrace and elfwrap (/usr/bin/elfwrap) which are not available
+# on Darwin; the tool is also Linux/illumos-kernel-specific.
+LATENCYTOP_SUBDIRS_SunOS =	latencytop
+LATENCYTOP_SUBDIRS_Linux =	latencytop
 
 SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS)) $(AST_SUBDIRS_$(BUILD_OS))
 
