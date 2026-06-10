@@ -219,7 +219,10 @@ UNIQ=		/usr/bin/uniq
 TAR=		/usr/bin/tar
 ASTBINDIR=	/usr/ast/bin
 MSGCC=		$(ASTBINDIR)/msgcc
-MSGFMT=		/usr/bin/msgfmt -s
+MSGFMT_SunOS=	/usr/bin/msgfmt -s
+MSGFMT_Linux=	/usr/bin/msgfmt -s
+MSGFMT_Darwin=	/usr/local/bin/msgfmt -s
+MSGFMT=		$(MSGFMT_$(BUILD_OS))
 LCDEF=		$(ONBLD_TOOLS)/bin/$(MACH)/localedef
 TIC=		$(ONBLD_TOOLS)/bin/$(MACH)/tic
 ZIC=		$(ONBLD_TOOLS)/bin/$(MACH)/zic
@@ -306,6 +309,10 @@ INS.pyfile=	$(RM) $@; $(SED) \
 #
 # Set BUILD64=# in the environment to disable 64-bit amd64
 # builds on i386 machines.
+#
+# BUILD_OS: the host operating system, used to guard macOS-specific
+# Makefile fragments (uname -s returns "Darwin" on macOS).
+BUILD_OS=	$(shell uname -s)
 
 MACH64_1=	$(MACH:sparc=sparcv9)
 MACH64=		$(MACH64_1:i386=amd64)
@@ -338,8 +345,7 @@ CCNOAUTOINLINE= \
 	-_gcc=-fno-inline-small-functions \
 	-_gcc=-fno-inline-functions-called-once \
 	-_gcc=-fno-ipa-cp \
-	-_gcc=-fno-ipa-icf \
-	-_gcc=-fno-clone-functions
+	-_gcc=-fno-ipa-icf
 
 # GCC may put functions in different named sub-sections of .text based on
 # their presumed calling frequency.  At least in the kernel, where we actually
@@ -444,6 +450,12 @@ CERRWARN += -_gcc=-Wno-missing-field-initializers
 
 # Unfortunately, this option can misfire very easily and unfixably.
 CERRWARN +=	-_gcc=-Wno-array-bounds
+
+# GCC 15 is stricter about builtin declarations vs system headers
+CERRWARN +=	-_gcc=-Wno-builtin-declaration-mismatch
+
+# lex-generated code often has unused static functions (yyunput, input, etc.)
+CERRWARN +=	-_gcc=-Wno-unused-function
 
 CNOWARN_UNINIT = -_gcc=-Wno-maybe-uninitialized
 
@@ -737,7 +749,12 @@ LINK64.cc=		$(CCC) $(CCFLAGS64) $(CPPFLAGS) $(NORUNPATH) \
 # environment as `uname -p` to override this macro.
 #
 # For now at least, we cross-compile amd64 on i386 machines.
-NATIVE_MACH=	$(MACH:amd64=i386)
+# On Darwin, macOS dropped 32-bit support (since macOS 10.15), so native
+# tools must be built as 64-bit amd64.
+NATIVE_MACH_SunOS=	$(MACH:amd64=i386)
+NATIVE_MACH_Linux=	$(MACH:amd64=i386)
+NATIVE_MACH_Darwin=	$(MACH)
+NATIVE_MACH=		$(NATIVE_MACH_$(BUILD_OS))
 NATIVE_MACH64=	$(MACH64)
 
 # Base directory where compilers can be found.  Usually overridden in the
@@ -747,8 +764,17 @@ GNU_ROOT=		/usr
 PRIMARY_CC=	gcc10,$(GNUC_ROOT)/bin/gcc,gnu
 PRIMARY_CCC=	gcc10,$(GNUC_ROOT)/bin/g++,gnu
 
+# NATIVE_PRIMARY_CC/CCC: compilers for tools that run on the build host.
+# Defaults to PRIMARY_CC/CCC for native illumos builds.
+# Override in the environment for cross-compilation (e.g., macOS).
+NATIVE_PRIMARY_CC=	$(PRIMARY_CC)
+NATIVE_PRIMARY_CCC=	$(PRIMARY_CCC)
+
 CW_CC_COMPILERS=	$(PRIMARY_CC:%=--primary %) $(SHADOW_CCS:%=--shadow %)
 CW_CCC_COMPILERS=	$(PRIMARY_CCC:%=--primary %) $(SHADOW_CCCS:%=--shadow %)
+
+CW_NATIVE_CC_COMPILERS=	$(NATIVE_PRIMARY_CC:%=--primary %)
+CW_NATIVE_CCC_COMPILERS=	$(NATIVE_PRIMARY_CCC:%=--primary %)
 
 CW_LINKER=		--linker $(LD)
 
@@ -766,10 +792,10 @@ BUILD_CPP=		/usr/lib/cpp
 BUILD_LD=		$(ONBLD_TOOLS)/bin/$(MACH64)/ld
 BUILD_AS=		$(BUILD_CC)
 
-NATIVEBUILD_CC=		$(NATIVE_CW) $(CWOPTS) --tag native $(CW_LINKER) \
-	$(CW_CC_COMPILERS) --
-NATIVEBUILD_CCC=	$(NATIVE_CW) $(CWOPTS) --tag native -C $(CW_LINKER) \
-	$(CW_CCC_COMPILERS) --
+NATIVEBUILD_CC=		$(NATIVE_CW) $(CWOPTS) --tag native \
+	$(CW_NATIVE_CC_COMPILERS) --
+NATIVEBUILD_CCC=	$(NATIVE_CW) $(CWOPTS) --tag native -C \
+	$(CW_NATIVE_CCC_COMPILERS) --
 NATIVEBUILD_CPP=	/usr/lib/cpp
 NATIVEBUILD_LD=		$(ONBLD_TOOLS)/bin/$(MACH64)/ld
 NATIVEBUILD_AS=		$(NATIVEBUILD_CC)

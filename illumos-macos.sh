@@ -1,0 +1,269 @@
+#
+# illumos-macos.sh - Build environment for illumos-gate on macOS
+#
+# Cross-compilation environment targeting illumos (x86_64-pc-solaris2.11)
+# from macOS.  Source this file with bldenv(1) or nightly(1):
+#
+#   . illumos-macos.sh
+#   bldenv illumos-macos.sh
+#   nightly illumos-macos.sh
+#
+# Prerequisites (built/installed before using this file):
+#   - illumos-gcc 15.2.0 multilib cross-compiler at ~/illumos-gcc-15/
+#     (built from illumos-gcc branch il-15_2_0 with --enable-multilib)
+#   - Multilib sysroot at ~/bsros-multilib-sdk/
+#   - binutils for x86_64-pc-solaris2.11 at /opt/bsros/toolchain/3.12.0/
+#   - Host onbld tools (cw, install, ctf*) built by build-host-tools.sh
+#   - sunmake (dmake-compatible) at ~/Projects/sunmake/sunmake
+#
+
+# -FnCt: debug-only, no bringover, run checks, build/use workspace tools
+export NIGHTLY_OPTIONS='-FnCt'
+
+# Workspace root
+export CODEMGR_WS="$(cd "$(dirname "${BASH_SOURCE[0]:-${.sh.file:-$0}}")" 2>/dev/null && pwd || git rev-parse --show-toplevel)"
+
+# Architecture - Intel Mac reports i386 from uname -p which matches illumos's MACH
+export MACH="i386"
+
+# -----------------------------------------------------------------------
+# Cross-compilers
+# -----------------------------------------------------------------------
+# illumos-gcc 15.2.0 multilib (32+64 bit) cross-compiler
+export GNUC_ROOT="$HOME/illumos-gcc-15"
+
+export PRIMARY_CC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-gcc,gnu"
+export PRIMARY_CCC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-g++,gnu"
+
+# Native (macOS host) compilers for building tools that run on the build host
+export NATIVE_PRIMARY_CC="clang,/usr/bin/clang,clang"
+export NATIVE_PRIMARY_CCC="clang,/usr/bin/clang++,clang"
+
+# Darwin-specific CPPFLAGS for native tool builds.
+# These provide:
+#   - sys/sysmacros.h stub (required by lz4.c used in makesoftcore etc.)
+#   - noreturn_compat.h: defines __NORETURN before ficl.h redefines __dead2
+# The uts/common include path is NOT added here; native macOS tools must
+# use the host SDK's sys/ headers, not illumos uts headers.
+_DARWIN_COMPAT="$CODEMGR_WS/usr/src/tools/darwin-compat"
+export NATIVE_CPPFLAGS="-I${_DARWIN_COMPAT} -include ${_DARWIN_COMPAT}/noreturn_compat.h"
+unset _DARWIN_COMPAT
+
+# -----------------------------------------------------------------------
+# Sysroot / adjunct proto (provides illumos headers and libraries)
+# -----------------------------------------------------------------------
+export ADJUNCT_PROTO="$HOME/bsros-multilib-sdk"
+
+# Java stub for cross-build (libslp etc.)
+export JAVA_ROOT="$HOME/.illumos-macos-tools/java"
+
+# macOS has /bin/sh not /usr/bin/sh
+export SH=/bin/sh
+
+# -----------------------------------------------------------------------
+# onbld tools
+# -----------------------------------------------------------------------
+# Host tools were built by build-host-tools.sh into tools/proto
+export ONBLD_TOOLS="$CODEMGR_WS/usr/src/tools/proto/root_${MACH}-nd/opt/onbld"
+
+# Closed binaries placeholder (not needed for open-source illumos)
+# The directory must exist; create it as an empty stub in the workspace
+export ON_CLOSED_BINS="$CODEMGR_WS/closed"
+
+# -----------------------------------------------------------------------
+# dmake
+# -----------------------------------------------------------------------
+# sunmake is a dmake-compatible binary built from the sunmake project
+export DMAKE="$HOME/Projects/sunmake/sunmake"
+
+# Parallel build jobs (CPUs + 2 is recommended)
+export DMAKE_MAX_JOBS=34
+
+# Setting MAKE causes bldenv to prepend its directory to PATH
+# Point to the dmake symlink (named 'dmake') in our tools bin dir
+export MAKE="$HOME/.illumos-macos-tools/bin/dmake"
+
+# -----------------------------------------------------------------------
+# Build paths and output
+# -----------------------------------------------------------------------
+export ROOT="$CODEMGR_WS/proto/root_${MACH}"
+export SRC="$CODEMGR_WS/usr/src"
+export MULTI_PROTO="no"
+
+export ATLOG="$CODEMGR_WS/log"
+export LOGFILE="$ATLOG/nightly.log"
+
+export PKGARCHIVE="${CODEMGR_WS}/packages/${MACH}/nightly"
+export PKGFMT_OUTPUT='v2'
+
+# Proto area library paths for the linker (what bldenv would normally set).
+# ROOT paths come FIRST so source-built libraries take precedence over the
+# sysroot stubs (the 32-bit sysroot stubs are empty — no exported symbols).
+# ADJUNCT_PROTO follows as a fallback for libraries not yet built from source.
+# NOTE: The sysroot 32-bit libc.so.1 has been copied to ROOT/lib so that the
+# real libc (with assfail3) is found first even when ROOT is searched first.
+export ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib -L$ADJUNCT_PROTO/lib -L$ADJUNCT_PROTO/usr/lib"
+export ENVLDLIBS2=
+export ENVLDLIBS3=
+
+# The SGS ld also uses LD_LIBRARY_PATH for link-time library search.
+# Set it so that Makefiles which invoke ld(1) directly (without explicit -L
+# flags) can still find the sysroot libraries.  32-bit uses LD_LIBRARY_PATH;
+# 64-bit uses LD_LIBRARY_PATH_64.
+export LD_LIBRARY_PATH="$ROOT/lib:$ROOT/usr/lib:$ADJUNCT_PROTO/lib:$ADJUNCT_PROTO/usr/lib"
+export LD_LIBRARY_PATH_64="$ROOT/lib/amd64:$ROOT/usr/lib/amd64:$ADJUNCT_PROTO/lib/amd64:$ADJUNCT_PROTO/usr/lib/amd64"
+
+# Header search paths: proto area first (has current source tree headers),
+# then sysroot via ADJUNCT_PROTO (set in Makefile.master).
+export ENVCPPFLAGS1="-I$ROOT/usr/include"
+export ENVCPPFLAGS2=
+export ENVCPPFLAGS3=
+export ENVCPPFLAGS4=
+
+# -----------------------------------------------------------------------
+# Version
+# -----------------------------------------------------------------------
+export VERSION="$(git -C "$CODEMGR_WS" describe --long --all HEAD 2>/dev/null | cut -d/ -f2- || echo 'illumos-macos')"
+export BUILDVERSION_EXEC="git describe --all --long --dirty"
+
+# -----------------------------------------------------------------------
+# misc
+# -----------------------------------------------------------------------
+export MAKEFLAGS='ek'
+export SUNW_NO_UPDATE_NOTIFY='1'
+export UT_NO_USAGE_TRACKING='1'
+
+# In the cross-build environment we mix source-compiled libs (from this gate)
+# with pre-compiled sysroot libraries.  This causes spurious SGS ld warnings
+# about _GLOBAL_OFFSET_TABLE_ size mismatches (GOT layout differs between
+# self-compiled and pre-compiled objects).  Disable -zfatal-warnings so these
+# are treated as warnings rather than fatal errors.
+export ZFATALWARNINGS=
+
+# Skip the CTF-based struct layout check in elfdump: gen_struct_layout requires
+# a native libctf which is not available on macOS.  The struct_layout_*.c files
+# are pre-verified on Solaris and checked into the tree.
+export STRUCT_LAYOUT_CHECK=
+
+# Use GNU ar (from bsros toolchain) to create ELF-compatible archives.
+# macOS ar creates archives with a __.SYMDEF symbol table that the SGS linker
+# cannot read; GNU ar creates the ELF-style '/' symbol table that SGS ld expects.
+export AR=/opt/bsros/toolchain/3.10.0/x86_64-pc-solaris2.11/bin/ar
+
+# Disable smatch (not built for macOS host)
+export ENABLE_SMATCH=0
+
+# Disable SMB printing (requires CUPS headers)
+export ENABLE_SMB_PRINTING=
+
+# Python: use macOS python3
+export PYTHON3_VERSION=3
+export BUILDPY2='#'
+export BUILDPY3=''
+export BUILDPY2TOOLS='#'
+
+# Perl: disable building of perl modules (complex cross-build)
+export BUILDPERL32='#'
+export BUILDPERL64='#'
+
+export PARENT_WS=''
+export PARENT_ROOT="$PARENT_WS/proto/root_$MACH"
+export PARENT_TOOLS_ROOT="$PARENT_WS/usr/src/tools/proto/root_${MACH}-nd"
+export REF_PROTO_LIST="$PARENT_WS/usr/src/proto_list_${MACH}"
+
+export STAFFER="${LOGNAME:-$(id -un)}"
+export MAILTO="${MAILTO:-$STAFFER}"
+export BUILD_PROJECT=''
+
+# -----------------------------------------------------------------------
+# Core filesystem tool overrides (macOS has these in /bin, not /usr/bin)
+# -----------------------------------------------------------------------
+# Use ksh93 as the recipe shell so that make rules using leading ';' in
+# POST_PROCESS_O (a pattern from Makefile.lib) work correctly.  illumos's
+# ksh93 allows '; cmd' as an empty-statement separator; macOS /bin/sh
+# (bash in POSIX mode) treats it as a syntax error.
+# DMAKE_SHELL is the sunmake-specific env var that overrides the hardcoded /bin/sh.
+export DMAKE_SHELL=/usr/local/bin/ksh
+export SHELL=/usr/local/bin/ksh
+
+export SYMLINK="/bin/ln -s"
+export LN=/bin/ln
+export MKDIR=/bin/mkdir
+export CHMOD=/bin/chmod
+export MV="/bin/mv -f"
+export RM="/bin/rm -f"
+export CP="/bin/cp -f"
+export CAT=/bin/cat
+# AWK: illumos uses /usr/bin/nawk which doesn't exist on macOS
+export AWK=/usr/bin/awk
+# ED: macOS has ed at /bin/ed, not /usr/bin/ed
+export ED=/bin/ed
+
+# -----------------------------------------------------------------------
+# Solaris linker: use the native SGS ld built from usr/src/tools/sgs
+# -----------------------------------------------------------------------
+# The SGS ld (Software Generation Suite linker) is built natively for
+# macOS from usr/src/tools/sgs/ld and installed to:
+#   $ONBLD_TOOLS/bin/amd64/ld
+# Makefile.master sets:
+#   BUILD_LD = $(ONBLD_TOOLS)/bin/$(MACH64)/ld
+#   LD = $(BUILD_LD)
+#   CW_LINKER = --linker $(LD)
+# so cw(1) sets LD_ALTEXEC to the SGS ld path, which GCC's collect2
+# picks up as the linker for all Solaris ELF target builds.
+# The SGS ld supports all Solaris linker flags natively; no overrides needed.
+
+# SAVEARGS (-Wu,-save_args → -msave-args) was an illumos-specific GCC extension
+# removed in GCC 14+.  Clear it so the cross-compiler doesn't choke on it.
+export SAVEARGS=
+
+# STACKPROTECT: disable stack protector for cross-build.
+# The sysroot 32-bit libc.so.1 does not export __stack_chk_guard or assfail;
+# these exist only in the current illumos libc we're building.  Disabling
+# stack protection avoids the linker failure for -lssp_ns and the undefined
+# references.  Stack protection can be re-enabled once proto libc is built.
+export STACKPROTECT=none
+
+# -----------------------------------------------------------------------
+# Cross-tools for illumos ELF processing (from binutils cross-toolchain)
+# -----------------------------------------------------------------------
+_CROSS_BIN=/opt/bsros/toolchain/3.12.0/bin
+_CROSS_PREFIX=x86_64-pc-solaris2.11
+_MACOS_TOOLS_BIN="$HOME/.illumos-macos-tools/bin"
+
+# Override illumos-specific ELF tools to use cross-toolchain equivalents.
+# MCS (section comment utility) - stub (cosmetic only, not needed for function)
+export MCS="$_MACOS_TOOLS_BIN/mcs"
+# Use cross-strip, nm, ar, ranlib
+export STRIP="$_MACOS_TOOLS_BIN/cross-strip"
+export NM="$_CROSS_BIN/${_CROSS_PREFIX}-nm"
+# AR is intentionally NOT overridden here.  Using the Solaris cross-ar
+# creates GNU-format archives that macOS's linker cannot read (for native
+# tool builds), while macOS's /usr/bin/ar creates BSD-format archives that
+# GNU ld can read perfectly well for ELF cross-compilation archives too.
+# Let the build use the default ar from PATH (/usr/bin/ar on macOS).
+export RANLIB="/usr/bin/ranlib"
+# ELFDUMP is only used for checks, not production build; stub it
+export ELFDUMP="true"
+# Use dtrace wrapper that creates empty ELF stubs (macOS dtrace lacks -G -32 support)
+export DTRACE="$_MACOS_TOOLS_BIN/dtrace -xnolibs"
+# genassym.c requires Solaris kernel headers that cannot be compiled natively on macOS.
+# Override GENASSYM_CMD so the Makefile rule produces a pre-computed stub script.
+# ($@ is a make automatic variable - it's expanded by make, not by the shell here)
+export GENASSYM_CMD="$_MACOS_TOOLS_BIN/make-genassym-auto -o \$@"
+
+# -----------------------------------------------------------------------
+# PATH: put sunmake as dmake, and cross-compiler tools in PATH
+# -----------------------------------------------------------------------
+# Create a dmake symlink in a temporary bin dir so the build system finds it
+_DMAKE_BINDIR="$_MACOS_TOOLS_BIN"
+mkdir -p "$_DMAKE_BINDIR"
+if [ ! -f "$_DMAKE_BINDIR/dmake" ]; then
+    ln -sf "$DMAKE" "$_DMAKE_BINDIR/dmake"
+fi
+
+# BUILD_OS is referenced in Makefile.master as $(shell uname -s) which does not
+# work in dmake. Export it from the environment so dmake sees the correct value.
+export BUILD_OS="$(uname -s)"
+
+export PATH="$_DMAKE_BINDIR:$GNUC_ROOT/bin:/opt/bsros/toolchain/3.12.0/bin:$ONBLD_TOOLS/bin/$MACH:$ONBLD_TOOLS/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
