@@ -174,6 +174,11 @@ BISON=		/usr/bin/bison
 CPP=		/usr/lib/cpp
 SH=		/usr/bin/sh
 ANSI_CPP=	$(GNUC_ROOT)/bin/cpp
+# On Darwin, use the cross-compiler cpp (not macOS LLVM cpp which has broken ## token pasting)
+ANSI_CPP_SunOS=	$(GNUC_ROOT)/bin/cpp
+ANSI_CPP_Linux=	$(GNUC_ROOT)/bin/cpp
+ANSI_CPP_Darwin=	$(GNUC_ROOT)/bin/x86_64-pc-solaris2.11-cpp
+ANSI_CPP=	$(ANSI_CPP_$(BUILD_OS))
 JAVAC=		$(JAVA_ROOT)/bin/javac
 JAVADOC=	$(JAVA_ROOT)/bin/javadoc
 JAR=		$(JAVA_ROOT)/bin/jar

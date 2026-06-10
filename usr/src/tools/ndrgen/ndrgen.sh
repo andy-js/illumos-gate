@@ -72,7 +72,7 @@ process()
 EOF
 
 	# Put optional custom top matter
-	nawk 'BEGIN { copy=0; }
+	awk 'BEGIN { copy=0; }
 	/^\/\* NDRGEN_HEADER_BEGIN \*\// { copy=1; next; }
 	/^\/\* NDRGEN_HEADER_END \*\// { copy=0; next; }
 	/./ { if (copy==1) print; }' $1
