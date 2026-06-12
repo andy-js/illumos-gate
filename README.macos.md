@@ -41,12 +41,31 @@ and `objdump` — not the linker (see below).
 ### Cross-compiler — illumos-gcc 15.2.0
 
 illumos requires its own GCC fork.  Build a multilib (32- and 64-bit) cross-
-compiler targeting `x86_64-pc-solaris2.11`:
+compiler targeting `x86_64-pc-solaris2.11`.  GCC must be configured with
+`--with-ld` pointing at the Sun SGS linker built from the gate source — this
+means there is a bootstrap dependency: the SGS linker must be built first.
+
+**Step 1 — build the SGS linker** (requires `build-host-tools.sh` to have run
+already — see [Building the host tools](#building-the-host-tools) below):
+
+```bash
+/usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
+    illumos-macos.sh "cd usr/src/tools/sgs && dmake install"
+```
+
+The SGS ld binary will be at:
+`usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld`
+
+**Step 2 — build GCC:**
 
 ```bash
 git clone https://github.com/illumos/illumos-gcc.git
 cd illumos-gcc
 git checkout il-15_2_0
+
+# Substitute the actual absolute path to your gate checkout:
+GATE="$HOME/Projects/illumos-gate"
+SGS_LD="$GATE/usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld"
 
 mkdir build && cd build
 ../configure \
@@ -56,6 +75,7 @@ mkdir build && cd build
     --enable-multilib \
     --with-multilib-list=m64,m32 \
     --with-sysroot="$HOME/bsros-multilib-sdk" \
+    --with-ld="$SGS_LD" \
     --disable-nls \
     --disable-libgomp \
     --disable-libmudflap
@@ -65,11 +85,6 @@ make install
 ```
 
 The compiler will be installed to `~/illumos-gcc-15/`.
-
-> **Note on `--with-ld`:** You do not need to configure GCC with
-> `--with-ld` pointing at the Sun SGS linker.  The `cw` compiler wrapper
-> injects `LD_ALTEXEC` at runtime (via `CW_LINKER`) to redirect every
-> link invocation to the SGS ld binary built from the gate source.
 
 ### Sysroot — bsros-multilib-sdk
 
@@ -136,22 +151,27 @@ Host tools are programs that run on the macOS build machine (not on illumos).
 These include `ctfconvert`, `ctfmerge`, `cw` (the compiler wrapper), `rpcgen`,
 `sgsmsg`, `install`, and the Sun SGS linker itself.
 
-From the root of the illumos-gate checkout:
+**Pass 1** — build the bootstrap tools (Apple Clang, no dmake required):
 
 ```bash
 ./build-host-tools.sh
 ```
 
-This script uses Apple Clang to build the host tools and installs them into
-`usr/src/tools/proto/root_i386-nd/opt/onbld/`.
+This installs `cw`, `install`, CTF tools, `rpcgen`, `sgsmsg`, and `geniconvtbl`
+into `usr/src/tools/proto/root_i386-nd/opt/onbld/`.
 
-After `build-host-tools.sh` completes, build the remaining onbld tools via the
-Makefile system (this also builds the Sun SGS linker):
+**Pass 2** — build the remaining onbld tools including the Sun SGS linker:
 
 ```bash
 /usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
     illumos-macos.sh "cd usr/src/tools && dmake install"
 ```
+
+> **Note:** The SGS linker (`usr/src/tools/sgs/ld`) must be built before
+> GCC is configured with `--with-ld` (see the cross-compiler section above).
+> If you are building GCC for the first time, run pass 1 first, then
+> `dmake install` in `usr/src/tools/sgs`, then build GCC, then complete
+> pass 2 for the remaining tools.
 
 ---
 
