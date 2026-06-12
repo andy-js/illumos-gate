@@ -32,6 +32,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <string.h>
@@ -375,7 +376,7 @@ declare_const(unsigned int gpr, char *value)
 			error("Bad floating point value (%s)", value);
 			return;
 		}
-		intv = (int)(v * 0x7fffffff);
+		intv = (int)(v * (double)0x7fffffff);
 	}
 
 	fle.consts.consts[n].gpr = gpr;
@@ -865,7 +866,7 @@ produce_header(char *fname, char *prefix)
 	char sname[MAXPATHLEN + 1];
 	char dname[MAXPATHLEN + 1];
 	int i;
-	clock_t now;
+	time_t now;
 	char when[128];
 
 	/* get basename */

@@ -41,6 +41,9 @@ CERRWARN +=	-_gcc=-Wno-unused-variable
 genmsg.o := CERRWARN +=	-_gcc=-Wno-unused-label
 genmsg.o := SMATCH=off
 
+# lex-generated code has unused static functions (yyunput etc.)
+lex.yy.o := CERRWARN +=	-_gcc=-Wno-unused-function
+
 LDLIBS += -ll
 YFLAGS = -d
 CPPFLAGS = -I../head $(CPPFLAGS.master)

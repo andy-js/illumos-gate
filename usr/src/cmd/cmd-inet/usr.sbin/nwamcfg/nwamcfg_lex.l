@@ -33,7 +33,7 @@
 #include "nwamcfg_grammar.tab.h"
 
 int lex_lineno = 1;	/* line number for error reporting */
-static int state = INITIAL;
+static int state = 0; /* INITIAL */
 extern boolean_t cmd_file_mode;
 
 int yyerror(const char *s);

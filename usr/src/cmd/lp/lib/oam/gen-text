@@ -31,7 +31,7 @@ for x in xx??
 do
 
     (
-	base=`line | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'`
+	base=`head -n 1 | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'`
 	echo "generating ${base}.c"
 
 	(

@@ -22,7 +22,14 @@ PROG=		makesoftcore
 
 CSTD=		$(CSTD_GNU99)
 CPPFLAGS +=	-I$(SRC)/lib/libficl -I$(SRC)/common/ficl -I$(LZ4)
-CPPFLAGS +=	-I../../uts/common
+# On illumos, include uts/common for sys/types.h and related headers.
+# On Darwin (macOS), omit this: we compile a host-native binary and use the
+# host SDK headers instead.  The darwin-compat stubs (injected via
+# NATIVE_CPPFLAGS from Makefile.native / illumos-macos.sh) supply any
+# missing pieces such as sys/sysmacros.h.
+UTS_CPPFLAGS_SunOS =	-I../../uts/common
+UTS_CPPFLAGS_Darwin =
+CPPFLAGS +=	$(UTS_CPPFLAGS_$(BUILD_OS))
 OBJS=		makesoftcore.o lz4.o
 SRCS=		makesoftcore.c $(LZ4)/lz4.c
 LDLIBS=		-lumem

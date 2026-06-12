@@ -21,7 +21,7 @@ funny(int n)
 {
 	char *f;
 
-	yyval = oalloc();
+	eqn_yval = oalloc();
 	switch (n) {
 	case SUM:
 		f = "\\(*S"; break;
@@ -36,16 +36,16 @@ funny(int n)
 	}
 #ifndef NEQN
 	printf(".ds %d \\s%d\\v'.3m'\\s+5%s\\s-5\\v'-.3m'\\s%d\n",
-	    yyval, ps, f, ps);
-	eht[yyval] = VERT(EM(1.0, ps+5) - EM(0.2, ps));
-	ebase[yyval] = VERT(EM(0.3, ps));
+	    eqn_yval, ps, f, ps);
+	eht[eqn_yval] = VERT(EM(1.0, ps+5) - EM(0.2, ps));
+	ebase[eqn_yval] = VERT(EM(0.3, ps));
 #else	/* NEQN */
-	printf(".ds %d %s\n", yyval, f);
-	eht[yyval] = VERT(2);
-	ebase[yyval] = 0;
+	printf(".ds %d %s\n", eqn_yval, f);
+	eht[eqn_yval] = VERT(2);
+	ebase[eqn_yval] = 0;
 #endif	/* NEQN */
 	if (dbg)
 		printf(".\tfunny: S%d <- %s; h=%d b=%d\n",
-		    yyval, f, eht[yyval], ebase[yyval]);
-	lfont[yyval] = rfont[yyval] = ROM;
+		    eqn_yval, f, eht[eqn_yval], ebase[eqn_yval]);
+	lfont[eqn_yval] = rfont[eqn_yval] = ROM;
 }

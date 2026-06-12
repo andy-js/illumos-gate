@@ -25,7 +25,9 @@ CPPFLAGS.first +=	-I$(LZ4)
 LZ4_OBJS=	lz4.o
 OBJS	+=	$(LZ4_OBJS)
 
-LDLIBS += -lumem
+LDLIBS_umem_SunOS	+= -lumem
+LDLIBS_umem_Linux	+= -lumem
+LDLIBS			+= $(LDLIBS_umem_$(BUILD_OS))
 
 %.o:	$(LZ4)/%.c
 	$(COMPILE.c) $<

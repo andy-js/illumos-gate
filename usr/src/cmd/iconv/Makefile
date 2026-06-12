@@ -29,6 +29,8 @@ $(RELEASE_BUILD) CPPFLAGS += -DNDEBUG
 
 # because of labels from yacc
 parser.tab.o := CERRWARN += -_gcc=-Wno-unused-label
+# bison 2.3 puts yydebug inside #if YYDEBUG; enable it
+parser.tab.o := CPPFLAGS += -DYYDEBUG=1
 
 # not linted
 SMATCH=off

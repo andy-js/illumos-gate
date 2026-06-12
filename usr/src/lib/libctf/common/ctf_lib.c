@@ -39,7 +39,9 @@
 #include <zlib.h>
 #include <sys/debug.h>
 
-#ifdef _LP64
+#ifdef __APPLE__
+static const char *_libctf_zlib = "/usr/lib/libz.dylib";
+#elif defined(_LP64)
 static const char *_libctf_zlib = "/usr/lib/64/libz.so.1";
 #else
 static const char *_libctf_zlib = "/usr/lib/libz.so.1";
@@ -97,8 +99,15 @@ ctf_zopen(int *errp)
 	if (zlib.z_dlp != NULL)
 		return (zlib.z_dlp); /* library is already loaded */
 
+#ifndef __APPLE__
+	/*
+	 * On macOS, libz lives in the dyld shared cache and has no on-disk
+	 * file, so access(2) will always fail.  Skip the check and let
+	 * dlopen() report any real failure via ECTF_ZINIT instead.
+	 */
 	if (access(_libctf_zlib, R_OK) == -1)
 		return (ctf_set_open_errno(errp, ECTF_ZMISSING));
+#endif
 
 	if ((zlib.z_dlp = dlopen(_libctf_zlib, RTLD_LAZY | RTLD_LOCAL)) == NULL)
 		return (ctf_set_open_errno(errp, ECTF_ZINIT));

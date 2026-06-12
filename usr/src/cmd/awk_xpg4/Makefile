@@ -35,7 +35,8 @@ XPG4PROG= awk
 OBJ1= awk0.o awk1.o awk2.o awk3.o awk4.o
 OBJ2= awk.o
 XPG4AWKOBJ= values-xpg4.o
-OBJS= $(OBJ2) $(OBJ1) $(XPG4AWKOBJ)
+# GCC 15 auto-links values-xpg6.o which already defines __xpg4; omit explicit one
+OBJS= $(OBJ2) $(OBJ1)
 
 include ../Makefile.cmd
 

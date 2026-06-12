@@ -327,7 +327,7 @@ $(OBJS_DIR)/dtracestubs.s:	$(UNIX_O) $(LIBS)
 	$(EGREP) '(__dtrace_probe_|smap_(disable|enable))' | $(SORT) | \
 	    $(UNIQ) | $(AWK) '{ \
 	    printf("\t.globl %s\n\t.type %s,@function\n%s:\n", \
-	    $$1, $$1, $$1); }' > $(OBJS_DIR)/dtracestubs.s
+	    $$NF, $$NF, $$NF); }' > $(OBJS_DIR)/dtracestubs.s
 
 $(DTRACESTUBS):	$(DTRACESTUBS_O)
 	$(BUILD.SO) $(DTRACESTUBS_O)

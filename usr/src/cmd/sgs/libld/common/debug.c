@@ -58,9 +58,25 @@ static struct {
 	FILE	*fptr;	/* File to send debug output */
 	int	close_needed;	/* True if explicitly opened stream */
 } dbg_ofile = {
+#ifdef __APPLE__
+	/*
+	 * On macOS, stderr is not a compile-time constant (it expands to
+	 * an extern pointer).  Initialise to NULL and use a helper macro
+	 * to substitute stderr at runtime.
+	 */
+	NULL,
+#else
 	stderr,
+#endif
 	0
 };
+
+#ifdef __APPLE__
+/* Return the active debug output stream, defaulting to stderr. */
+#define	DBG_FPTR	(dbg_ofile.fptr ? dbg_ofile.fptr : stderr)
+#else
+#define	DBG_FPTR	dbg_ofile.fptr
+#endif
 
 
 /*
@@ -204,9 +220,9 @@ dbg_print(Lm_list *lml, const char *format, ...)
 			}
 		}
 		(void) fputs(prestr ? prestr : MSG_INTL(MSG_DBG_AOUT_FMT),
-		    dbg_ofile.fptr);
+		    DBG_FPTR);
 	} else
-		(void) fputs(MSG_INTL(MSG_DBG_DFLT_FMT), dbg_ofile.fptr);
+		(void) fputs(MSG_INTL(MSG_DBG_DFLT_FMT), DBG_FPTR);
 
 	if (DBG_ISTIME()) {
 		Conv_time_buf_t	buf;
@@ -225,7 +241,7 @@ dbg_print(Lm_list *lml, const char *format, ...)
 	}
 
 	va_start(args, format);
-	(void) vfprintf(dbg_ofile.fptr, format, args);
-	(void) fprintf(dbg_ofile.fptr, MSG_ORIG(MSG_STR_NL));
+	(void) vfprintf(DBG_FPTR, format, args);
+	(void) fprintf(DBG_FPTR, MSG_ORIG(MSG_STR_NL));
 	va_end(args);
 }

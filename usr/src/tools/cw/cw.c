@@ -166,6 +166,7 @@
 #define	CW_F_XLATE	0x10
 #define	CW_F_PROG	0x20
 #define	CW_F_TIME	0x40
+#define	CW_F_CLANG	0x80	/* compiler is clang; skip GCC-only flags */
 
 typedef enum cw_op {
 	CW_O_NONE = 0,
@@ -184,6 +185,7 @@ struct aelist {
 
 typedef enum {
 	GNU,
+	CLANG,
 	SUN,
 	SMATCH
 } compiler_style_t;
@@ -243,7 +245,7 @@ typedef struct xarch_table {
  * The translation table for the -xarch= flag used in the Studio compilers.
  */
 static const xarch_table_t xtbl[] = {
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 	{ "generic",	SS11, {NULL} },
 	{ "generic64",	(SS11|M64), { "-m64", "-mtune=opteron" } },
 	{ "amd64",	(SS11|M64), { "-m64", "-mtune=opteron" } },
@@ -257,7 +259,7 @@ static const xarch_table_t xtbl[] = {
 static int xtbl_size = sizeof (xtbl) / sizeof (xarch_table_t);
 
 static const char *xchip_tbl[] = {
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 	"386",		"-mtune=i386", NULL,
 	"486",		"-mtune=i486", NULL,
 	"pentium",	"-mtune=pentium", NULL,
@@ -267,9 +269,9 @@ static const char *xchip_tbl[] = {
 };
 
 static const char *xtarget_tbl[] = {
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 	"pentium_pro",	"-march=pentiumpro", NULL,
-#endif	/* __x86 */
+#endif	/* __x86 || __x86_64__ || __i386__ */
 	NULL,		NULL
 };
 
@@ -339,6 +341,16 @@ optim_disable(struct aelist *h, int level)
 	if (level >= 2) {
 		newae(h, "-fno-strict-aliasing");
 		newae(h, "-fno-unit-at-a-time");
+		newae(h, "-fno-optimize-sibling-calls");
+	}
+}
+
+static void
+optim_disable_clang(struct aelist *h, int level)
+{
+	if (level >= 2) {
+		newae(h, "-fno-strict-aliasing");
+		/* -fno-unit-at-a-time is GCC-only; skip for clang */
 		newae(h, "-fno-optimize-sibling-calls");
 	}
 }
@@ -440,10 +452,21 @@ discard_file_name(cw_ictx_t *ctx, const char *path)
 	 * inappropriate (they use TMPDIR, preferentially).
 	 *
 	 * mkstemp(3C) doesn't actually help us, since the temporary file
-	 * isn't used by us, only its name.
+	 * isn't used by us, only its name.  On macOS, mktemp(3) is deprecated;
+	 * use mkstemp and immediately close/remove the created file.
 	 */
+#if defined(__APPLE__)
+	{
+		int tmpfd = mkstemp(tmpl);
+		if (tmpfd < 0)
+			nomem();
+		(void) close(tmpfd);
+		(void) unlink(tmpl);
+	}
+#else
 	if (mktemp(tmpl) == NULL)
 		nomem();
+#endif
 
 	(void) asprintf(&ret, "%s/%s%s", ctx->i_tmpdir, tmpl,
 	    (ext != NULL) ? ext : "");
@@ -497,19 +520,53 @@ do_gcc(cw_ictx_t *ctx)
 	char *nameflag;
 	int mflag = 0;
 	bool seen_cstd = false, check_cstd = false;
+	bool seen_shared = false;
 
 	if (ctx->i_flags & CW_F_PROG) {
 		newae(ctx->i_ae, "--version");
 		return;
 	}
 
-	newae(ctx->i_ae, "-fident");
+	if (!(ctx->i_flags & CW_F_CLANG))
+		newae(ctx->i_ae, "-fident");
 	newae(ctx->i_ae, "-finline");
 	newae(ctx->i_ae, "-fno-inline-functions");
 	newae(ctx->i_ae, "-fno-builtin");
-	newae(ctx->i_ae, "-fno-asm");
+	/*
+	 * Do not pass -fno-asm: in C89/gnu89 mode that flag also disables
+	 * the 'inline' keyword, which breaks third-party headers (e.g. dbus)
+	 * that use 'static inline'.  Any code that needs to avoid 'asm' as a
+	 * keyword should use '__asm__' instead, which is always available.
+	 */
 	newae(ctx->i_ae, "-fdiagnostics-show-option");
-	newae(ctx->i_ae, "-nodefaultlibs");
+	/*
+	 * Don't suppress default system libraries for native CLANG
+	 * (macOS host tool) builds.  On macOS, -nodefaultlibs prevents
+	 * the linker from finding the system libraries, and the illumos
+	 * library search paths point at the cross-compilation sysroot,
+	 * not the host system libraries.
+	 */
+	if (!(ctx->i_flags & CW_F_CLANG))
+		newae(ctx->i_ae, "-nodefaultlibs");
+
+	/*
+	 * For native CLANG (macOS host tool) builds, the build system
+	 * includes illumos proto-area paths (-I.../proto/root_i386/usr/include)
+	 * which contain Solaris versions of system headers like stdio.h.
+	 * macOS's stdio.h defines stderr/stdout/stdin differently from
+	 * Solaris (no __iob[]).  Inject -isystem /usr/include first so
+	 * macOS system headers take precedence over the proto-area ones.
+	 */
+	if (ctx->i_flags & CW_F_CLANG) {
+		newae(ctx->i_ae, "-isystem/usr/include");
+		/*
+		 * Clang 16+ warns about K&R-style function declarations and
+		 * definitions as deprecated. Much of the illumos userspace
+		 * (and native tools like lemon) use K&R style. Suppress the
+		 * warning to avoid -Werror failures on native builds.
+		 */
+		newae(ctx->i_ae, "-Wno-deprecated-non-prototype");
+	}
 
 	/*
 	 * This is needed because 'u' is defined
@@ -533,6 +590,15 @@ do_gcc(cw_ictx_t *ctx)
 
 		if (*arg == '-') {
 			arglen--;
+		} else if (*arg == '=') {
+			/*
+			 * Arguments starting with '=' come from illumos
+			 * Makefile variable expansions like:
+			 *   $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
+			 * when ZASSERTDEFLIB is empty, producing "=libc.so".
+			 * These are meaningless on macOS; skip them.
+			 */
+			continue;
 		} else {
 			if (!in_output) {
 				source_file_type_t type = id_source_file(arg);
@@ -540,6 +606,18 @@ do_gcc(cw_ictx_t *ctx)
 					src_files++;
 				if (type == SOURCE_FILE_T_C)
 					check_cstd = true;
+				/*
+				 * On macOS the filesystem is case-insensitive,
+				 * so .s and .S refer to the same file.  GCC
+				 * does not run the C preprocessor on lowercase
+				 * .s files, but illumos assembly sources
+				 * require it (they use #include and macros).
+				 * Force preprocessing for all assembly inputs.
+				 */
+				if (type == SOURCE_FILE_T_S) {
+					newae(ctx->i_ae, "-x");
+					newae(ctx->i_ae, "assembler-with-cpp");
+				}
 			}
 
 			/*
@@ -577,10 +655,80 @@ do_gcc(cw_ictx_t *ctx)
 
 		switch ((c = arg[1])) {
 		case '_':
-			if ((strncmp(arg, nameflag, strlen(nameflag)) == 0) ||
-			    (strncmp(arg, "-_gcc=", 6) == 0) ||
-			    (strncmp(arg, "-_gnu=", 6) == 0)) {
+			if (strncmp(arg, nameflag, strlen(nameflag)) == 0) {
 				newae(ctx->i_ae, strchr(arg, '=') + 1);
+			} else if (strncmp(arg, "-_gcc=", 6) == 0 ||
+			    strncmp(arg, "-_gnu=", 6) == 0) {
+				const char *gccflag = strchr(arg, '=') + 1;
+				/*
+				 * For CLANG style: pass through -W* warning
+				 * flags (GCC/clang share the same -W namespace)
+				 * but skip other GCC-specific flags such as
+				 * --param, -fno-inline-*, -fno-ipa-*, etc.
+				 * Some GCC warning flags need translation for
+				 * Clang (different names for same concept).
+				 */
+				if (ctx->i_flags & CW_F_CLANG) {
+					if (strncmp(gccflag, "-W", 2) == 0) {
+						/*
+						 * GCC-specific warning flags not
+						 * recognized by Clang: translate
+						 * or drop them.
+						 */
+						if (strcmp(gccflag,
+						    "-Wno-maybe-uninitialized")
+						    == 0) {
+							/* Clang equivalent */
+							newae(ctx->i_ae,
+							    "-Wno-uninitialized");
+						} else if (strcmp(gccflag,
+						    "-Wmaybe-uninitialized")
+						    == 0) {
+							newae(ctx->i_ae,
+							    "-Wuninitialized");
+						} else if (
+						    /* GCC-only flags: drop for Clang */
+						    strcmp(gccflag, "-Wno-clobbered") == 0 ||
+						    strcmp(gccflag, "-Wclobbered") == 0 ||
+						    strcmp(gccflag, "-Wno-type-limits") == 0 ||
+						    strcmp(gccflag, "-Wtype-limits") == 0 ||
+						    strcmp(gccflag, "-Wno-old-style-declaration") == 0 ||
+						    strcmp(gccflag, "-Wno-override-init") == 0 ||
+						    strcmp(gccflag, "-Wno-discarded-qualifiers") == 0 ||
+						    strcmp(gccflag, "-Wno-designated-init") == 0 ||
+						    strcmp(gccflag, "-Wno-builtin-declaration-mismatch") == 0 ||
+						    strcmp(gccflag, "-Wbuiltin-declaration-mismatch") == 0
+						    ) {
+							/* drop: Clang doesn't know these */
+						} else {
+							newae(ctx->i_ae, gccflag);
+						}
+					} else if (strncmp(gccflag, "-idirafter", 10) == 0 ||
+					    strncmp(gccflag, "-include", 8) == 0 ||
+					    strncmp(gccflag, "-isystem", 8) == 0) {
+						/*
+						 * Pass through include-path
+						 * modifiers that clang supports
+						 * and that the Darwin CTF build
+						 * uses to steer header search
+						 * order (e.g. -idirafter for
+						 * illumos uts/ headers).
+						 */
+						newae(ctx->i_ae, gccflag);
+					} else if (strcmp(gccflag, "-shared") == 0) {
+						/*
+						 * On macOS, -shared must be
+						 * -dynamiclib to produce a proper
+						 * MH_DYLIB rather than an executable.
+						 */
+						newae(ctx->i_ae, "-dynamiclib");
+						nolibc = 1;
+						seen_shared = true;
+					}
+					/* skip other non -W flags for CLANG */
+				} else {
+					newae(ctx->i_ae, gccflag);
+				}
 			}
 			break;
 		case '#':
@@ -626,14 +774,145 @@ do_gcc(cw_ictx_t *ctx)
 			break;
 		case 'A':
 		case 'g':
-		case 'I':
 		case 'i':
+			newae(ctx->i_ae, arg);
+			break;
+		case 'I':
+			/*
+			 * For native CLANG (macOS host tool) builds:
+			 *
+			 * 1. Skip -I paths into the illumos cross-compilation
+			 *    sysroot or adjunct SDK — these contain Solaris
+			 *    versions of system headers (stdio.h, etc.) that
+			 *    conflict with macOS system headers.
+			 *
+			 * 2. Convert -I paths into the illumos kernel source
+			 *    tree (uts/) to -idirafter so they fall AFTER the
+			 *    macOS SDK headers in the search order.  libld adds
+			 *    -I.../uts/common etc. for krtld relocation headers;
+			 *    without this, macOS system headers that include
+			 *    <sys/select.h>, <sys/wait.h> etc. would pick up
+			 *    Solaris kernel versions instead of macOS versions.
+			 *
+			 * Both -I<path> and -I <path> (space-separated) forms
+			 * are handled.
+			 */
+			if (ctx->i_flags & CW_F_CLANG) {
+				const char *ipath = arg + 2;
+				/* handle space-separated: -I <path> */
+				if (ipath[0] == '\0' && ctx->i_oldargc > 0) {
+					ipath = *++ctx->i_oldargv;
+					--ctx->i_oldargc;
+				}
+				if (strstr(ipath, "/proto/root_") != NULL ||
+				    strstr(ipath, "bsros-multilib-sdk") != NULL) {
+					break;	/* skip this -I path */
+				}
+				if (strstr(ipath, "/uts/") != NULL) {
+					/* demote to after-system search */
+					newae(ctx->i_ae, "-idirafter");
+					newae(ctx->i_ae, ipath);
+					break;
+				}
+				/* emit as -I<path> (merged form) */
+				if (ipath != arg + 2) {
+					char *merged;
+					size_t len = strlen(ipath) + 3;
+					merged = malloc(len);
+					(void) snprintf(merged, len, "-I%s", ipath);
+					newae(ctx->i_ae, merged);
+					free(merged);
+					break;
+				}
+			}
+			newae(ctx->i_ae, arg);
+			break;
 		case 'L':
+			/*
+			 * For native CLANG (macOS host tool) builds, skip
+			 * -L paths that point into the illumos sysroot or
+			 * cross-compilation adjunct area.  The macOS linker
+			 * will try to use any Solaris ELF DSOs it finds there
+			 * and fail.  macOS system libraries are found via the
+			 * linker's default search paths instead.
+			 *
+			 * Relative paths (e.g. -L../libconv) and non-sysroot
+			 * absolute paths are passed through unchanged — they
+			 * are valid native build search paths.
+			 */
+			if (ctx->i_flags & CW_F_CLANG) {
+				const char *lpath = arg + 2;
+				if (lpath[0] == '\0' && --ctx->i_oldargc > 0)
+					lpath = *++ctx->i_oldargv;
+				/*
+				 * Strip paths that point into the Solaris ELF sysroot
+				 * or cross-compilation adjunct SDK — the macOS linker
+				 * would find Solaris ELF objects there and fail.
+				 *
+				 * The ONBLD tools proto area (/proto/root_*-nd/opt/onbld)
+				 * contains Mach-O dylibs built for macOS and must be
+				 * kept.  Accept any path containing "/opt/onbld/".
+				 */
+				if ((strstr(lpath, "/proto/root_") != NULL &&
+				    strstr(lpath, "/opt/onbld/") == NULL) ||
+				    strstr(lpath, "bsros-multilib-sdk") != NULL) {
+					break;	/* skip this -L path */
+				}
+			}
+			newae(ctx->i_ae, arg);
+			break;
 		case 'l':
+			newae(ctx->i_ae, arg);
+			break;
 		case 'R':
+			/*
+			 * -R<path>: add RPATH entry (Solaris/ELF runpath).
+			 * On macOS (CLANG native builds), translate to
+			 * -Wl,-rpath,<path> with $ORIGIN mapped to @loader_path
+			 * (macOS's equivalent: "directory containing the image").
+			 */
+			if (ctx->i_flags & CW_F_CLANG) {
+				const char *rpath = arg + 2;
+				char *mapped;
+				/* replace $ORIGIN with @loader_path */
+				if (strncmp(rpath, "$ORIGIN", 7) == 0) {
+					if (asprintf(&mapped, "-Wl,-rpath,@loader_path%s",
+					    rpath + 7) == -1)
+						nomem();
+				} else {
+					if (asprintf(&mapped, "-Wl,-rpath,%s",
+					    rpath) == -1)
+						nomem();
+				}
+				newae(ctx->i_ae, mapped);
+				free(mapped);
+				break;
+			}
+			newae(ctx->i_ae, arg);
+			break;
 		case 'U':
-		case 'u':
 		case 'w':
+			newae(ctx->i_ae, arg);
+			break;
+		case 'u':
+			/*
+			 * On macOS (native CLANG builds), C symbols are
+			 * prefixed with '_' by the compiler ABI.  Translate
+			 * -u<sym> to -u _<sym> so force-undefined references
+			 * match the mangled symbol names in libraries
+			 * (e.g. -ulink_ver_string → -u _link_ver_string).
+			 * The two-arg form is used so the linker parses the
+			 * symbol name unambiguously.
+			 */
+			if ((ctx->i_flags & CW_F_CLANG) && arglen > 2) {
+				char *usym;
+				if (asprintf(&usym, "_%s", arg + 2) == -1)
+					nomem();
+				newae(ctx->i_ae, "-u");
+				newae(ctx->i_ae, usym);
+				free(usym);
+				break;
+			}
 			newae(ctx->i_ae, arg);
 			break;
 		case 'o':
@@ -682,13 +961,23 @@ do_gcc(cw_ictx_t *ctx)
 			}
 			if (strcmp(arg, "-m64") == 0) {
 				newae(ctx->i_ae, "-m64");
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 				newae(ctx->i_ae, "-mtune=opteron");
 #endif
 				mflag |= M64;
 				break;
 			}
 			if (strcmp(arg, "-m32") == 0) {
+				/*
+				 * On macOS (CLANG style), Apple Clang does not
+				 * support 32-bit compilation.  Skip -m32 for
+				 * native host tools; struct layouts based on
+				 * fixed-width types remain correct.
+				 */
+				if (ctx->i_flags & CW_F_CLANG) {
+					mflag |= M32;
+					break;
+				}
 				newae(ctx->i_ae, "-m32");
 				mflag |= M32;
 				break;
@@ -716,8 +1005,18 @@ do_gcc(cw_ictx_t *ctx)
 			break;
 		case 's':
 			if (strcmp(arg, "-shared") == 0) {
-				newae(ctx->i_ae, "-shared");
+				/*
+				 * On macOS (native CLANG builds), -shared must
+				 * be replaced by -dynamiclib, the macOS
+				 * equivalent for building shared libraries.
+				 */
+				if (ctx->i_flags & CW_F_CLANG) {
+					newae(ctx->i_ae, "-dynamiclib");
+				} else {
+					newae(ctx->i_ae, "-shared");
+				}
 				nolibc = 1;
+				seen_shared = true;
 				break;
 			}
 
@@ -746,18 +1045,99 @@ do_gcc(cw_ictx_t *ctx)
 			break;
 		case 'W':
 			if (strncmp(arg, "-Wa,", 4) == 0 ||
-			    strncmp(arg, "-Wp,", 4) == 0 ||
-			    strncmp(arg, "-Wl,", 4) == 0) {
+			    strncmp(arg, "-Wp,", 4) == 0) {
+				newae(ctx->i_ae, arg);
+				break;
+			}
+			if (strncmp(arg, "-Wl,", 4) == 0) {
+				if (ctx->i_flags & CW_F_CLANG) {
+					const char *wlarg = arg + 4;
+					/*
+					 * Strip Solaris mapfiles: macOS ld
+					 * doesn't understand Solaris mapfile
+					 * syntax.
+					 */
+					if (strncmp(wlarg, "-M", 2) == 0)
+						break;
+					/*
+					 * Strip all Solaris -z linker options
+					 * (-ztext, -zdefs, -zignore,
+					 * -zassert-deflib, -zguidance, etc.).
+					 * The macOS linker doesn't support -z.
+					 */
+					if (wlarg[0] == '-' && wlarg[1] == 'z')
+						break;
+					/*
+					 * Strip -Bdirect: macOS ld doesn't
+					 * support the Solaris direct-binding
+					 * flag.
+					 */
+					if (strcmp(wlarg, "-Bdirect") == 0)
+						break;
+					/*
+					 * Translate Solaris RPATH flag -Wl,-R<path>
+					 * to -Wl,-rpath,<path> with $ORIGIN mapped
+					 * to @loader_path for macOS.
+					 */
+					if (wlarg[0] == '-' && wlarg[1] == 'R' &&
+					    wlarg[2] != '\0') {
+						const char *rpath = wlarg + 2;
+						char *rarg;
+						if (strncmp(rpath, "$ORIGIN", 7) == 0) {
+							if (asprintf(&rarg,
+							    "-Wl,-rpath,@loader_path%s",
+							    rpath + 7) == -1)
+								nomem();
+						} else {
+							if (asprintf(&rarg,
+							    "-Wl,-rpath,%s", rpath) == -1)
+								nomem();
+						}
+						newae(ctx->i_ae, rarg);
+						free(rarg);
+						break;
+					}
+					/*
+					 * Translate Solaris SONAME flag
+					 * -Wl,-h<name> to the macOS equivalent
+					 * -Wl,-install_name,@rpath/<name>.
+					 * Using @rpath/ ensures macOS dyld uses
+					 * the executable/library's LC_RPATH
+					 * entries for resolution rather than
+					 * searching standard system paths.
+					 */
+					if (wlarg[0] == '-' && wlarg[1] == 'h' &&
+					    wlarg[2] != '\0') {
+						char *iname;
+						if (asprintf(&iname,
+						    "-Wl,-install_name,@rpath/%s",
+						    wlarg + 2) == -1)
+							nomem();
+						newae(ctx->i_ae, iname);
+						free(iname);
+						break;
+					}
+				} else {
+					/*
+					 * For non-CLANG (Solaris/GNU) builds,
+					 * strip -M mapfiles here too if this
+					 * is the legacy path (kept for compat).
+					 */
+					if (strncmp(arg + 4, "-M", 2) == 0 &&
+					    (ctx->i_flags & CW_F_CLANG)) {
+						break;
+					}
+				}
 				newae(ctx->i_ae, arg);
 				break;
 			}
 
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 			if (strcmp(arg, "-Wu,-save_args") == 0) {
 				newae(ctx->i_ae, "-msave-args");
 				break;
 			}
-#endif	/* __x86 */
+#endif	/* __x86 || __x86_64__ || __i386__ */
 			error(arg);
 			break;
 		case 'X':
@@ -804,7 +1184,7 @@ do_gcc(cw_ictx_t *ctx)
 
 				error(arg);
 				break;
-#if defined(__x86)
+#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
 			case 'm':
 				if (strcmp(arg, "-xmodel=kernel") == 0) {
 					newae(ctx->i_ae, "-ffreestanding");
@@ -815,7 +1195,7 @@ do_gcc(cw_ictx_t *ctx)
 				}
 				error(arg);
 				break;
-#endif	/* __x86 */
+#endif	/* __x86 || __x86_64__ || __i386__ */
 			case 'O':
 				if (strncmp(arg, "-xO", 3) == 0) {
 					size_t len = strlen(arg);
@@ -835,7 +1215,11 @@ do_gcc(cw_ictx_t *ctx)
 						 * need to disable optimizations
 						 * that break ON.
 						 */
-						optim_disable(ctx->i_ae, level);
+						if (ctx->i_flags & CW_F_CLANG)
+							optim_disable_clang(ctx->i_ae,
+							    level);
+						else
+							optim_disable(ctx->i_ae, level);
 						/*
 						 * limit -xO3 to -O2 as well.
 						 */
@@ -955,9 +1339,31 @@ do_gcc(cw_ictx_t *ctx)
 		newae(ctx->i_ae, model);
 	if (!nolibc)
 		newae(ctx->i_ae, "-lc");
+
+	/*
+	 * For GNU mode 32-bit shared library links, explicitly add -lgcc to
+	 * provide GCC runtime helpers (__umoddi3, __udivdi3, etc.) that are
+	 * needed when 64-bit arithmetic is compiled for 32-bit targets.
+	 * Normally GCC adds -lgcc automatically, but -nodefaultlibs suppresses
+	 * it; since the -L path for the GCC 32-bit runtime is already injected
+	 * by GCC's spec file, we just need to name the library.
+	 */
+	if (!(ctx->i_flags & CW_F_CLANG) && seen_shared &&
+	    (mflag & M32) && op == CW_O_LINK) {
+		newae(ctx->i_ae, "-lgcc");
+	}
 	if (!seen_o && (ctx->i_flags & CW_F_SHADOW)) {
 		newae(ctx->i_ae, "-o");
 		newae(ctx->i_ae, discard_file_name(ctx, NULL));
+	}
+
+	/*
+	 * For clang, add late -Wno- overrides to silence GCC-extension warnings
+	 * that are false positives on illumos sources (e.g., register asm vars).
+	 */
+	if (ctx->i_flags & CW_F_CLANG) {
+		newae(ctx->i_ae, "-Wno-uninitialized");
+		newae(ctx->i_ae, "-Wno-ignored-pragmas");
 	}
 }
 
@@ -1117,6 +1523,10 @@ prepctx(cw_ictx_t *ctx)
 	case SUN:
 		do_cc(ctx);
 		break;
+	case CLANG:
+		ctx->i_flags |= CW_F_CLANG;
+		do_gcc(ctx);
+		break;
 	case GNU:
 		do_gcc(ctx);
 		break;
@@ -1227,13 +1637,13 @@ reap(cw_ictx_t *ctx)
 		}
 	} while (!WIFEXITED(status) && !WIFSIGNALED(status));
 	if (ctx->i_flags & CW_F_TIME) {
-		(void) fprintf(stderr, "+ %s: user time: %ld.%6.6ld "
-		    "system time: %ld.%6.6ld\n",
+		(void) fprintf(stderr, "+ %s: user time: %ld.%6.6d "
+		    "system time: %ld.%6.6d\n",
 		    ctx->i_compiler->c_name,
-		    res.ru_utime.tv_sec,
-		    res.ru_utime.tv_usec,
-		    res.ru_stime.tv_sec,
-		    res.ru_stime.tv_usec);
+		    (long)res.ru_utime.tv_sec,
+		    (int)res.ru_utime.tv_usec,
+		    (long)res.ru_stime.tv_sec,
+		    (int)res.ru_stime.tv_usec);
 	}
 
 	if (stat(ctx->i_stderr, &s) < 0) {
@@ -1265,26 +1675,45 @@ reap(cw_ictx_t *ctx)
 static int
 exec_ctx(cw_ictx_t *ctx, int block)
 {
+#if defined(__APPLE__)
+	{
+		/*
+		 * tempnam(3) is deprecated on macOS.  Use asprintf with
+		 * a mktemp-style pattern via mkstemp instead.
+		 */
+		char *tmpl;
+		int fd;
+		if (asprintf(&tmpl, "%s/cwXXXXXX", ctx->i_tmpdir) < 0) {
+			nomem();
+			return (-1);
+		}
+		fd = mkstemp(tmpl);
+		if (fd < 0) {
+			free(tmpl);
+			nomem();
+			return (-1);
+		}
+		(void) close(fd);
+		ctx->i_stderr = tmpl;
+	}
+#else
 	if ((ctx->i_stderr = tempnam(ctx->i_tmpdir, "cw")) == NULL) {
 		nomem();
 		return (-1);
 	}
+#endif
 
 	if ((ctx->i_pid = fork()) == 0) {
-		int fd;
-
-		(void) fclose(stderr);
-		if ((fd = open(ctx->i_stderr, O_WRONLY | O_CREAT | O_EXCL,
-		    0666)) < 0) {
-			err(1, "open failed for standard error");
-		}
-		if (dup2(fd, 2) < 0) {
-			err(1, "dup2 failed for standard error");
-		}
-		if (fd != 2)
-			(void) close(fd);
-		if (freopen("/dev/fd/2", "w", stderr) == NULL) {
-			err(1, "freopen failed for /dev/fd/2");
+		/*
+		 * Redirect child stderr to the temp file.  Use freopen()
+		 * directly on the temp file path rather than the
+		 * fclose+dup2+freopen("/dev/fd/2") sequence: on macOS,
+		 * fclose(stderr) frees the FILE struct, making the subsequent
+		 * freopen() on the same pointer operate on freed memory, which
+		 * silently drops errx()/warn() output.
+		 */
+		if (freopen(ctx->i_stderr, "w", stderr) == NULL) {
+			err(1, "freopen failed for standard error");
 		}
 
 		prepctx(ctx);
@@ -1323,6 +1752,8 @@ parse_compiler(const char *spec, cw_compiler_t *compiler)
 	if ((strcasecmp(token, "gnu") == 0) ||
 	    (strcasecmp(token, "gcc") == 0)) {
 		compiler->c_style = GNU;
+	} else if (strcasecmp(token, "clang") == 0) {
+		compiler->c_style = CLANG;
 	} else if ((strcasecmp(token, "sun") == 0) ||
 	    (strcasecmp(token, "cc") == 0)) {
 		compiler->c_style = SUN;

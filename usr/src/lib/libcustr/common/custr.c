@@ -185,8 +185,12 @@ custr_cstr(custr_t *cus)
 int
 custr_append_vprintf(custr_t *cus, const char *fmt, va_list ap)
 {
-	int len = vsnprintf(NULL, 0, fmt, ap);
+	va_list ap2;
+	int len;
 	size_t chunksz = STRING_CHUNK_SIZE;
+
+	va_copy(ap2, ap);
+	len = vsnprintf(NULL, 0, fmt, ap);
 
 	if (len < 0) {
 		return (len);
@@ -232,9 +236,11 @@ custr_append_vprintf(custr_t *cus, const char *fmt, va_list ap)
 	 * Append new string to existing string:
 	 */
 	if ((len = vsnprintf(cus->cus_data + cus->cus_strlen,
-	    cus->cus_datalen - cus->cus_strlen, fmt, ap)) < 0) {
+	    cus->cus_datalen - cus->cus_strlen, fmt, ap2)) < 0) {
+		va_end(ap2);
 		return (len);
 	}
+	va_end(ap2);
 	cus->cus_strlen += len;
 
 	return (0);

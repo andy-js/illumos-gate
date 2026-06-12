@@ -1,15 +1,18 @@
 /*
  * Darwin compatibility shim for <elf.h>.
  *
- * On Solaris, <elf.h> provides ELF types and libelf entry points.
- * On macOS, the Homebrew portable-libelf package provides a compatible
- * <libelf.h>.  Since Solaris tools typically include <libelf.h> from the
- * same package, redirecting <elf.h> to <libelf.h> is sufficient for the
- * native build tools that use elf_errmsg/elf_errno.
+ * When brew's portable-libelf sys_elf.h sees __LIBELF_HEADER_ELF_H defined
+ * it includes this file instead of its own elf_repl.h.  We redirect to the
+ * illumos sys/elf.h (via -idirafter $(SRC)/uts/common in HDRDIRS_Darwin)
+ * which correctly defines Elf64_Xword and friends as 64-bit types even in
+ * -m32 builds — brew's elf_repl.h would define them as 'unsigned long'
+ * which is only 32 bits in a -m32 build, breaking 64-bit ELF processing.
  *
- * Install via:  brew install libelf
+ * We also include sys/link.h to provide Elf64_Dyn, Elf64_Verdef, etc.
+ * which brew's gelf.h expects.
  */
 #ifndef _ELF_H
-#define _ELF_H
-#include </usr/local/opt/libelf/include/libelf/libelf.h>
+#define	_ELF_H
+#include <sys/elf.h>
+#include <sys/link.h>
 #endif	/* _ELF_H */

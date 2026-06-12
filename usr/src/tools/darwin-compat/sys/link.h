@@ -1,12 +1,15 @@
 /*
- * Darwin compatibility stub for <sys/link.h>.
+ * Darwin compatibility shim for <sys/link.h>.
  *
- * On Solaris, sys/link.h provides ELF dynamic linker types and DT_FLAGS_1
- * values.  On macOS (Mach-O), there is no sys/link.h.
+ * On macOS there is no <sys/link.h>.  We forward to the illumos version
+ * (found via -idirafter $(SRC)/uts/common) so that ELF dynamic linker
+ * types such as Elf64_Dyn, Elf64_Verdef, etc. are available.
  *
- * setdynflag.c already provides #ifndef fallbacks for the specific
- * DF_1_* flags it needs, so an empty stub is sufficient here.
+ * _LONGLONG_TYPE must be defined before sys/link.h is processed so that
+ * the #if defined(_LP64) || defined(_LONGLONG_TYPE) guard lets Elf64_Dyn
+ * through in -m32 builds.
  */
-#ifndef _SYS_LINK_H
-#define	_SYS_LINK_H
-#endif	/* _SYS_LINK_H */
+#ifndef _LONGLONG_TYPE
+#define	_LONGLONG_TYPE
+#endif
+#include_next <sys/link.h>

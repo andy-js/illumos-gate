@@ -38,6 +38,21 @@ include ../Makefile.master
 
 #	Note that libcurses installs commands along with its library.
 #	This is a minor bug which probably should be fixed.
+
+#
+# Darwin cross-build exclusions: these libraries require host SDKs not
+# available in the bsros cross-compilation environment.
+#
+# policykit: needs dbus-glib.h (D-Bus GLib bindings)
+# pysolaris/pylibbe/pyzfs: need Python 3.9 headers (only 2.7 in bsros SDK)
+#
+POLICYKIT_SUBDIRS_SunOS=	policykit
+POLICYKIT_SUBDIRS_Linux=	policykit
+POLICYKIT_SUBDIRS=		$(POLICYKIT_SUBDIRS_$(BUILD_OS))
+
+PYTHON_SUBDIRS_SunOS=		pylibbe pysolaris pyzfs
+PYTHON_SUBDIRS_Linux=		pylibbe pysolaris pyzfs
+PYTHON_SUBDIRS=			$(PYTHON_SUBDIRS_$(BUILD_OS))
 #	Note also that a few extra libraries are kept in cmd source.
 #
 # Certain libraries are linked with, hence depend on, other libraries.
@@ -257,11 +272,9 @@ SUBDIRS +=				\
 	pam_modules	\
 	passwdutil	\
 	pkcs11		\
-	policykit	\
+	$(POLICYKIT_SUBDIRS) \
 	print		\
-	pylibbe		\
-	pysolaris	\
-	pyzfs		\
+	$(PYTHON_SUBDIRS) \
 	raidcfg_plugins	\
 	rpcsec_gss	\
 	sasl_plugins	\
@@ -354,7 +367,7 @@ MSGSUBDIRS=		\
 	madv		\
 	mpss		\
 	pam_modules	\
-	pyzfs		\
+	$(PYTHON_SUBDIRS) \
 	rpcsec_gss	\
 	$($(MACH)_MSGSUBDIRS)
 
@@ -487,7 +500,7 @@ HDRSUBDIRS=				\
 	mpapi		\
 	passwdutil	\
 	pkcs11		\
-	policykit	\
+	$(POLICYKIT_SUBDIRS) \
 	scsi		\
 	smbsrv		\
 	smhba		\

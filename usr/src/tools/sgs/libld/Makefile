@@ -38,13 +38,21 @@ include		../Makefile.com
 # area.
 #
 LDLIBS =	-L../libconv -lconv -L$(ROOTONBLDLIBMACH64) -llddbg -lelf -lc
+LDLIBS +=	$($(UNAME_S)_INTL_LDLIBS)
 NATIVE_LIBS +=	libc.so
+
+#
+# On Darwin, libld.dylib intentionally leaves eprintf/veprintf undefined at
+# build time — they are provided by the consumer (the ld binary, or rtld).
+# Use -undefined dynamic_lookup so macOS ld does not reject the dylib.
+#
+Darwin_DYNFLAGS_EXTRA =	-Wl,-undefined,dynamic_lookup
+DYNFLAGS +=	$($(UNAME_S)_DYNFLAGS_EXTRA)
 
 CPPFLAGS += -DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc \
 	    -I$(SRC)/uts/common/krtld -I$(SRC)/uts/sparc \
 	    -I$(SRC)/uts/common
 
-DYNFLAGS +=	$(VERSREF) '-Wl,-R$$ORIGIN'
 
 # Necessary because we're a non-debug build in a debug environment, because
 # of being in src/tools
@@ -55,13 +63,13 @@ include		$(SRC)/Makefile.master.64
 
 all:		$(DYNLIB) $(LIBLINKS)
 
-install:	all $(ROOTONBLDLIBMACH64)/$(DYNLIB) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
+install:	all $(ROOTONBLDLIBMACH64)/$(DYNLIB) $(LIBLINKS_PREREQ)
 
 $(ROOTONBLDLIBMACH64)/$(DYNLIB): $(PICS) $(ROOTONBLDLIBMACH64)
 		$(BUILD.SO)
 		$(POST_PROCESS_SO)
 
-$(ROOTONBLDLIBMACH64)/$(LIBLINKS): $(ROOTONBLDLIBMACH64)/$(DYNLIB)
+$(LIBLINKS_PREREQ): $(ROOTONBLDLIBMACH64)/$(DYNLIB)
 		@$(RM) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
 		$(SYMLINK) $(DYNLIB) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
 

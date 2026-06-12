@@ -27,7 +27,14 @@
 #
 include	../../Makefile.lib
 
-SUBDIRS		=	kmf_nss kmf_openssl kmf_pkcs11
+# kmf_openssl uses OpenSSL 1.0.x APIs not present in the cross-build sysroot on Darwin.
+# kmf_nss requires libsmime3 which is not available in the bsros SDK.
+KMF_CRYPTOPLUGIN_SUBDIRS_SunOS =	kmf_nss kmf_openssl
+KMF_CRYPTOPLUGIN_SUBDIRS_Linux =	kmf_nss kmf_openssl
+KMF_CRYPTOPLUGIN_SUBDIRS_Darwin =
+KMF_CRYPTOPLUGIN_SUBDIRS =		$(KMF_CRYPTOPLUGIN_SUBDIRS_$(BUILD_OS))
+
+SUBDIRS		=	$(KMF_CRYPTOPLUGIN_SUBDIRS) kmf_pkcs11
 
 HDRS=
 HDRDIR= include

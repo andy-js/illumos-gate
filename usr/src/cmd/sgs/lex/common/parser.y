@@ -48,6 +48,7 @@ static wchar_t  L_PctLoT[]= {'%', 't', 0};
 static wchar_t  L_PctCbr[]= {'%', '}', 0};
 
 int yyerror(const char *);
+int yylex(void);
 %}
 
 /* parser.y */

@@ -196,7 +196,11 @@ setup: closedbins bldtools sgs mapfiles
 # tools build.
 #
 bldtools:
-	@cd tools; pwd; $(MAKE) RELEASE_BUILD= install
+	@if [ -f $(SRC)/tools/proto/root_$(MACH)-nd/opt/onbld/.bldtools_done ]; then \
+		$(ECHO) "bldtools: using pre-installed tools (skipping rebuild)"; \
+	else \
+		cd tools; pwd; $(MAKE) RELEASE_BUILD= install; \
+	fi
 
 # /var/mail/:saved is a special case because of the colon in the name.
 #

@@ -20,7 +20,7 @@ boverb(int p1, int p2)
 	int h, b, treg, d;
 
 	treg = oalloc();
-	yyval = p1;
+	eqn_yval = p1;
 #ifndef NEQN
 	d = VERT(EM(0.3, ps));
 	h = eht[p1] + eht[p2] + d;
@@ -31,7 +31,7 @@ boverb(int p1, int p2)
 	b = eht[p2] - d;
 	if (dbg)
 		printf(".\tb:bob: S%d <- S%d over S%d; b=%d, h=%d\n",
-		    yyval, p1, p2, b, h);
+		    eqn_yval, p1, p2, b, h);
 	nrwid(p1, ps, p1);
 	nrwid(p2, ps, p2);
 	printf(".nr %d \\n(%d\n", treg, p1);
@@ -40,7 +40,7 @@ boverb(int p1, int p2)
 	printf(".nr %d \\n(%d+\\s%d.5m\\s0\n", treg, treg, EFFPS(ps));
 #endif	/* NEQN */
 	printf(".ds %d \\v'%du'\\h'\\n(%du-\\n(%du/2u'\\*(%d\\\n",
-	    yyval, eht[p2]-ebase[p2]-d, treg, p2, p2);
+	    eqn_yval, eht[p2]-ebase[p2]-d, treg, p2, p2);
 #ifndef	NEQN
 	printf("\\h'-\\n(%du-\\n(%du/2u'\\v'%du'\\*(%d\\\n",
 	    p2, p1, -(eht[p2]-ebase[p2]+d+ebase[p1]), p1);
@@ -52,9 +52,9 @@ boverb(int p1, int p2)
 	printf("\\h'-\\n(%du-\\n(%du-2u/2u'\\v'%du'\\l'\\n(%du'\\v'%du'\n",
 	    treg, p1, ebase[p1], treg, d);
 #endif	/* NEQN */
-	ebase[yyval] = b;
-	eht[yyval] = h;
-	lfont[yyval] = rfont[yyval] = 0;
+	ebase[eqn_yval] = b;
+	eht[eqn_yval] = h;
+	lfont[eqn_yval] = rfont[eqn_yval] = 0;
 	ofree(p2);
 	ofree(treg);
 }

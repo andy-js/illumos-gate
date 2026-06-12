@@ -119,7 +119,7 @@ WS	[ \t]
 :{WS}*uniq			{ return UNIQ; }
 
 
-[-0-9a-zA-Z._]+		{ yylval.strval = yytext; return WORD; }
+[-0-9a-zA-Z._]+		{ yylval.strval = (uint8_t *)yytext; return WORD; }
 
 .		{ return yytext[0]; }
 

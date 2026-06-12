@@ -11,6 +11,17 @@
 #ifndef _LIBELF_DARWIN_COMPAT_H
 #define	_LIBELF_DARWIN_COMPAT_H
 #ifdef __APPLE__
+
+/*
+ * Tell brew's sys_elf.h to use our darwin-compat/elf.h (which provides
+ * illumos ELF types with correct 64-bit widths) instead of its elf_repl.h
+ * (which defines ELF64 types as 'unsigned long', only 32 bits in -m32).
+ * This must be set before any inclusion of libelf.h or sys_elf.h.
+ */
+#ifndef __LIBELF_HEADER_ELF_H
+#define	__LIBELF_HEADER_ELF_H <elf.h>
+#endif
+
 #include </usr/local/opt/libelf/include/libelf/libelf.h>
 #include </usr/local/opt/libelf/include/libelf/gelf.h>
 

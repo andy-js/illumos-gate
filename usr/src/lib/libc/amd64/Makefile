@@ -1201,6 +1201,10 @@ ASSYMDEP_OBJS=			\
 $(ASSYMDEP_OBJS:%=pics/%): assym.h
 
 # assym.h build rules
+# GENASSYM_CMD can be overridden for cross-builds where genassym.c
+# cannot be compiled natively (e.g., macOS, which lacks Solaris kernel headers).
+GENASSYM_CMD = $(NATIVECC) $(NATIVE_CFLAGS) -Iinc -I$(LIBCDIR)/inc \
+	$(CPPFLAGS.native) $(LDFLAGS.native) -o $@ $(GENASSYM_C)
 
 GENASSYM_C = genassym.c
 LDFLAGS.native = $(LDASSERTS) $(BDIRECT)
@@ -1208,8 +1212,7 @@ LDFLAGS.native = $(LDASSERTS) $(BDIRECT)
 genassym := NATIVE_LIBS += libc.so
 
 genassym: $(GENASSYM_C)
-	$(NATIVECC) $(NATIVE_CFLAGS) -Iinc -I$(LIBCDIR)/inc $(CPPFLAGS.native) \
-		$(LDFLAGS.native) -o $@ $(GENASSYM_C)
+	$(GENASSYM_CMD)
 
 OFFSETS = $(LIBCDIR)/$(MACH)/offsets.in
 

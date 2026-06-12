@@ -54,14 +54,14 @@ synonym_list:	../syn_common ../syn2_common syn_isa
 $(DYNLIB):	mapfile-vers $(PICS)
 
 mapfile-vers:	../syn_common ../syn2_common syn_isa
-	echo "\$$mapfile_version 2\n\nSYMBOL_VERSION SUNWprivate_1.1 {\n" \
+	printf '$$mapfile_version 2\n\nSYMBOL_VERSION SUNWprivate_1.1 {\n' \
 		>mapfile-vers
-	echo "    global:" >>mapfile-vers
+	printf '    global:\n' >>mapfile-vers
 	$(CAT) ../syn_common syn_isa | \
 		$(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	_&;/' >>mapfile-vers
 	$(CAT) ../syn2_common | \
 		$(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	__&;/' >>mapfile-vers
-	echo "    local:\n	*;\n};" >>mapfile-vers
+	printf '    local:\n\t*;\n};\n' >>mapfile-vers
 
 # include library targets
 include ../../Makefile.targ

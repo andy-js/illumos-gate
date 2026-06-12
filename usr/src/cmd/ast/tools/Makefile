@@ -13,7 +13,7 @@
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 #
 
-SHELL= /usr/bin/ksh93
+SHELL= /bin/bash
 
 CTOOLS= proto lcgen
 SHTOOLS= iffe package gentab
@@ -40,7 +40,7 @@ package:
 	# building 32- or 64-bit objects.
 	{ \
 		[[ $(MACH) == i386 ]] && arch=i386 || arch=sun4; \
-		print -e "#!/bin/sh\n\necho sol11.$$arch" > $@; \
+		printf '#!/bin/sh\n\necho sol11.%s\n' "$$arch" > $@; \
 	}
 	$(CHMOD) +x $@
 
@@ -55,7 +55,7 @@ package:
 AST_SH_ASSEMBLE= \
 	{ \
 		tf=$$(mktemp /tmp/ast.XXXXXXXXXX) && \
-		print 'USAGE_LICENSE="[-author?ATT]"' > $$tf && \
+		printf '%s\n' 'USAGE_LICENSE="[-author?ATT]"' > $$tf && \
 		cat $< >> $$tf && \
 		mv $$tf $@; \
 	}
@@ -84,6 +84,10 @@ CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-implicit-fallthrough
 CERRWARN += -_gcc=-Wno-unused-value
 CERRWARN += $(CNOWARN_UNINIT)
+# clang (used for native host build on macOS) warns about string+int arithmetic
+# and const char[] ident strings that are unused
+CERRWARN += -_gcc=-Wno-string-plus-int
+CERRWARN += -_gcc=-Wno-unused-const-variable
 SMATCH= off
 
 .KEEP_STATE:

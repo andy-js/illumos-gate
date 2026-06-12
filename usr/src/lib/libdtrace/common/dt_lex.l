@@ -47,6 +47,15 @@
 #undef input
 #undef unput
 
+/*
+ * Define old-style lex pushback buffer variables that modern flex
+ * no longer generates.  Used by the custom input() and unput().
+ */
+#define	YYNEEDUNPUT	16
+static char yysbuf[YYNEEDUNPUT];
+static char *yysptr = yysbuf;
+static int yytchar;
+
 static int id_or_type(const char *);
 static int input(void);
 static void unput(int);
@@ -62,6 +71,8 @@ static void unput(int);
  * S4 - D control line scan (locate control directives only and invoke S3)
  */
 %}
+
+%option noinput nounput array
 
 %e 1500		/* maximum nodes */
 %p 4900		/* maximum positions */

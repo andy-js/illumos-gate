@@ -23,9 +23,9 @@ paren(int leftc, int p1, int rightc)
 {
 	int n, m, h1, j, b1, v;
 	h1 = eht[p1]; b1 = ebase[p1];
-	yyval = p1;
+	eqn_yval = p1;
 #ifndef NEQN
-	lfont[yyval] = rfont[yyval] = 0;
+	lfont[eqn_yval] = rfont[eqn_yval] = 0;
 	n = (h1 + EM(1.0, EFFPS(ps)) - 1) / EM(1.0, EFFPS(ps));
 #else	/* NEQN */
 	n = max(b1+VERT(1), h1-b1-VERT(1)) / VERT(1);
@@ -40,17 +40,17 @@ paren(int leftc, int p1, int rightc)
 		m = n-3;
 	}
 #ifndef NEQN
-	eht[yyval] = VERT(EM(n, ps));
-	ebase[yyval] = b1 + (eht[yyval]-h1)/2;
+	eht[eqn_yval] = VERT(EM(n, ps));
+	ebase[eqn_yval] = b1 + (eht[eqn_yval]-h1)/2;
 	v = b1 - h1/2 + VERT(EM(0.4, ps));
 #else	/* NEQN */
-	eht[yyval] = VERT(2 * n);
-	ebase[yyval] = (n)/2 * VERT(2);
+	eht[eqn_yval] = VERT(2 * n);
+	ebase[eqn_yval] = (n)/2 * VERT(2);
 	if (n%2 == 0)
-		ebase[yyval] -= VERT(1);
+		ebase[eqn_yval] -= VERT(1);
 	v = b1 - h1/2 + VERT(1);
 #endif	/* NEQN */
-	printf(".ds %d \\|\\v'%du'", yyval, v);
+	printf(".ds %d \\|\\v'%du'", eqn_yval, v);
 	switch (leftc) {
 		case 'n':	/* nothing */
 		case '\0':
@@ -130,7 +130,7 @@ paren(int leftc, int p1, int rightc)
 	printf("\n");
 	if (dbg)
 		printf(".\tcurly: h=%d b=%d n=%d v=%d l=%c, r=%c\n",
-		    eht[yyval], ebase[yyval], n, v, leftc, rightc);
+		    eht[eqn_yval], ebase[eqn_yval], n, v, leftc, rightc);
 }
 
 void

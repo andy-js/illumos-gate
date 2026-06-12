@@ -65,6 +65,7 @@ SMOFF +=	buffer_too_small_for_struct
 
 # because of labels from yacc
 objs/lex.o objs/gram.o := CERRWARN += -_gcc=-Wno-unused-label
+objs/lex.o := CERRWARN += -_gcc=-Wno-unused-function
 
 # DEMO DELETE END
 

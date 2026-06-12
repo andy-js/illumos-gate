@@ -53,6 +53,16 @@ ROOTONBLDSHLIBCCS=	$(ROOTONBLD)/share/lib/ccs
 
 CERRWARN +=		-_gnu=-Wno-unknown-pragmas
 CPPFLAGS=		-D_TS_ERRNO
+#
+# On Darwin, add the darwin-compat shim directory (for endian.h,
+# sys/inttypes.h, sys/sysmacros.h etc.) and UTS common headers as a
+# fallback, and define the x86 bit-order macro.
+#
+CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
+			-D_BIT_FIELDS_LTOH \
+			-_gcc=-idirafter$(SRC)/uts/common \
+			-_gcc=-idirafter$(SRC)/uts/intel
+CPPFLAGS +=		$(CPPFLAGS_$(BUILD_OS))
 ELFSIGN_O=		$(TRUE)
 LDLIBS=
 LDFLAGS=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \

@@ -75,6 +75,8 @@ poolcfg_grammar.h poolcfg_grammar.c: poolcfg.y
 poolcfg_lex.o poolcfg_grammar.o := CCVERBOSE =
 # because of labels from yacc
 poolcfg_lex.o poolcfg_grammar.o := CERRWARN += -_gcc=-Wno-unused-label
+# bison 2.3 puts yydebug inside #if YYDEBUG; enable it so the symbol is defined
+poolcfg_grammar.o := CPPFLAGS += -DYYDEBUG=1
 
 clean:
 	$(RM) $(OBJS) $(COMMON_OBJS) $(POFILES)

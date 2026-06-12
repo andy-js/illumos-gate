@@ -27,11 +27,15 @@ include ../../../Makefile.master
 #
 
 ROOTHDRS=	dlfcn.h \
+		elf.h \
 		gelf.h \
 		libelf.h \
 		proc_service.h \
 		rtld_db.h \
-		link.h
+		link.h \
+		nlist.h \
+		storclass.h \
+		syms.h
 
 SYSHDRS=	sys/elf.h \
 		sys/elf_386.h \
@@ -43,6 +47,7 @@ SYSHDRS=	sys/elf.h \
 		sys/auxv_SPARC.h \
 		sys/auxv_386.h \
 		sys/avl.h \
+		sys/avl_impl.h \
 		sys/link.h \
 		sys/machelf.h \
 		sys/note.h \

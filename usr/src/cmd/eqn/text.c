@@ -36,14 +36,14 @@ text(int t, char *p1)
 	tbl *tp, *lookup();
 	extern tbl *restbl[];
 
-	yyval = oalloc();
-	ebase[yyval] = 0;
+	eqn_yval = oalloc();
+	ebase[eqn_yval] = 0;
 #ifndef NEQN
-	eht[yyval] = VERT(EM(1.0, EFFPS(ps)));	/* ht in machine units */
+	eht[eqn_yval] = VERT(EM(1.0, EFFPS(ps)));	/* ht in machine units */
 #else	/* NEQN */
-	eht[yyval] = VERT(2);	/* 2 half-spaces */
+	eht[eqn_yval] = VERT(2);	/* 2 half-spaces */
 #endif	/* NEQN */
-	lfont[yyval] = rfont[yyval] = ROM;
+	lfont[eqn_yval] = rfont[eqn_yval] = ROM;
 	if (t == QTEXT)
 		p = p1;
 	else if (t == SPACE)
@@ -66,14 +66,14 @@ text(int t, char *p1)
 		}
 		cs[csp] = '\0';
 		p = cs;
-		lfont[yyval] = lf;
-		rfont[yyval] = rf;
+		lfont[eqn_yval] = lf;
+		rfont[eqn_yval] = rf;
 	}
 	if (dbg)
 		printf(".\t%dtext: S%d <- %s; b=%d,h=%d,lf=%c,rf=%c\n",
-		    t, yyval, p, ebase[yyval], eht[yyval], lfont[yyval],
-		    rfont[yyval]);
-	printf(".ds %d \"%s\n", yyval, p);
+		    t, eqn_yval, p, ebase[eqn_yval], eht[eqn_yval], lfont[eqn_yval],
+		    rfont[eqn_yval]);
+	printf(".ds %d \"%s\n", eqn_yval, p);
 }
 
 int

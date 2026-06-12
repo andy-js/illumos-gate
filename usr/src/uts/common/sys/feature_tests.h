@@ -533,7 +533,9 @@ extern "C" {
  * The following macro indicates header support for DTrace. The value is an
  * integer that corresponds to the major version number for DTrace.
  */
+#ifndef	_DTRACE_VERSION
 #define	_DTRACE_VERSION	1
+#endif
 
 #ifdef	__cplusplus
 }

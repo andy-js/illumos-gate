@@ -19,9 +19,16 @@ CMDDIR=		$(SRC)/cmd/vtfontcvt
 include		../Makefile.tools
 include		$(CMDDIR)/Makefile.common
 
-NATIVE_LIBS	+= libumem.so
+# libumem is Solaris/Linux only (handled in Makefile.common).
 CPPFLAGS	+= -I$(LZ4)
 CPPFLAGS	+= -I../../uts/common
+
+# On Darwin, suppress clang-specific attribute/string-initializer warnings
+# and define __nonstring (GCC extension) as empty.
+CERRWARN_Darwin		+= -_gcc=-Wno-unterminated-string-initialization
+CPPFLAGS_Darwin		+= -D__nonstring=
+CERRWARN		+= $(CERRWARN_$(BUILD_OS))
+CPPFLAGS		+= $(CPPFLAGS_$(BUILD_OS))
 .KEEP_STATE:
 
 all:		$(PROG)

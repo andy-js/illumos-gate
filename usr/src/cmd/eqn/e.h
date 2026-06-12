@@ -60,7 +60,7 @@ extern int	eht[];
 extern int	ebase[];
 extern int	lfont[];
 extern int	rfont[];
-extern int	yyval;
+extern int	eqn_yval;
 extern int	*yypv;
 extern int	yylval;
 extern int	eqnreg, eqnht;

@@ -82,6 +82,9 @@ $(POFILE): $(POFILES)
 	$(RM) $@
 	$(CAT) $(POFILES) > $@
 
+$(ROOTUSRLIBRCAP):
+	$(INS.dir)
+
 $(ROOTUSRLIBRCAP)/%: $(ROOTUSRLIBRCAP) %
 	$(INS.file)
 

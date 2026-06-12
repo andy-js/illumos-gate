@@ -37,6 +37,9 @@ DTRACE_HEADER = $(DSRC:%.d=%.h)
 COBJS	= main.o qry.o admintf.o dsapi.o log.o sched.o dseng.o scn.o cache.o
 COBJS	+= dump.o msgq.o server.o config.o esi.o obj.o utils.o dd.o func.o
 COBJS	+= pdu.o door.o htable.o
+OBJS_SunOS	= $(COBJS) $(DSRC:%.d=%.o)
+OBJS_Linux	= $(COBJS) $(DSRC:%.d=%.o)
+OBJS_Darwin	= $(COBJS)
 OBJS	= $(COBJS) $(DSRC:%.d=%.o)
 POFILE= isns.po
 POFILES	= $(COBJS:%.o=%.po)
@@ -45,6 +48,15 @@ include ../../Makefile.cmd
 include ../../Makefile.ctf
 
 CTF_MODE = link
+
+# On Darwin, dtrace(1) is not available to compile the DTrace provider.
+# Override OBJS to exclude the provider object; the pre-generated
+# isns_provider.h in the source tree is used directly.  Also suppress
+# _DTRACE_VERSION so the probe macros expand to no-ops and no
+# __dtrace_isns_* symbols are referenced.
+OBJS =	$(OBJS_$(BUILD_OS))
+CPPFLAGS +=	$(CPPFLAGS_$(BUILD_OS))
+CPPFLAGS_Darwin =	-U_DTRACE_VERSION -D_DTRACE_VERSION=0
 
 DATA_STORE	= xml
 XML_DIR		= xml_def

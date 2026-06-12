@@ -43,13 +43,18 @@ include ../../common/Makefile.util
 #
 include $(SRC)/Makefile.native
 
-CPPFLAGS = -I../../common
+# Use += to preserve ENVCPPFLAGS (proto area includes) for cross-host builds.
+CPPFLAGS += -I../../common
 CFLAGS += $(CCVERBOSE)
 CFLAGS64 += $(CCVERBOSE)
 CERRWARN += $(CNOWARN_UNINIT)
 LDFLAGS += $(ZLAZYLOAD) $(BDIRECT)
 LDLIBS = -lelf
 NATIVE_LIBS += libelf.so libc.so
+
+# On Darwin, libelf is provided by the Homebrew package (not a system library).
+LDFLAGS_Darwin += -L/usr/local/lib
+LDFLAGS += $(LDFLAGS_$(BUILD_OS))
 
 install all: $(PROG)
 

@@ -69,6 +69,8 @@ char find_dir[1024];
 char find_name[1024];
 uint32_t find_in;
 
+void print_prompt(void);
+
 %}
 
 %union

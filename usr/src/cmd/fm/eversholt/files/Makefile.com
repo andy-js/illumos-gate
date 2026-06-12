@@ -40,7 +40,14 @@ USR_PLAT_EFT_FILES= $(EFT_PLAT_FILES:%=$(USR_PLAT_EFT_DIR)/%)
 # have set in Makefile.master. This ensures that we use the same cpp
 # throughout the build.
 #
-ESC_ENV=_ESC_CPP=$(CPP)
+# On Darwin, /usr/bin/cpp (clang) does not correctly handle ## token-pasting
+# for non-C file extensions.  Use gcc -E -x c instead, which invokes the
+# full C preprocessor and handles ## correctly.
+#
+ESC_ENV_SunOS=  _ESC_CPP=$(CPP)
+ESC_ENV_Linux=  _ESC_CPP=$(CPP)
+ESC_ENV_Darwin= _ESC_CPP=/usr/bin/gcc _ESC_CPP_STDARGS='-E -x c -undef -I.'
+ESC_ENV=        $(ESC_ENV_$(BUILD_OS))
 
 #
 # Default target - specify before including Makefile.rootdirs which would

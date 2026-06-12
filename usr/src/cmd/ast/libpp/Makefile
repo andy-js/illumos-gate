@@ -25,7 +25,7 @@
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 #
 
-SHELL= /usr/bin/ksh93
+SHELL= $(KSH93)
 
 include		$(SRC)/lib/Makefile.lib
 

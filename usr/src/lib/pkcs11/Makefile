@@ -31,13 +31,18 @@ ROOTHDRDIR =	$(ROOT)/usr/include/security
 # RSA PKCS#11 sourced header files won't pass hrdchk
 CHECKHDRS =	$(HDRDIR)/cryptoki.h
 
+# pkcs11_tpm requires TrouSerS (tss/platform.h), not available on Darwin
+TPM_SUBDIRS_SunOS =	pkcs11_tpm
+TPM_SUBDIRS_Linux =	pkcs11_tpm
+TPM_SUBDIRS =		$(TPM_SUBDIRS_$(BUILD_OS))
+
 SUBDIRS = \
 	libpkcs11	\
 	libsoftcrypto   \
 	libkcfd		\
 	pkcs11_kernel	\
 	pkcs11_softtoken \
-	pkcs11_tpm
+	$(TPM_SUBDIRS)
 
 all	:=	TARGET= all
 clean	:=	TARGET= clean

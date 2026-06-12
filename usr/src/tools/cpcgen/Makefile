@@ -18,9 +18,30 @@ OBJS	= cpcgen.o json_nvlist.o custr.o
 
 include ../Makefile.tools
 
-LDLIBS	+= -lnvpair
-NATIVE_LIBS += libnvpair.so
-CPPFLAGS += -I$(SRC)/lib/json_nvlist/ -I$(SRC)/lib/libcustr/common
+#
+# On SunOS/Linux, link against the system libnvpair.  On Darwin, libnvpair
+# is not available as a native library; compile the nvpair sources directly.
+#
+LDLIBS_SunOS	+= -lnvpair
+LDLIBS_Linux	+= -lnvpair
+LDLIBS		+= $(LDLIBS_$(BUILD_OS))
+NATIVE_LIBS_SunOS += libnvpair.so
+NATIVE_LIBS_Linux += libnvpair.so
+NATIVE_LIBS	+= $(NATIVE_LIBS_$(BUILD_OS))
+
+OBJS_Darwin	 = nvpair.o nvpair_alloc_system.o libnvpair.o
+OBJS		+= $(OBJS_$(BUILD_OS))
+
+CPPFLAGS	+= -I$(SRC)/lib/json_nvlist/ -I$(SRC)/lib/libcustr/common
+CPPFLAGS_Darwin	+= -I$(SRC)/lib/libnvpair \
+		   -DTEXT_DOMAIN=\"SUNW_OST_OSLIB\"
+CERRWARN_Darwin  = -_gcc=-Wno-format-security \
+		   -_gcc=-Wno-void-pointer-to-int-cast \
+		   -_gcc=-Wno-gcc-compat \
+		   -_gcc=-Wno-cast-function-type-mismatch
+CERRWARN	+= $(CERRWARN_$(BUILD_OS))
+LDLIBS_Darwin	+= -L/usr/local/lib -lintl
+CPPFLAGS	+= $(CPPFLAGS_$(BUILD_OS))
 
 #
 # While cpcgen doesn't do 64-bit I/O, builds on NFS in particular have
@@ -43,6 +64,12 @@ $(PROG): $(OBJS)
 	$(COMPILE.c) $<
 
 %.o: $(SRC)/lib/libcustr/common/%.c
+	$(COMPILE.c) $<
+
+%.o: $(SRC)/common/nvpair/%.c
+	$(COMPILE.c) $<
+
+%.o: $(SRC)/lib/libnvpair/%.c
 	$(COMPILE.c) $<
 
 clean:

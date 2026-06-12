@@ -26,7 +26,7 @@ BEGIN {
 }
 
 /__dtrace_probe_/ {
-	printf "\t%s\t{ FLAGS = EXTERN };\n", $1
+	printf "\t%s\t{ FLAGS = EXTERN };\n", $NF
 }
 
 END {

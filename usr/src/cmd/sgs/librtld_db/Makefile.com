@@ -39,7 +39,7 @@ SRCDIR =	../common
 
 CPPFLAGS +=	-I$(SRC)/lib/libc/inc
 DYNFLAGS +=	$(VERSREF)
-LDLIBS +=	$(CONVLIBDIR) -lconv -lc
+LDLIBS +=	$(CONVLIBDIR) -lconv -lc -lps
 
 CERRWARN +=	$(CNOWARN_UNINIT)
 

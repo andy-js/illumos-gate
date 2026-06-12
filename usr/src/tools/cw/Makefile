@@ -30,19 +30,37 @@ MAN1ONBLDFILES=	cw.1onbld
 
 include ../Makefile.tools
 
-# Bootstrap problem -- we have to build cw before we can use it
-NATIVECC=	$(NATIVE_GNUC_ROOT)/bin/gcc
+# Bootstrap problem -- we have to build cw before we can use it.
+# On Darwin, there is no native GCC at NATIVE_GNUC_ROOT; use clang.
+NATIVECC_SunOS=		$(NATIVE_GNUC_ROOT)/bin/gcc
+NATIVECC_Linux=		$(NATIVE_GNUC_ROOT)/bin/gcc
+NATIVECC_Darwin=	/usr/bin/clang
+NATIVECC=		$(NATIVECC_$(BUILD_OS))
 
 CFLAGS += $(CCVERBOSE)
 
 # Override CFLAGS.  This is needed only for bootstrap of cw.
-CFLAGS=	-O -D__sun -Wall -Werror -std=gnu99 -nodefaultlibs
-LDLIBS +=	-Wl,-zassert-deflib=libc.so -lc
-LDFLAGS=	$(MAPFILE.NES:%=-Wl,-M%)
-ZASSERTDEFLIB = -Wl,-zassert-deflib
-ZFATALWARNINGS = -Wl,-zfatal-warnings
-ZGUIDANCE = -Wl,-zguidance
-LDFLAGS += -Wl,$(ZDIRECT)
+# On Darwin, don't use -nodefaultlibs or Solaris linker flags.
+CFLAGS_SunOS=	-O -D__sun -Wall -Werror -std=gnu99 -nodefaultlibs
+CFLAGS_Linux=	-O -D__sun -Wall -Werror -std=gnu99 -nodefaultlibs
+CFLAGS_Darwin=	-O -D__sun -Wall -Werror -std=gnu99
+CFLAGS=		$(CFLAGS_$(BUILD_OS))
+
+LDLIBS_SunOS=	-Wl,-zassert-deflib=libc.so -lc
+LDLIBS_Linux=	-Wl,-zassert-deflib=libc.so -lc
+LDLIBS_Darwin=
+LDLIBS +=	$(LDLIBS_$(BUILD_OS))
+
+LDFLAGS_SunOS=	$(MAPFILE.NES:%=-Wl,-M%) -Wl,$(ZDIRECT) -Wl,-zassert-deflib \
+		-Wl,-zfatal-warnings -Wl,-zguidance
+LDFLAGS_Linux=	$(MAPFILE.NES:%=-Wl,-M%) -Wl,$(ZDIRECT) -Wl,-zassert-deflib \
+		-Wl,-zfatal-warnings -Wl,-zguidance
+LDFLAGS_Darwin=
+LDFLAGS=	$(LDFLAGS_$(BUILD_OS))
+
+ZASSERTDEFLIB=
+ZFATALWARNINGS=
+ZGUIDANCE=
 
 $(ROOTONBLDMAN1ONBLDFILES) := FILEMODE=      644
 CSTD=	$(CSTD_GNU99)
@@ -53,6 +71,12 @@ INS.file=	$(RM) $@; $(CP) $< $(@D); $(CHMOD) $(FILEMODE) $@
 .KEEP_STATE:
 
 all: $(PROG) $(MAN1ONBLDFILES)
+
+# Explicit bootstrap rule: don't rely on the environment CC variable
+# (dmake lets env vars override Makefile assignments).  Use NATIVECC_$(BUILD_OS)
+# directly so that on Darwin we use clang without Solaris linker flags.
+$(PROG): cw.c
+	$(NATIVECC_$(BUILD_OS)) $(CFLAGS_$(BUILD_OS)) -o $@ $<
 
 install: all .WAIT $(ROOTONBLDMACHPROG) $(ROOTONBLDMAN1ONBLDFILES)
 

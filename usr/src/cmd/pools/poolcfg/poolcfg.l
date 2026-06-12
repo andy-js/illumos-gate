@@ -73,7 +73,7 @@
 #include "poolcfg_grammar.h"
 
 static int lex_lineno = 1;		/* line-number for error reporting */
-static int state = INITIAL;		/* state to be used */
+static int state = 0;			/* state to be used (INITIAL = 0) */
 extern int yyerror(const char *s);
 extern int dofile;			/* are we processing a file? */
 %}

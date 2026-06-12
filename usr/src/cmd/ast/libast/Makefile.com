@@ -25,7 +25,7 @@
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 
-SHELL= /usr/bin/ksh93
+SHELL= $(KSH93)
 
 LIBRARY= libast.a
 VERS= .1

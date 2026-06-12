@@ -75,9 +75,23 @@ file_copy(char *src_file, char *dest_file)
 	}
 
 	if ((dest_fd = open(dest_file, O_CREAT|O_WRONLY|O_TRUNC, 0755)) == -1) {
-		(void) fprintf(stderr, "install:file_copy: %s failed "
-		    "(%d): %s\n", dest_file, errno, strerror(errno));
-		exit(1);
+		if (errno == ENOENT) {
+			/* Parent directory missing - create it */
+			char parent[MAXPATHLEN];
+			char *slash = strrchr(dest_file, '/');
+			if (slash != NULL) {
+				(void) strlcpy(parent, dest_file,
+				    (size_t)(slash - dest_file + 1));
+				(void) mkdirp(parent, 0755);
+				dest_fd = open(dest_file,
+				    O_CREAT|O_WRONLY|O_TRUNC, 0755);
+			}
+		}
+		if (dest_fd == -1) {
+			(void) fprintf(stderr, "install:file_copy: %s failed "
+			    "(%d): %s\n", dest_file, errno, strerror(errno));
+			exit(1);
+		}
 	}
 
 	while ((count = read(src_fd, file_buff, FILE_BUFF)) > 0) {

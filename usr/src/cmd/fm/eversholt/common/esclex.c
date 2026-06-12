@@ -82,7 +82,23 @@ static const char *File;
 static const char *Cpp = "/usr/lib/cpp";
 #ifdef	ESC
 static const char *Cppargs;
+/*
+ * On macOS, /usr/bin/cpp (clang) does not process ## token-pasting
+ * operators correctly when invoked as 'cpp' (assembler mode).  Use
+ * 'gcc -E' instead, which invokes the full C preprocessor and handles
+ * ## correctly.  -Y. is a Sun cpp extension (add current directory to
+ * include search path); use -I. instead on non-Sun platforms.
+ */
+#if defined(__APPLE__)
+static const char *Cpp_default = "/usr/bin/gcc";
+static const char *Cppstdargs = "-E -x c -undef -I.";
+#elif !defined(__sun)
+static const char *Cpp_default = "/usr/lib/cpp";
+static const char *Cppstdargs = "-undef -I.";
+#else
+static const char *Cpp_default = "/usr/lib/cpp";
 static const char *Cppstdargs = "-undef -Y.";
+#endif
 #endif	/* ESC */
 
 /* for debugging */
@@ -233,6 +249,8 @@ lex_init(char **av, const char *cppargs, int lexecho)
 	/* allow user to tell us where cpp is if it is some weird place */
 	if (ptr = getenv("_ESC_CPP"))
 		Cpp = ptr;
+	else
+		Cpp = Cpp_default;
 
 	/* and in case it takes some special stdargs */
 	if (ptr = getenv("_ESC_CPP_STDARGS"))

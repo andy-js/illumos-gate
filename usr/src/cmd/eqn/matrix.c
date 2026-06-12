@@ -61,17 +61,17 @@ matrix(int p1)
 	j = p1;
 	for (i = 0; i < ncol; i++) {
 		lpile(lp[j+lp[j]+1], j+1, j+lp[j]+1);
-		val[i] = yyval;
+		val[i] = eqn_yval;
 		j += nrow + 2;
 	}
-	yyval = oalloc();
-	eht[yyval] = eht[val[0]];
-	ebase[yyval] = ebase[val[0]];
-	lfont[yyval] = rfont[yyval] = 0;
+	eqn_yval = oalloc();
+	eht[eqn_yval] = eht[val[0]];
+	ebase[eqn_yval] = ebase[val[0]];
+	lfont[eqn_yval] = rfont[eqn_yval] = 0;
 	if (dbg)
 		printf(".\tmatrix S%d: r=%d, c=%d, h=%d, b=%d\n",
-		    yyval, nrow, ncol, eht[yyval], ebase[yyval]);
-	printf(".ds %d \"", yyval);
+		    eqn_yval, nrow, ncol, eht[eqn_yval], ebase[eqn_yval]);
+	printf(".ds %d \"", eqn_yval);
 	for (i = 0; i < ncol; i++) {
 		printf("\\*(%d%s", val[i], i == ncol-1 ? "" : space);
 		ofree(val[i]);

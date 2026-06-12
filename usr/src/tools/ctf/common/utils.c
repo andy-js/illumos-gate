@@ -30,11 +30,28 @@
 #include <stdio.h>
 #include <errno.h>
 
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+
 #include "utils.h"
 
 /*LINTLIBRARY*/
 
 static const char *pname;
+
+#ifdef __APPLE__
+static const char *
+getexecname(void)
+{
+	static char buf[4096];
+	uint32_t sz = sizeof (buf);
+
+	if (_NSGetExecutablePath(buf, &sz) == 0)
+		return (buf);
+	return (NULL);
+}
+#endif
 
 #pragma init(getpname)
 const char *

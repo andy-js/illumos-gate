@@ -70,6 +70,96 @@
  * kernel, and we can't easily pick it up otherwise.
  */
 
+#ifdef __APPLE__
+/*
+ * Darwin compatibility preamble.
+ *
+ * macOS system headers and illumos uts/common system headers define
+ * overlapping types (int8_t, intptr_t, timespec, clockid_t, dev_t, etc.)
+ * with different underlying types, causing redefinition errors.
+ *
+ * Strategy:
+ * 1. Set illumos header guards FIRST so that when #include_next in
+ *    darwin-compat/sys/types.h searches past uts/common/sys/types.h,
+ *    that file is skipped (guard already set) and the search falls
+ *    through to the macOS SDK sys/types.h.
+ * 2. Include macOS system headers safely.
+ * 3. Solaris-specific aliases (uint_t etc.) are provided by
+ *    darwin-compat/sys/types.h which is found first for <sys/types.h>
+ *    because $(SRC)/tools/darwin-compat precedes $(SRC)/uts/common
+ *    in HDRDIRS_Darwin (Makefile.ctf).
+ */
+
+/*
+ * Block illumos uts/common headers that conflict with macOS types.
+ * IMPORTANT: these must be defined BEFORE any #include below.
+ */
+#define	_SYS_TYPES_H		/* uts/common/sys/types.h */
+#define	_SYS_INT_TYPES_H	/* uts/common/sys/int_types.h */
+#define	_SYS_MACHTYPES_H	/* uts/intel/sys/machtypes.h */
+#define	_SYS_SELECT_H		/* uts/common/sys/select.h */
+#define	_SYS_TIME_H		/* uts/common/sys/time.h */
+
+/*
+ * Tell brew's sys_elf.h to do `#include <elf.h>` via our darwin-compat/elf.h
+ * (which provides illumos sys/elf.h types) instead of its own elf_repl.h
+ * (which defines ELF types with wrong 32-bit sizes in -m32 builds).
+ */
+#define	__LIBELF_HEADER_ELF_H	<elf.h>
+
+/*
+ * Pull in macOS system types.  <sys/types.h> is intercepted by
+ * darwin-compat/sys/types.h (via -I$(SRC)/tools/darwin-compat),
+ * which uses #include_next to reach the macOS SDK past the now-blocked
+ * illumos uts/common/sys/types.h, and then defines the Solaris aliases.
+ */
+#include <stdint.h>
+#include <sys/types.h>
+
+/*
+ * macOS has no mmap64, pread64, or open64; the regular functions take a
+ * 64-bit off_t even in -m32 builds.  fstat64/stat64 exist but are
+ * deprecated; we use them as-is (see -Wno-deprecated-declarations below).
+ */
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
+#ifndef mmap64
+#define	mmap64		mmap
+#endif
+#ifndef pread64
+#define	pread64		pread
+#endif
+#ifndef open64
+#define	open64		open
+#endif
+
+/*
+ * boolean_t: Solaris uses an enum, macOS mach/i386/boolean.h defines
+ * it as unsigned int (x86_64) or int (i386).  Include it explicitly so
+ * that macOS's typedef is established before any Solaris code tries to
+ * use boolean_t.  Then provide B_FALSE/B_TRUE as macros if not already
+ * defined.
+ */
+#include <mach/boolean.h>
+#ifndef B_FALSE
+#define	B_FALSE	0
+#endif
+#ifndef B_TRUE
+#define	B_TRUE	1
+#endif
+
+/*
+ * S_IAMB: Solaris access-mode-bits mask (rwxrwxrwx = 0777).
+ * Not defined by macOS headers.
+ */
+#ifndef S_IAMB
+#define	S_IAMB	0x1FF
+#endif
+
+#endif /* __APPLE__ */
+
 #include <uts/common/sys/ccompile.h>
 #include <uts/common/sys/ctf.h>
 #include <uts/common/sys/ctf_api.h>

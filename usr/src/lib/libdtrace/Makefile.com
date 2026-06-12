@@ -135,7 +135,7 @@ CERRWARN += -_gcc=-Wno-switch
 
 # because of labels from yacc
 pics/dt_grammar.o := CERRWARN += -_gcc=-Wno-unused-label
-pics/dt_lex.o := CERRWARN += -_gcc=-Wno-unused-label
+pics/dt_lex.o := CERRWARN += -_gcc=-Wno-unused-label -_gcc=-Wno-implicit-fallthrough
 
 # not linted
 SMATCH=off

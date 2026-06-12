@@ -26,8 +26,12 @@
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
 
+#include <stdio.h>
+#include <string.h>
 #include "awk.h"
 /* tmaino #define NULL 0 */
+
+extern char *tokname(int n);
 #define	XNULL	"(null)"
 
 

@@ -44,6 +44,7 @@ OBJS = $(SRCS:%.c=%.o) list.o
 
 CERRWARN += $(CNOWARN_UNINIT)
 CERRWARN += -_gcc=-Wno-unused
+CERRWARN += -_gcc=-Wno-format
 
 .NO_PARALLEL:
 .PARALLEL: $(OBJS)

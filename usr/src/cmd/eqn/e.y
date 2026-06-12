@@ -30,6 +30,12 @@
 #include "e.h"
 #include <locale.h>
 #
+/*
+ * eqn_yval is declared globally so that the helper functions (eqnbox, font, etc.)
+ * can set it to communicate the result back to the grammar.  With bison, yyval
+ * is local to yyparse(), so grammar actions must explicitly copy it into $$.
+ */
+int	eqn_yval;
 int	fromflg;
 %}
 %term	CONTIG QTEXT SPACE THIN TAB
@@ -54,9 +60,9 @@ stuff	: eqn 	{ putout($1); }
 	;
 
 eqn	: box
-	| eqn box	{ eqnbox($1, $2, 0); }
-	| eqn lineupbox	{ eqnbox($1, $2, 1); }
-	| LINEUP	{ lineup(0); }
+	| eqn box	{ eqnbox($1, $2, 0); $$ = eqn_yval; }
+	| eqn lineupbox	{ eqnbox($1, $2, 1); $$ = eqn_yval; }
+	| LINEUP	{ lineup(0); $$ = eqn_yval; }
 	;
 
 lineupbox: LINEUP box	{ $$ = $2; lineup(1); }
@@ -86,36 +92,36 @@ tbox	: to box	%prec TO	{ $$ = $2; }
 	|		%prec FROM	{ $$ = 0; }
 	;
 
-box	: box OVER box	{ boverb($1, $3); }
-	| MARK box	{ mark($2); }
-	| size box	%prec SIZE	{ size($1, $2); }
-	| font box	%prec FONT	{ font($1, $2); }
-	| FAT box	{ fatbox($2); }
-	| SQRT box	{ sqrt($2); }
-	| lpile '{' list '}'	{ lpile('L', $1, ct); ct = $1; }
-	| cpile '{' list '}'	{ lpile('C', $1, ct); ct = $1; }
-	| rpile '{' list '}'	{ lpile('R', $1, ct); ct = $1; }
-	| pile '{' list '}'	{ lpile('-', $1, ct); ct = $1; }
-	| box sub box sbox	%prec SUB	{ shift2($1, $3, $4); }
-	| box sub box		%prec SUB	{ bshiftb($1, $2, $3); }
-	| box sup box		%prec SUP	{ bshiftb($1, $2, $3); }
-	| int sub box sbox	%prec SUB	{ integral($1, $3, $4); }
-	| int sub box		%prec SUB	{ integral($1, $3, 0); }
-	| int sup box		%prec SUP	{ integral($1, 0, $3); }
-	| int					{ integral($1, 0, 0); }
-	| left eqn right	{ paren($1, $2, $3); }
+box	: box OVER box	{ boverb($1, $3); $$ = eqn_yval; }
+	| MARK box	{ mark($2); $$ = eqn_yval; }
+	| size box	%prec SIZE	{ size($1, $2); $$ = eqn_yval; }
+	| font box	%prec FONT	{ font($1, $2); $$ = eqn_yval; }
+	| FAT box	{ fatbox($2); $$ = eqn_yval; }
+	| SQRT box	{ sqrt($2); $$ = eqn_yval; }
+	| lpile '{' list '}'	{ lpile('L', $1, ct); ct = $1; $$ = eqn_yval; }
+	| cpile '{' list '}'	{ lpile('C', $1, ct); ct = $1; $$ = eqn_yval; }
+	| rpile '{' list '}'	{ lpile('R', $1, ct); ct = $1; $$ = eqn_yval; }
+	| pile '{' list '}'	{ lpile('-', $1, ct); ct = $1; $$ = eqn_yval; }
+	| box sub box sbox	%prec SUB	{ shift2($1, $3, $4); $$ = eqn_yval; }
+	| box sub box		%prec SUB	{ bshiftb($1, $2, $3); $$ = eqn_yval; }
+	| box sup box		%prec SUP	{ bshiftb($1, $2, $3); $$ = eqn_yval; }
+	| int sub box sbox	%prec SUB	{ integral($1, $3, $4); $$ = eqn_yval; }
+	| int sub box		%prec SUB	{ integral($1, $3, 0); $$ = eqn_yval; }
+	| int sup box		%prec SUP	{ integral($1, 0, $3); $$ = eqn_yval; }
+	| int					{ integral($1, 0, 0); $$ = eqn_yval; }
+	| left eqn right	{ paren($1, $2, $3); $$ = eqn_yval; }
 	| pbox
-	| box from box tbox	%prec FROM	{ fromto($1, $3, $4); fromflg=0; }
-	| box to box	%prec TO	{ fromto($1, 0, $3); }
-	| box diacrit	{ diacrit($1, $2); }
-	| fwd box	%prec UP	{ move(FWD, $1, $2); }
-	| up box	%prec UP	{ move(UP, $1, $2); }
-	| back box	%prec UP	{ move(BACK, $1, $2); }
-	| down box	%prec UP	{ move(DOWN, $1, $2); }
-	| matrix '{' collist '}'	{ matrix($1); }
+	| box from box tbox	%prec FROM	{ fromto($1, $3, $4); fromflg=0; $$ = eqn_yval; }
+	| box to box	%prec TO	{ fromto($1, 0, $3); $$ = eqn_yval; }
+	| box diacrit	{ diacrit($1, $2); $$ = eqn_yval; }
+	| fwd box	%prec UP	{ move(FWD, $1, $2); $$ = eqn_yval; }
+	| up box	%prec UP	{ move(UP, $1, $2); $$ = eqn_yval; }
+	| back box	%prec UP	{ move(BACK, $1, $2); $$ = eqn_yval; }
+	| down box	%prec UP	{ move(DOWN, $1, $2); $$ = eqn_yval; }
+	| matrix '{' collist '}'	{ matrix($1); $$ = eqn_yval; }
 	;
 
-int	: INT	{ setintegral(); }
+int	: INT	{ setintegral(); $$ = eqn_yval; }
 	;
 
 fwd	: FWD text	{ $$ = atoi((char *) $1); } ;
@@ -164,28 +170,28 @@ rpile	: RPILE	{ $$ = ct; } ;
 size	: SIZE text	{ $$ = ps; setsize((char *) $2); }
 	;
 
-font	: ROMAN		{ setfont(ROM); }
-	| ITALIC	{ setfont(ITAL); }
-	| BOLD		{ setfont(BLD); }
-	| FONT text	{ setfont(((char *)$2)[0]); }
+font	: ROMAN		{ setfont(ROM); $$ = eqn_yval; }
+	| ITALIC	{ setfont(ITAL); $$ = eqn_yval; }
+	| BOLD		{ setfont(BLD); $$ = eqn_yval; }
+	| FONT text	{ setfont(((char *)$2)[0]); $$ = eqn_yval; }
 	;
 
-sub	: SUB	{ shift(SUB); }
+sub	: SUB	{ shift(SUB); $$ = eqn_yval; }
 	;
 
-sup	: SUP	{ shift(SUP); }
+sup	: SUP	{ shift(SUP); $$ = eqn_yval; }
 	;
 
 pbox	: '{' eqn '}'	{ $$ = $2; }
-	| QTEXT		{ text(QTEXT, (char *) $1); }
-	| CONTIG	{ text(CONTIG, (char *) $1); }
-	| SPACE		{ text(SPACE, 0); }
-	| THIN		{ text(THIN, 0); }
-	| TAB		{ text(TAB, 0); }
-	| SUM		{ funny(SUM); }
-	| PROD		{ funny(PROD); }
-	| UNION		{ funny(UNION); }
-	| INTER		{ funny(INTER); }	/* intersection */
+	| QTEXT		{ text(QTEXT, (char *) $1); $$ = eqn_yval; }
+	| CONTIG	{ text(CONTIG, (char *) $1); $$ = eqn_yval; }
+	| SPACE		{ text(SPACE, 0); $$ = eqn_yval; }
+	| THIN		{ text(THIN, 0); $$ = eqn_yval; }
+	| TAB		{ text(TAB, 0); $$ = eqn_yval; }
+	| SUM		{ funny(SUM); $$ = eqn_yval; }
+	| PROD		{ funny(PROD); $$ = eqn_yval; }
+	| UNION		{ funny(UNION); $$ = eqn_yval; }
+	| INTER		{ funny(INTER); $$ = eqn_yval; }	/* intersection */
 	;
 
 text	: CONTIG

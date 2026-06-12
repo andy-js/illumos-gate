@@ -90,7 +90,7 @@ $(ASM10K):	$(DSP_SRCDIR)/asm10k.c
 	$(NATIVECC) $(NATIVE_CFLAGS) -o $@ $(DSP_SRCDIR)/asm10k.c
 
 $(DSP_HDRS): $(ASM10K) $(DSP_SRCS)
-	$(CPP) -D$(MODEL10K) -I$(DSP_SRCDIR) $(DSP_SRCDIR)/emu10k.dsp | \
+	$(CPP) $(MODEL10K:%=-D%) -I$(DSP_SRCDIR) $(DSP_SRCDIR)/emu10k.dsp | \
 	$(OBJS_DIR)/asm10k $(ASM10KFLAGS) -h $@
 
 CLOBBERFILES += $(ASM10K) $(DSP_HDRS)

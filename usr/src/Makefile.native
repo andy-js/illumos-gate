@@ -51,3 +51,13 @@ LD64=	$(NATIVELD64)
 # If we're building for the build machine, we should use the build-machine
 # link-editor just in case
 CW_LINKER=
+
+# On macOS/Darwin, NATIVE_CPPFLAGS provides Darwin-specific compat headers
+# (e.g. sys/sysmacros.h stub, __NORETURN compat).  On illumos this is empty.
+CPPFLAGS +=	$(NATIVE_CPPFLAGS)
+
+# Native builds produce host-OS binaries (Mach-O on macOS), not Solaris ELF,
+# so CTF conversion and merge must be suppressed.
+CTFCONVERT_O =	:
+CTFCONVERT =	:
+CTFMERGE =	:

@@ -26,6 +26,13 @@
 
 include ../Makefile.lib
 
+# libfmd_snmp requires net-snmp libraries which are not available in the
+# cross-build sysroot on Darwin.
+SNMP_SUBDIRS_SunOS =	libfmd_snmp
+SNMP_SUBDIRS_Linux =	libfmd_snmp
+SNMP_SUBDIRS_Darwin =
+SNMP_SUBDIRS =		$(SNMP_SUBDIRS_$(BUILD_OS))
+
 SUBDIRS = \
 	libfmd_agent \
 	libdiagcode \
@@ -34,7 +41,7 @@ SUBDIRS = \
 	libfmd_adm \
 	libfmd_log \
 	libfmd_msg \
-	libfmd_snmp \
+	$(SNMP_SUBDIRS) \
 	libfmevent \
 	.WAIT \
 	libfmnotify \

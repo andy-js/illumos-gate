@@ -26,6 +26,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdint.h>
 
 /*
  * Provide assfail() for ASSERT() statements,
@@ -39,3 +40,20 @@ assfail(const char *a, const char *f, int l)
 	abort();
 	return (0);
 }
+
+#ifdef __APPLE__
+/*
+ * assfail3() is provided by illumos libc for VERIFY3*() macros but is
+ * absent from macOS libc.  Provide it here for native macOS tool builds.
+ */
+void
+assfail3(const char *msg, uintmax_t lv, const char *op, uintmax_t rv,
+    const char *file, int line)
+{
+	(void) printf("assertion failed: %s (0x%llx %s 0x%llx), "
+	    "file: %s, line: %d\n",
+	    msg, (unsigned long long)lv, op, (unsigned long long)rv,
+	    file, line);
+	abort();
+}
+#endif /* __APPLE__ */

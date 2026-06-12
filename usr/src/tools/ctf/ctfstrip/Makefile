@@ -17,6 +17,8 @@ SRCS = \
 
 CFLAGS += $(CCVERBOSE)
 include $(SRC)/tools/Makefile.tools
+include ../Makefile.ctf
+CPPFLAGS +=	-include ../common/ctf_headers.h
 CERRWARN += -_gcc=-Wno-unused-variable
 
 OBJS = $(SRCS:%.c=%.o)

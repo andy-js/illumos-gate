@@ -72,6 +72,7 @@ vernote.s:	bld_vernote $(README_REVISION) $(ONLDREADME)
 bld_vernote:	$(SRCDIR)/common/bld_vernote.ksh
 		$(RM) -f $@
 		cp $(SRCDIR)/common/bld_vernote.ksh $@
+		$(SED) '1s|#! */usr/bin/ksh|#!/usr/bin/env ksh|' $@ > $@.tmp && mv $@.tmp $@
 		chmod a+x $@
 
 $(LIBRARY):	pics $$(PICS)

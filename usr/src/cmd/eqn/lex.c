@@ -276,7 +276,7 @@ include(void)
 void
 delim(void)
 {
-	yyval = eqnreg = 0;
+	eqn_yval = eqnreg = 0;
 	if (cstr(token, 0, SSIZE))
 		error(FATAL, gettext("Bizarre delimiters at %.20s"), token);
 	lefteq = token[0];

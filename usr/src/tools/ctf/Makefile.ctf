@@ -24,7 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 
-include ../../../Makefile.tools
+include $(SRC)/tools/Makefile.tools
 
 #
 # A `make install' from the tools directory needs to work, even if the rest of
@@ -36,7 +36,27 @@ include ../../../Makefile.tools
 # in $(SRC)/tools/ctf/common/ctf_headers.h.
 #
 
-HDRDIRS= \
+# On Darwin, the system includes are in the SDK (not /usr/include).
+# We don't use -nostdinc; clang finds the SDK automatically.
+#
+# darwin-compat/sys/types.h intercepts <sys/types.h> (found first via -I)
+# and uses #include_next to reach the macOS SDK sys/types.h.  For this to
+# work, uts/common must come AFTER the SDK in the search order.  We use
+# -idirafter which adds paths after ALL other search paths (including the
+# SDK), so macOS headers are found first for shared names (sys/wait.h etc.)
+# while illumos-only headers (sys/elf.h etc.) are still found.
+HDRDIRS_Darwin= \
+	-I../../common \
+	-I$(SRC) \
+	-I$(SRC)/tools/darwin-compat \
+	-I$(SRC)/common/ctf \
+	-I$(SRC)/lib/libctf/common \
+	-I$(SRC)/lib/libdwarf/common \
+	-I$(NATIVE_ADJUNCT)/include \
+	-_gcc=-idirafter$(SRC)/uts/common \
+	-_gcc=-idirafter$(SRC)/uts/intel
+
+HDRDIRS_SunOS= \
 	-_gcc=-nostdinc \
 	-I../../common \
 	-I$(SRC) \
@@ -45,8 +65,30 @@ HDRDIRS= \
 	-I$(SRC)/common/ctf \
 	-I$(NATIVE_ADJUNCT)/include
 
+HDRDIRS_Linux = $(HDRDIRS_SunOS)
+
+HDRDIRS= $(HDRDIRS_$(BUILD_OS))
+
 CPPFLAGS += $(HDRDIRS)
 CFLAGS += $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-parentheses
+# clang on Darwin triggers -Wunused-but-set-variable more aggressively
+CERRWARN += -_gcc=-Wno-unused-but-set-variable
+# macOS SDK has deprecated fstat64/stat64; suppress warnings for CTF tools
+CERRWARN += -_gcc=-Wno-deprecated-declarations
+# ctf_id_t / uint64_t format mismatches (differs between 32-bit and 64-bit)
+CERRWARN += -_gcc=-Wno-format
+# ccompile.h redefines __unused which is already defined in macOS SDK
+CERRWARN += -_gcc=-Wno-macro-redefined
 
 SMOFF += all_func_returns
+
+# On Darwin, libavl.so provides assfail()/assfail3() (Solaris libc functions)
+# which CTF tool code uses via ASSERT/VERIFY macros.
+LDLIBS_Darwin_extra = -lavl
+LDLIBS += $(LDLIBS_$(BUILD_OS)_extra)
+
+# On Darwin, add the tools proto lib dir to all CTF tool link searches so
+# that libavl, libctf, and libdwarf can be found (some tools omit LDFLAGS).
+LDFLAGS_Darwin_extra = -L$(ROOTONBLDLIBMACH) '-R$$ORIGIN/../../lib/$(MACH)'
+LDFLAGS += $(LDFLAGS_$(BUILD_OS)_extra)

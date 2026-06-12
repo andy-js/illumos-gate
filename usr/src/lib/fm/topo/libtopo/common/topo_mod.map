@@ -39,6 +39,15 @@ SYMBOL_SCOPE {
 	topo_node_setspecific		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_node_getspecific		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_node_instance		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_lookup		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_resource		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_asru_set		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_fru			{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_label			{ TYPE = FUNCTION; FLAGS = extern };
+
+	topo_list_append		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_list_delete		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_list_size			{ TYPE = FUNCTION; FLAGS = extern };
 
 	topo_mod_alloc			{ TYPE = FUNCTION; FLAGS = extern };
 	topo_mod_zalloc			{ TYPE = FUNCTION; FLAGS = extern };
@@ -50,6 +59,10 @@ SYMBOL_SCOPE {
 	topo_mod_strfree		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_mod_strfreev		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_mod_strdup			{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_devinfo		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_file_search		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_pciefmri		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_prominfo		{ TYPE = FUNCTION; FLAGS = extern };
 
 	topo_mod_clrdebug		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_mod_setdebug		{ TYPE = FUNCTION; FLAGS = extern };
@@ -88,14 +101,33 @@ SYMBOL_SCOPE {
 	topo_mod_create_ufm		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_mod_create_ufm_slot	{ TYPE = FUNCTION; FLAGS = extern };
 
+	topo_mod_ipmi_hold		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_ipmi_rele		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_mod_seterrno		{ TYPE = FUNCTION; FLAGS = extern };
+
 	topo_method_register		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_method_unregister		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_method_unregister_all	{ TYPE = FUNCTION; FLAGS = extern };
 	topo_method_invoke		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_method_sensor_failure	{ TYPE = FUNCTION; FLAGS = extern };
+	topo_method_supported		{ TYPE = FUNCTION; FLAGS = extern };
+
+	topo_node_facbind		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_flags			{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_fru_set		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_label_set		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_node_parent		{ TYPE = FUNCTION; FLAGS = extern };
 
 	topo_prop_method_register	{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_method_unregister	{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_fmri		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_int32		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_string		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_string_array	{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_uint32		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_uint32_array	{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_get_uint64		{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_set_double		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_set_int32		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_set_uint32		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_set_int64		{ TYPE = FUNCTION; FLAGS = extern };
@@ -108,9 +140,15 @@ SYMBOL_SCOPE {
 	topo_prop_set_uint64_array	{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_set_string_array	{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_set_fmri_array	{ TYPE = FUNCTION; FLAGS = extern };
+	topo_prop_setmutable		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_prop_inherit		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_pgroup_create		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_pgroup_hcset		{ TYPE = FUNCTION; FLAGS = extern };
+
+	topo_strerror			{ TYPE = FUNCTION; FLAGS = extern };
+
+	topo_walk_fini			{ TYPE = FUNCTION; FLAGS = extern };
+	topo_walk_step			{ TYPE = FUNCTION; FLAGS = extern };
 
 	topo_vertex_destroy		{ TYPE = FUNCTION; FLAGS = extern };
 	topo_vertex_new			{ TYPE = FUNCTION; FLAGS = extern };

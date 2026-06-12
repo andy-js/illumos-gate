@@ -24,7 +24,7 @@ bshiftb(int p1, int dir, int p2)
 	char *sh1, *sh2;
 #endif	/* NEQN */
 
-	yyval = p1;
+	eqn_yval = p1;
 	h1 = eht[p1];
 	b1 = ebase[p1];
 	h2 = eht[p2];
@@ -45,8 +45,8 @@ bshiftb(int p1, int dir, int p2)
 		shval = - d1 + h2 - b2;
 		if (d1+b1 > h2) /* move little sub down */
 			shval = b1-b2;
-		ebase[yyval] = b1 + max(0, h2-b1-d1);
-		eht[yyval] = h1 + max(0, h2-b1-d1);
+		ebase[eqn_yval] = b1 + max(0, h2-b1-d1);
+		eht[eqn_yval] = h1 + max(0, h2-b1-d1);
 #ifndef NEQN
 		if (rfont[p1] == ITAL && lfont[p2] == ROM)
 			sh1 = "\\|";
@@ -60,7 +60,7 @@ bshiftb(int p1, int dir, int p2)
 #else	/* NEQN */
 		d1 = VERT(1);
 #endif	/* NEQN */
-		ebase[yyval] = b1;
+		ebase[eqn_yval] = b1;
 #ifndef NEQN
 		shval = -VERT((4 * (h1-b1)) / 10) - b2;
 		if (VERT(4*(h1-b1)/10) + h2 < h1-b1)	/* raise little super */
@@ -70,22 +70,22 @@ bshiftb(int p1, int dir, int p2)
 #endif	/* NEQN */
 			shval = -(h1-b1) + h2-b2 - d1;
 #ifndef NEQN
-		eht[yyval] = h1 + max(0, h2-VERT((6*(h1-b1))/10));
+		eht[eqn_yval] = h1 + max(0, h2-VERT((6*(h1-b1))/10));
 		if (rfont[p1] == ITAL)
 			sh1 = "\\|";
 		if (rfont[p2] == ITAL)
 			sh2 = "\\|";
 #else	/* NEQN */
-		eht[yyval] = h1 + max(0, h2 - VERT(1));
+		eht[eqn_yval] = h1 + max(0, h2 - VERT(1));
 #endif	/* NEQN */
 	}
 	if (dbg)
 		printf(".\tb:b shift b: S%d <- S%d vert %d S%d vert %d; "
-		    "b=%d, h=%d\n", yyval, p1, shval, p2, -shval,
-		    ebase[yyval], eht[yyval]);
+		    "b=%d, h=%d\n", eqn_yval, p1, shval, p2, -shval,
+		    ebase[eqn_yval], eht[eqn_yval]);
 #ifndef NEQN
 	printf(".as %d \\v'%du'\\s-%d%s\\*(%d\\s+%d%s\\v'%du'\n",
-	    yyval, shval, diffps, sh1, p2, diffps, sh2, -shval);
+	    eqn_yval, shval, diffps, sh1, p2, diffps, sh2, -shval);
 	ps += deltaps;
 	if (rfont[p2] == ITAL)
 		rfont[p1] = 0;
@@ -93,7 +93,7 @@ bshiftb(int p1, int dir, int p2)
 		rfont[p1] = rfont[p2];
 #else	/* NEQN */
 	printf(".as %d \\v'%du'\\*(%d\\v'%du'\n",
-	    yyval, shval, p2, -shval);
+	    eqn_yval, shval, p2, -shval);
 #endif	/* NEQN */
 	ofree(p2);
 }
@@ -102,8 +102,8 @@ void
 shift(int p1)
 {
 	ps -= deltaps;
-	yyval = p1;
-	if (dbg) printf(".\tshift: %d;ps=%d\n", yyval, ps);
+	eqn_yval = p1;
+	if (dbg) printf(".\tshift: %d;ps=%d\n", eqn_yval, ps);
 }
 
 void
@@ -115,8 +115,8 @@ shift2(int p1, int p2, int p3)
 #endif	/* NEQN */
 
 	treg = oalloc();
-	yyval = p1;
-	if (dbg) printf(".\tshift2 s%d <- %d %d %d\n", yyval, p1, p2, p3);
+	eqn_yval = p1;
+	if (dbg) printf(".\tshift2 s%d <- %d %d %d\n", eqn_yval, p1, p2, p3);
 	effps = EFFPS(ps+deltaps);
 #ifndef NEQN
 	eht[p3] = h3 = VERT((eht[p3] * effps) / EFFPS(ps));
@@ -146,11 +146,11 @@ shift2(int p1, int p2, int p3)
 #endif	/* NEQN */
 		supsh = -(h1-b1) + (h3-b3) - d2;
 #ifndef NEQN
-	eht[yyval] = h1 + max(0, h3-VERT((6*(h1-b1))/10)) + max(0, h2-b1-d1);
+	eht[eqn_yval] = h1 + max(0, h3-VERT((6*(h1-b1))/10)) + max(0, h2-b1-d1);
 #else	/* NEQN */
-	eht[yyval] = h1 + max(0, h3-VERT(1)) + max(0, h2-b1-d1);
+	eht[eqn_yval] = h1 + max(0, h3-VERT(1)) + max(0, h2-b1-d1);
 #endif	/* NEQN */
-	ebase[yyval] = b1+max(0, h2-b1-d1);
+	ebase[eqn_yval] = b1+max(0, h2-b1-d1);
 #ifndef NEQN
 	if (rfont[p1] == ITAL && lfont[p2] == ROM)
 		printf(".ds %d \\|\\*(%d\n", p2, p2);
@@ -181,7 +181,7 @@ shift2(int p1, int p2, int p3)
 	ps += deltaps;
 #ifndef NEQN
 	if (rfont[p2] == ITAL)
-		rfont[yyval] = 0;	/* lie */
+		rfont[eqn_yval] = 0;	/* lie */
 #endif	/* NEQN */
 	ofree(p2); ofree(p3); ofree(treg);
 }

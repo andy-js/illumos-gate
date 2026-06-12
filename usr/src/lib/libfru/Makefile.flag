@@ -41,6 +41,7 @@ CCERRWARN +=	-_gcc=-Wno-unused-variable
 CCERRWARN +=	-_gcc=-Wno-switch
 CCERRWARN +=	-_gcc=-Wno-reorder
 CCERRWARN +=	-_gcc=-Wno-type-limits
+CCERRWARN +=	-_gcc=-Wno-unused-function
 
 pics/nameSyntaxYacc.o := CPPFLAGS += -D__EXTERN_C__
 pics/nameSyntaxLex.o := CPPFLAGS += -D__EXTERN_C__

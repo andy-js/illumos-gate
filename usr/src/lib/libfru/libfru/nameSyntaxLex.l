@@ -45,6 +45,12 @@ extern char *gParserString;
 /* Keep the separator symbols here because the lexer is the only one who knows
  * about the string being parsed. */
 
+/* When compiled as C++, define yylex with C linkage so it matches the
+ * extern "C" declaration in the bison-generated parser. */
+#ifdef __cplusplus
+#define YY_DECL extern "C" int yylex(void)
+#endif
+
 %}
 
 %%

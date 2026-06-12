@@ -70,6 +70,12 @@ static	int	yylex(void);
 static	int	yyerror(const char *);
 static	int	yyparse(void);
 
+/* Forward declarations for static globals used in grammar actions */
+static	int		 atIDENT;
+static	decl_t		*protop;
+static	const char	*errstr;
+static	const char	*decl_Verify(decl_t *);
+
 #if defined(MEM_DEBUG)
 static	int	declspec_Construct_calls;
 static	int	type_Construct_calls;

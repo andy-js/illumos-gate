@@ -6,8 +6,6 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 
-include ../../Makefile.ctf
-
 LIBRARY=	libdwarf.a
 VERS=		.1
 
@@ -91,6 +89,7 @@ OBJECTS=dwarf_abbrev.o		\
 
 include $(SRC)/lib/Makefile.lib
 include $(SRC)/tools/Makefile.tools
+include ../../Makefile.ctf
 
 FILEMODE =	0755
 SRCDIR =	$(SRC)/lib/libdwarf/common/

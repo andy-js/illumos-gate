@@ -35,7 +35,7 @@ rm xx00
 echo 'extern char		**_oam_msg_base_;'
 for x in xx??
 do
-	BASE=`line <${x}`
+	BASE=`head -n 1 <${x}`
 	base=`echo ${BASE} | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'`
 	echo 'extern char		*'${base}'[];'
 done
@@ -44,7 +44,7 @@ for x in xx??
 do
 
     (
-	BASE=`line`
+	BASE=`head -n 1`
 	base=`echo ${BASE} | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'`
 
 	echo "${BASE}"
@@ -60,4 +60,5 @@ done \
 | sed \
       -e 's/^[ 	]*\([0-9]*\):\(E_.*\):\(.*\):\(.*\)$/#define \2 \3\1\4/' \
       -e 's/^[ 	]*\([0-9]*\):\(E_.*\)$/#define \2 (\1+2)/' \
+      -e 's/^[ 	]*:\(#.*\)$/\1/' \
 | sed -e 's/^[ 	]*//'

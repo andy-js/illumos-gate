@@ -279,7 +279,8 @@ $(ALL_DEBUG64):	FRC
 $(SISCHECK_DEPS):	$(DEF_DEPS)
 	@TARG=`$(ECHO) $@ | $(CUT) -d'.' -f2`; \
 	MODSYMS=$(MODULE).symbols.$$TARG; \
-	if [ -f "$(MODULE).global-objs.$$TARG" ]; then \
+	if [ -f "$(MODULE).global-objs.$$TARG" ] && \
+	    [ "`uname -s`" != "Darwin" ]; then \
 		$(GREP) -v '#' $(MODULE).global-objs.$$TARG |$(GREP) . | \
 		    $(SORT) -u > $$MODSYMS.tmp; \
 		$(NM) $$TARG/$(MODULE) |$(GREP) OBJT |$(GREP) -v UNDEF | \

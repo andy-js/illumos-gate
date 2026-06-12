@@ -28,7 +28,9 @@ PROG= dtrace
 
 include ../Makefile.cmd
 
-SUBDIRS=	$(MACH64) demo test
+SUBDIRS_SunOS=	$(MACH64) demo test
+SUBDIRS_Darwin=	$(MACH64) demo
+SUBDIRS=	$(SUBDIRS_$(BUILD_OS))
 
 all	:=	TARGET = all
 install	:=	TARGET = install

@@ -41,17 +41,17 @@ setintegral(void)
 {
 	char *f;
 
-	yyval = oalloc();
+	eqn_yval = oalloc();
 	f = "\\(is";
 #ifndef NEQN
 	printf(".ds %d \\s%d\\v'.1m'\\s+4%s\\s-4\\v'-.1m'\\s%d\n",
-	    yyval, ps, f, ps);
-	eht[yyval] = VERT(EM(1.15, ps+4));
-	ebase[yyval] = VERT(EM(0.3, ps));
+	    eqn_yval, ps, f, ps);
+	eht[eqn_yval] = VERT(EM(1.15, ps+4));
+	ebase[eqn_yval] = VERT(EM(0.3, ps));
 #else	/* NEQN */
-	printf(".ds %d %s\n", yyval, f);
-	eht[yyval] = VERT(2);
-	ebase[yyval] = 0;
+	printf(".ds %d %s\n", eqn_yval, f);
+	eht[eqn_yval] = VERT(2);
+	ebase[eqn_yval] = 0;
 #endif	/* NEQN */
-	lfont[yyval] = rfont[yyval] = ROM;
+	lfont[eqn_yval] = rfont[eqn_yval] = ROM;
 }

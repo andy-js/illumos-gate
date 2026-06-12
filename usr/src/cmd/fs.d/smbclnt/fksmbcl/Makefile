@@ -80,6 +80,7 @@ CFLAGS64 += $(CCVERBOSE)
 LDFLAGS += $(ZNOLAZYLOAD)
 LDFLAGS += -R/usr/lib/smbfs
 LDLIBS += -L$(ROOT)/usr/lib/smbfs
+LDLIBS += -L$(ROOT)/usr/lib
 LDLIBS += -lsmbfs -lfksmbfs -lfknsmb
 LDLIBS += -lsocket
 

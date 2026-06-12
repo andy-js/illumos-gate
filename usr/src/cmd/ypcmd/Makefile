@@ -56,7 +56,7 @@ ROOTDIRS =	$(ROOT) $(ROOTUSR) $(ROOTLIB) $(ROOTETC) $(ROOTVAR) \
 		$(ROOTUSRSBIN) $(ROOTBIN)
 
 $(LNSLPROG) :=	LDLIBS += -lnsl
-$(NIS2LDAPPROG) := LDLIBS += -lc -lnsl -lnisdb
+$(NIS2LDAPPROG) := LDLIBS += -lc -lnsl -lnisdb -lsocket
 stdethers :=	LDLIBS += -lsocket
 makedbm :=	MAPFILES = $(MAPFILE.INT) $(MAPFILE.NGB)
 makedbm :=	LDFLAGS += $(MAPFILES:%=-Wl,-M%)

@@ -35,6 +35,12 @@ export GNUC_ROOT="$HOME/illumos-gcc-15"
 export PRIMARY_CC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-gcc,gnu"
 export PRIMARY_CCC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-g++,gnu"
 
+# MAKEFLAGS=ek sets -e, meaning env vars override Makefile vars.
+# CC/CCC must NOT be set in the environment; Makefile.master drives them via
+# PRIMARY_CC/PRIMARY_CCC → cw.  Clear any compiler env vars that may have been
+# set by bsros SDK setup scripts or the user's shell profile.
+unset CC CCC CPP
+
 # Native (macOS host) compilers for building tools that run on the build host
 export NATIVE_PRIMARY_CC="clang,/usr/bin/clang,clang"
 export NATIVE_PRIMARY_CCC="clang,/usr/bin/clang++,clang"

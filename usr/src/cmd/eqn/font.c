@@ -18,7 +18,7 @@ void
 setfont(char ch1)
 {
 	/* use number '1', '2', '3' for roman, italic, bold */
-	yyval = ft;
+	eqn_yval = ft;
 	if (ch1 == 'r' || ch1 == 'R')
 		ft = ROM;
 	else if (ch1 == 'i' || ch1 == 'I')
@@ -39,13 +39,13 @@ void
 font(int p1, int p2)
 {
 		/* old font in p1, new in ft */
-	yyval = p2;
-	lfont[yyval] = rfont[yyval] = ft == ITAL ? ITAL : ROM;
+	eqn_yval = p2;
+	lfont[eqn_yval] = rfont[eqn_yval] = ft == ITAL ? ITAL : ROM;
 	if (dbg)
 		printf(".\tb:fb: S%d <- \\f%c S%d \\f%c b=%d,h=%d,lf=%c,"
-		    "rf=%c\n", yyval, ft, p2, p1, ebase[yyval], eht[yyval],
-		    lfont[yyval], rfont[yyval]);
-	printf(".ds %d \\f%c\\*(%d\\f%c\n", yyval, ft, p2, p1);
+		    "rf=%c\n", eqn_yval, ft, p2, p1, ebase[eqn_yval], eht[eqn_yval],
+		    lfont[eqn_yval], rfont[eqn_yval]);
+	printf(".ds %d \\f%c\\*(%d\\f%c\n", eqn_yval, ft, p2, p1);
 	ft = p1;
 	printf(".ft %c\n", ft);
 }
@@ -53,7 +53,7 @@ font(int p1, int p2)
 void
 fatbox(int p)
 {
-	yyval = p;
+	eqn_yval = p;
 	nrwid(p, ps, p);
 	printf(".ds %d \\*(%d\\h'-\\n(%du+0.05m'\\*(%d\n", p, p, p, p);
 	if (dbg) printf(".\tfat %d, sh=0.05m\n", p);
@@ -65,7 +65,7 @@ globfont(void)
 	char temp[20];
 
 	(void) getstr(temp, 20);
-	yyval = eqnreg = 0;
+	eqn_yval = eqnreg = 0;
 	gfont = temp[0];
 	switch (gfont) {
 	case 'r': case 'R':

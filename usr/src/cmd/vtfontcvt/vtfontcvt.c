@@ -889,11 +889,11 @@ write_fnt_source(bool lz4, const char *filename)
 	if (fprintf(fp, "\t.height\t= %u,\n", height) < 0)
 		goto done;
 	if (lz4 == true) {
-		if (fprintf(fp, "\t.compressed_size\t= %u,\n",
+		if (fprintf(fp, "\t.compressed_size\t= %zu,\n",
 		    compressed_size) < 0) {
 			goto done;
 		}
-		if (fprintf(fp, "\t.uncompressed_size\t= %u,\n",
+		if (fprintf(fp, "\t.uncompressed_size\t= %zu,\n",
 		    uncompressed_size) < 0) {
 			goto done;
 		}
@@ -904,7 +904,7 @@ write_fnt_source(bool lz4, const char *filename)
 	} else {
 		if (fprintf(fp, "\t.compressed_size\t= 0,\n") < 0)
 			goto done;
-		if (fprintf(fp, "\t.uncompressed_size\t= %u,\n",
+		if (fprintf(fp, "\t.uncompressed_size\t= %zu,\n",
 		    uncompressed_size) < 0) {
 			goto done;
 		}

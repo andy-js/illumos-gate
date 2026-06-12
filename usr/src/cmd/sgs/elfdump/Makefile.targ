@@ -45,7 +45,11 @@
 
 all:		$(PROG)
 
-$(PROG):	$(OBJS) $(MAPFILE) check_struct_layout
+# STRUCT_LAYOUT_CHECK may be set to empty to skip the struct layout verification
+# when cross-compiling (e.g. from macOS) where gen_struct_layout cannot be built.
+STRUCT_LAYOUT_CHECK =	check_struct_layout
+
+$(PROG):	$(OBJS) $(MAPFILE) $(STRUCT_LAYOUT_CHECK)
 		$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 		$(POST_PROCESS)
 

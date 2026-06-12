@@ -27,6 +27,7 @@
 /* This is the yacc grammar for the libfru NamingSyntax */
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "Parser.h"
 

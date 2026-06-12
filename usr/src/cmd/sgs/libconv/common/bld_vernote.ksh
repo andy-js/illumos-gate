@@ -104,6 +104,27 @@ EOF
 }
 
 
+build_darwinnote()
+{
+	notestring="Solaris Link Editors: $release-$revision (illumos)"
+	pad_notestring -1
+cat > $notefile <<EOF
+	/*
+	 * macOS/LLVM assembler compatible version of the link-editor version note.
+	 * We put the version string in __TEXT,__const since Mach-O has no .note.
+	 *
+	 * On macOS, the C ABI prepends '_' to symbol names; assembly labels are
+	 * used as-is.  Use _link_ver_string so C code referencing link_ver_string
+	 * (compiled as extern char link_ver_string[]) resolves correctly.
+	 */
+	.section	__TEXT,__const
+	.globl		_link_ver_string
+_link_ver_string:
+	.asciz	"${release}-${revision} (illumos)"
+EOF
+}
+
+
 notefile=""
 release=""
 revision=""
@@ -135,6 +156,8 @@ fi
 
 if [[ $MACH = "sparc" ]]; then
 	build_sparcnote
+elif [[ $(uname -s) = "Darwin" ]]; then
+	build_darwinnote
 elif [[ $MACH = "i386" ]]; then
 	build_i386note
 else

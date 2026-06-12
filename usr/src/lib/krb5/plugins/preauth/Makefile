@@ -29,8 +29,13 @@ include ../../../../Makefile.master
 # Build everything in parallel; use .WAIT for dependencies
 .PARALLEL:
 
+# pkinit depends on OpenSSL/LibreSSL asn1_mac.h (removed in LibreSSL 3.x / OpenSSL 1.1.x).
+# LibreSSL 3.x defines LIBRESSL_VERSION_NUMBER which triggers the legacy code path.
+PKINIT_SUBDIRS =	pkinit
+PKINIT_SUBDIRS_Darwin =
+
 SUBDIRS= \
-	pkinit
+	$(PKINIT_SUBDIRS_$(BUILD_OS))
 
 all :=		TARGET= all
 install :=	TARGET= install

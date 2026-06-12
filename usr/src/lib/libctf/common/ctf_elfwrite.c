@@ -108,6 +108,17 @@ ctf_write_elf(ctf_file_t *fp, Elf *src, Elf *dst, int flags)
 	 */
 	if (nphdr != 0) {
 		(void) elf_flagelf(dst, ELF_C_SET, ELF_F_LAYOUT);
+		/*
+		 * On macOS with brew's libelf-0.8.13, Solaris ELF binaries
+		 * can have NOBITS sections (.bss) whose sh_offset is higher
+		 * than a subsequent non-NOBITS section (e.g. .symtab) that
+		 * fills the same file region. libelf-0.8.13 incorrectly
+		 * treats this as an overlap; ELF_F_LAYOUT_OVERLAP suppresses
+		 * the false-positive check.
+		 */
+#ifdef ELF_F_LAYOUT_OVERLAP
+		(void) elf_flagelf(dst, ELF_C_SET, ELF_F_LAYOUT_OVERLAP);
+#endif
 		if (gelf_newphdr(dst, nphdr) == 0) {
 			ret = ctf_set_errno(fp, ECTF_ELF);
 			goto out;

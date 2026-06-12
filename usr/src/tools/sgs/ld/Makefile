@@ -26,8 +26,17 @@ include		../../Makefile.tools
 include		$(SRC)/cmd/sgs/ld/Makefile.com
 include		../Makefile.com
 
-LDLIBS =	-lumem -L../libconv -L$(ROOTONBLDLIBMACH64) -lld -lelf -lconv
-NATIVE_LIBS +=	libc.so libumem.so
+#
+# libumem (Solaris arena allocator) is not available on macOS; macOS
+# provides its own malloc.  Use the platform variable to conditionally
+# include it only on SunOS.
+#
+SunOS_UMEM_LDLIB =	-lumem
+LDLIBS =	$($(UNAME_S)_UMEM_LDLIB) -L../libconv \
+		-L$(ROOTONBLDLIBMACH64) -lld -lelf -lconv
+LDLIBS +=	$($(UNAME_S)_INTL_LDLIBS)
+NATIVE_LIBS +=	libc.so $($(UNAME_S)_UMEM_NATIVELIB)
+SunOS_UMEM_NATIVELIB =	libumem.so
 MAPFILES =	$(SRCDIR)/common/mapfile-intf
 RPATH =		'-R$$ORIGIN/../../lib/$(MACH)/64'
 

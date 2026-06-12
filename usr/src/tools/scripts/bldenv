@@ -295,7 +295,7 @@ fi
 PKGARCHIVE="${PKGARCHIVE}${SUFFIX}"
 
 #	Set PATH for a build
-PATH="/opt/onbld/bin:/opt/onbld/bin/${MACH}:/opt/SUNWspro/bin:/usr/ccs/bin:/usr/bin:/usr/sbin:/usr/ucb:/usr/etc:/usr/openwin/bin:/usr/sfw/bin:/opt/sfw/bin:."
+PATH="/opt/onbld/bin:/opt/onbld/bin/${MACH}:/opt/SUNWspro/bin:/usr/ccs/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/ucb:/usr/etc:/usr/openwin/bin:/usr/sfw/bin:/opt/sfw/bin:."
 if [[ "${SUNWSPRO}" != "" ]]; then
 	export PATH="${SUNWSPRO}/bin:$PATH"
 fi
@@ -431,8 +431,11 @@ fi
 
 #
 # place ourselves in a new task, respecting BUILD_PROJECT if set.
+# newtask is Solaris-specific; skip if not available (e.g. macOS).
 #
-/usr/bin/newtask -c $$ ${BUILD_PROJECT:+-p$BUILD_PROJECT}
+if [[ -x /usr/bin/newtask ]]; then
+	/usr/bin/newtask -c $$ ${BUILD_PROJECT:+-p$BUILD_PROJECT}
+fi
 
 if [[ "${flags.c}" == "false" && -x "$SHELL" && \
     "$(basename -- "${SHELL}")" != "csh" ]]; then

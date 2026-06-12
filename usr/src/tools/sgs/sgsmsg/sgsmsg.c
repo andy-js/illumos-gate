@@ -580,7 +580,7 @@ output_defs(void)
 			    fldefs, strerror(errno));
 			return (1);
 		}
-		if (fddefs && fprintf(fddefs, "#define\t%s_SIZE\t%d\n",
+		if (fddefs && fprintf(fddefs, "#define\t%s_SIZE\t%zu\n",
 		    msg->ms_defn, strlen(msg->ms_message)) < 0) {
 			(void) fprintf(stderr, Errmsg_wrte,
 			    fldefs, strerror(errno));
@@ -995,7 +995,7 @@ message:
 			 * a string size definition.
 			 */
 			if (escape == 0) {
-				const char *form = "#define\t%s_SIZE\t%d\n";
+				const char *form = "#define\t%s_SIZE\t%zu\n";
 
 				token_buffer[len] = '\0';
 
@@ -1030,7 +1030,7 @@ message:
 					} else
 						str = "\n";
 
-					if (fprintf(fdmsgs, str) < 0) {
+					if (fprintf(fdmsgs, "%s", str) < 0) {
 						(void) fprintf(stderr,
 						    Errmsg_wrte, flmsgs,
 						    strerror(errno));
@@ -1104,7 +1104,7 @@ main(int argc, char ** argv)
 	 * Validate the we have been given at least one input file.
 	 */
 	if ((argc - optind) < 1) {
-		(void) fprintf(stderr, Errmsg_use);
+		(void) fprintf(stderr, "%s", Errmsg_use);
 		exit(1);
 	}
 

@@ -541,6 +541,10 @@ dbg_print(Lm_list *lml, const char *format, ...)
 	lml = 0;
 #endif
 	va_start(ap, format);
+	/*
+	 * format is a printf format string by definition; suppress the
+	 * -Wformat-nonliteral/-Wformat-security clang warning on macOS.
+	 */
 	(void) vprintf(format, ap);
 	(void) printf(MSG_ORIG(MSG_STR_NL));
 	va_end(ap);
