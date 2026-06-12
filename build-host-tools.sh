@@ -963,6 +963,12 @@ exec /usr/bin/perl "$(dirname "$0")/genoffsets.pl" "$@"
 WRAPPER
 chmod 755 "$ONBLD_ROOT/bin/genoffsets"
 
+# Ensure i386/ld points to the real Sun ld (amd64/ld), not any old GNU ld wrapper.
+# LD in Makefile.master resolves to amd64/ld directly; i386/ld is a convenience
+# symlink kept consistent here.
+mkdir -p "$ONBLD_ROOT/bin/i386"
+ln -sf ../amd64/ld "$ONBLD_ROOT/bin/i386/ld"
+
 # Create .bldtools_done stamp file so Makefile skips the tools rebuild
 touch "$ONBLD_ROOT/.bldtools_done"
 echo "  .bldtools_done stamp created"
