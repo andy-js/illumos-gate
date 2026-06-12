@@ -76,7 +76,7 @@ all: $(PROG) $(MAN1ONBLDFILES)
 # (dmake lets env vars override Makefile assignments).  Use NATIVECC_$(BUILD_OS)
 # directly so that on Darwin we use clang without Solaris linker flags.
 $(PROG): cw.c
-	$(NATIVECC_$(BUILD_OS)) $(CFLAGS_$(BUILD_OS)) -o $@ $<
+	$(NATIVECC_$(BUILD_OS)) $(CFLAGS_$(BUILD_OS)) -o $@ cw.c
 
 install: all .WAIT $(ROOTONBLDMACHPROG) $(ROOTONBLDMAN1ONBLDFILES)
 

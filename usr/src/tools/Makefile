@@ -41,7 +41,7 @@ include ../Makefile.master
 # Anything built before 'install.bin' is present must override binary
 # installation rules in their makefiles. This includes the Makefile for
 # 'install.bin' itself.
-BOOT_SUBDIRS=		\
+SunOS_BOOT_SUBDIRS=	\
 	smatch		\
 	.WAIT		\
 	cw		\
@@ -51,6 +51,26 @@ BOOT_SUBDIRS=		\
 	ctf		\
 	yacc		\
 	lex
+
+#
+# On Darwin, lex and yacc are provided as flex/bison wrapper scripts
+# installed by build-host-tools.sh.  The Solaris lex/yacc source uses
+# Solaris-specific wide-character APIs (widec.h, watoi, wcsetno) that
+# are not available on macOS; skip the source build here.
+#
+Darwin_BOOT_SUBDIRS=	\
+	smatch		\
+	.WAIT		\
+	cw		\
+	.WAIT		\
+	install.bin	\
+	.WAIT		\
+	ctf
+
+Linux_BOOT_SUBDIRS=	$(SunOS_BOOT_SUBDIRS)
+
+BUILD_OS:sh=		uname -s
+BOOT_SUBDIRS=		$($(BUILD_OS)_BOOT_SUBDIRS)
 
 COMMON_SUBDIRS=		\
 	codesign	\

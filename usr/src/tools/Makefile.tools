@@ -63,6 +63,19 @@ CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
 			-_gcc=-idirafter$(SRC)/uts/common \
 			-_gcc=-idirafter$(SRC)/uts/intel
 CPPFLAGS +=		$(CPPFLAGS_$(BUILD_OS))
+
+#
+# Host (native) tools must never receive sysroot or adjunct-proto header
+# or library paths.  Those paths target the build output OS and may differ
+# in version from the build host, causing subtle miscompilations.
+#
+# CPPFLAGS.master is a Makefile-derived variable (not an environment variable)
+# so this assignment overrides Makefile.master regardless of MAKEFLAGS=-e.
+# (LDLIBS is already explicitly reset below; LDLIBS32/LDLIBS64 are not used
+# by tool builds that include this file.)
+#
+CPPFLAGS.master=	$(DTEXTDOM) $(DTS_ERRNO)
+
 ELFSIGN_O=		$(TRUE)
 LDLIBS=
 LDFLAGS=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \

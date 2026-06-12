@@ -56,8 +56,24 @@ CW_LINKER=
 # (e.g. sys/sysmacros.h stub, __NORETURN compat).  On illumos this is empty.
 CPPFLAGS +=	$(NATIVE_CPPFLAGS)
 
-# Native builds produce host-OS binaries (Mach-O on macOS), not Solaris ELF,
-# so CTF conversion and merge must be suppressed.
-CTFCONVERT_O =	:
-CTFCONVERT =	:
-CTFMERGE =	:
+#
+# Native tools produce host-OS binaries and must not receive sysroot or
+# adjunct-proto header paths.  CPPFLAGS.master is a Makefile-derived variable
+# so this assignment overrides Makefile.master regardless of MAKEFLAGS=-e.
+# See also: usr/src/tools/Makefile.tools which does the same for onbld tools.
+#
+CPPFLAGS.master=	$(DTEXTDOM) $(DTS_ERRNO)
+
+#
+# Native builds produce host-OS binaries (e.g. Mach-O on macOS), not Solaris
+# ELF, so CTF operations must be suppressed.
+#
+# CTFMERGE and CTFCONVERT are exported env vars (bldenv) and with MAKEFLAGS=e
+# they override Makefile assignments.  PROCESS_CTF and POST_PROCESS_O are
+# pure Makefile variables (not env vars), so clearing them works regardless.
+#
+CTFCONVERT_O=
+CTFCONVERT=	:
+CTFMERGE=	:
+PROCESS_CTF=
+POST_PROCESS_O=

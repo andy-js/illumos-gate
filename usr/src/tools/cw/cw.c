@@ -778,87 +778,9 @@ do_gcc(cw_ictx_t *ctx)
 			newae(ctx->i_ae, arg);
 			break;
 		case 'I':
-			/*
-			 * For native CLANG (macOS host tool) builds:
-			 *
-			 * 1. Skip -I paths into the illumos cross-compilation
-			 *    sysroot or adjunct SDK — these contain Solaris
-			 *    versions of system headers (stdio.h, etc.) that
-			 *    conflict with macOS system headers.
-			 *
-			 * 2. Convert -I paths into the illumos kernel source
-			 *    tree (uts/) to -idirafter so they fall AFTER the
-			 *    macOS SDK headers in the search order.  libld adds
-			 *    -I.../uts/common etc. for krtld relocation headers;
-			 *    without this, macOS system headers that include
-			 *    <sys/select.h>, <sys/wait.h> etc. would pick up
-			 *    Solaris kernel versions instead of macOS versions.
-			 *
-			 * Both -I<path> and -I <path> (space-separated) forms
-			 * are handled.
-			 */
-			if (ctx->i_flags & CW_F_CLANG) {
-				const char *ipath = arg + 2;
-				/* handle space-separated: -I <path> */
-				if (ipath[0] == '\0' && ctx->i_oldargc > 0) {
-					ipath = *++ctx->i_oldargv;
-					--ctx->i_oldargc;
-				}
-				if (strstr(ipath, "/proto/root_") != NULL ||
-				    strstr(ipath, "bsros-multilib-sdk") != NULL) {
-					break;	/* skip this -I path */
-				}
-				if (strstr(ipath, "/uts/") != NULL) {
-					/* demote to after-system search */
-					newae(ctx->i_ae, "-idirafter");
-					newae(ctx->i_ae, ipath);
-					break;
-				}
-				/* emit as -I<path> (merged form) */
-				if (ipath != arg + 2) {
-					char *merged;
-					size_t len = strlen(ipath) + 3;
-					merged = malloc(len);
-					(void) snprintf(merged, len, "-I%s", ipath);
-					newae(ctx->i_ae, merged);
-					free(merged);
-					break;
-				}
-			}
 			newae(ctx->i_ae, arg);
 			break;
 		case 'L':
-			/*
-			 * For native CLANG (macOS host tool) builds, skip
-			 * -L paths that point into the illumos sysroot or
-			 * cross-compilation adjunct area.  The macOS linker
-			 * will try to use any Solaris ELF DSOs it finds there
-			 * and fail.  macOS system libraries are found via the
-			 * linker's default search paths instead.
-			 *
-			 * Relative paths (e.g. -L../libconv) and non-sysroot
-			 * absolute paths are passed through unchanged — they
-			 * are valid native build search paths.
-			 */
-			if (ctx->i_flags & CW_F_CLANG) {
-				const char *lpath = arg + 2;
-				if (lpath[0] == '\0' && --ctx->i_oldargc > 0)
-					lpath = *++ctx->i_oldargv;
-				/*
-				 * Strip paths that point into the Solaris ELF sysroot
-				 * or cross-compilation adjunct SDK — the macOS linker
-				 * would find Solaris ELF objects there and fail.
-				 *
-				 * The ONBLD tools proto area (/proto/root_*-nd/opt/onbld)
-				 * contains Mach-O dylibs built for macOS and must be
-				 * kept.  Accept any path containing "/opt/onbld/".
-				 */
-				if ((strstr(lpath, "/proto/root_") != NULL &&
-				    strstr(lpath, "/opt/onbld/") == NULL) ||
-				    strstr(lpath, "bsros-multilib-sdk") != NULL) {
-					break;	/* skip this -L path */
-				}
-			}
 			newae(ctx->i_ae, arg);
 			break;
 		case 'l':
