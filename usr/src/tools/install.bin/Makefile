@@ -33,8 +33,21 @@ include ../Makefile.tools
 CFLAGS += $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-type-limits
 CPPFLAGS += -I../protocmp
-LDLIBS += -lgen
-NATIVE_LIBS += libgen.so
+
+#
+# On Solaris/illumos, mkdirp() is in libgen.  On Darwin, libgen does not
+# exist; instead we compile mkdirp.c directly from the illumos source.
+#
+BUILD_OS:sh=	uname -s
+SunOS_LDLIBS=	-lgen
+SunOS_NATIVE_LIBS=	libgen.so
+Darwin_EXTRA_OBJS=	mkdirp.o
+Darwin_EXTRA_SRCS=	../../lib/libgen/common/mkdirp.c
+
+LDLIBS += $($(BUILD_OS)_LDLIBS)
+NATIVE_LIBS += $($(BUILD_OS)_NATIVE_LIBS)
+OBJS += $($(BUILD_OS)_EXTRA_OBJS)
+SRCS += $($(BUILD_OS)_EXTRA_SRCS)
 CLEANFILES += $(OBJS)
 
 # Assume we don't have the install.bin available yet
@@ -60,6 +73,10 @@ clean:
 
 %.o: ../protocmp/%.c
 	$(COMPILE.c) -o $@ $<
+	$(POST_PROCESS_O)
+
+mkdirp.o: ../../lib/libgen/common/mkdirp.c
+	$(COMPILE.c) -o $@ ../../lib/libgen/common/mkdirp.c
 	$(POST_PROCESS_O)
 
 include ../Makefile.targ

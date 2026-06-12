@@ -549,16 +549,7 @@ do_gcc(cw_ictx_t *ctx)
 	if (!(ctx->i_flags & CW_F_CLANG))
 		newae(ctx->i_ae, "-nodefaultlibs");
 
-	/*
-	 * For native CLANG (macOS host tool) builds, the build system
-	 * includes illumos proto-area paths (-I.../proto/root_i386/usr/include)
-	 * which contain Solaris versions of system headers like stdio.h.
-	 * macOS's stdio.h defines stderr/stdout/stdin differently from
-	 * Solaris (no __iob[]).  Inject -isystem /usr/include first so
-	 * macOS system headers take precedence over the proto-area ones.
-	 */
 	if (ctx->i_flags & CW_F_CLANG) {
-		newae(ctx->i_ae, "-isystem/usr/include");
 		/*
 		 * Clang 16+ warns about K&R-style function declarations and
 		 * definitions as deprecated. Much of the illumos userspace
@@ -707,12 +698,10 @@ do_gcc(cw_ictx_t *ctx)
 					    strncmp(gccflag, "-include", 8) == 0 ||
 					    strncmp(gccflag, "-isystem", 8) == 0) {
 						/*
-						 * Pass through include-path
-						 * modifiers that clang supports
-						 * and that the Darwin CTF build
-						 * uses to steer header search
-						 * order (e.g. -idirafter for
-						 * illumos uts/ headers).
+						 * Pass through include-path modifiers
+						 * that Clang supports (e.g. -include
+						 * for precompiled header injection via
+						 * NATIVE_CPPFLAGS).
 						 */
 						newae(ctx->i_ae, gccflag);
 					} else if (strcmp(gccflag, "-shared") == 0) {
