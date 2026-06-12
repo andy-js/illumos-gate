@@ -581,15 +581,6 @@ do_gcc(cw_ictx_t *ctx)
 
 		if (*arg == '-') {
 			arglen--;
-		} else if (*arg == '=') {
-			/*
-			 * Arguments starting with '=' come from illumos
-			 * Makefile variable expansions like:
-			 *   $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
-			 * when ZASSERTDEFLIB is empty, producing "=libc.so".
-			 * These are meaningless on macOS; skip them.
-			 */
-			continue;
 		} else {
 			if (!in_output) {
 				source_file_type_t type = id_source_file(arg);
@@ -648,6 +639,15 @@ do_gcc(cw_ictx_t *ctx)
 		case '_':
 			if (strncmp(arg, nameflag, strlen(nameflag)) == 0) {
 				newae(ctx->i_ae, strchr(arg, '=') + 1);
+			} else if (strncmp(arg, "-_clang=", 8) == 0) {
+				/*
+				 * -_clang=<flag>: passed through only when the
+				 * compiler is Clang; silently ignored otherwise.
+				 * Use this in Makefiles for flags that are
+				 * specific to Clang and have no GCC equivalent.
+				 */
+				if (ctx->i_flags & CW_F_CLANG)
+					newae(ctx->i_ae, strchr(arg, '=') + 1);
 			} else if (strncmp(arg, "-_gcc=", 6) == 0 ||
 			    strncmp(arg, "-_gnu=", 6) == 0) {
 				const char *gccflag = strchr(arg, '=') + 1;
@@ -658,6 +658,7 @@ do_gcc(cw_ictx_t *ctx)
 				 * --param, -fno-inline-*, -fno-ipa-*, etc.
 				 * Some GCC warning flags need translation for
 				 * Clang (different names for same concept).
+				 * Use -_clang= for flags that are Clang-specific.
 				 */
 				if (ctx->i_flags & CW_F_CLANG) {
 					if (strncmp(gccflag, "-W", 2) == 0) {
@@ -694,16 +695,6 @@ do_gcc(cw_ictx_t *ctx)
 						} else {
 							newae(ctx->i_ae, gccflag);
 						}
-					} else if (strncmp(gccflag, "-idirafter", 10) == 0 ||
-					    strncmp(gccflag, "-include", 8) == 0 ||
-					    strncmp(gccflag, "-isystem", 8) == 0) {
-						/*
-						 * Pass through include-path modifiers
-						 * that Clang supports (e.g. -include
-						 * for precompiled header injection via
-						 * NATIVE_CPPFLAGS).
-						 */
-						newae(ctx->i_ae, gccflag);
 					} else if (strcmp(gccflag, "-shared") == 0) {
 						/*
 						 * On macOS, -shared must be

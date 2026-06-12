@@ -60,8 +60,8 @@ CPPFLAGS=		-D_TS_ERRNO
 #
 CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
 			-D_BIT_FIELDS_LTOH \
-			-_gcc=-idirafter$(SRC)/uts/common \
-			-_gcc=-idirafter$(SRC)/uts/intel
+			-_clang=-idirafter$(SRC)/uts/common \
+			-_clang=-idirafter$(SRC)/uts/intel
 CPPFLAGS +=		$(CPPFLAGS_$(BUILD_OS))
 
 #

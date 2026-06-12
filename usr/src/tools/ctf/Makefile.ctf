@@ -53,8 +53,8 @@ HDRDIRS_Darwin= \
 	-I$(SRC)/lib/libctf/common \
 	-I$(SRC)/lib/libdwarf/common \
 	-I$(NATIVE_ADJUNCT)/include \
-	-_gcc=-idirafter$(SRC)/uts/common \
-	-_gcc=-idirafter$(SRC)/uts/intel
+	-_clang=-idirafter$(SRC)/uts/common \
+	-_clang=-idirafter$(SRC)/uts/intel
 
 HDRDIRS_SunOS= \
 	-_gcc=-nostdinc \
