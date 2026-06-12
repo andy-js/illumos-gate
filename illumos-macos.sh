@@ -253,10 +253,12 @@ export RANLIB="/usr/bin/ranlib"
 export ELFDUMP="true"
 # Use dtrace wrapper that creates empty ELF stubs (macOS dtrace lacks -G -32 support)
 export DTRACE="$_MACOS_TOOLS_BIN/dtrace -xnolibs"
-# genassym.c requires Solaris kernel headers that cannot be compiled natively on macOS.
-# Override GENASSYM_CMD so the Makefile rule produces a pre-computed stub script.
-# ($@ is a make automatic variable - it's expanded by make, not by the shell here)
-export GENASSYM_CMD="$_MACOS_TOOLS_BIN/make-genassym-auto -o \$@"
+# genassym.c requires Solaris kernel headers; cross-compile it to assembly and
+# parse the printf/puts arguments to extract the required constants.
+# Make variables are escaped so they expand at recipe time, not in this shell.
+export GENASSYM_CMD="python3 \$(SRC)/tools/scripts/cross_genassym.py \
+    $GNUC_ROOT/bin/x86_64-pc-solaris2.11-gcc \$(MACH) \$(GENASSYM_C) \
+    -I\$(LIBCBASE)/inc -I\$(LIBCDIR)/inc -D__EXTENSIONS__ -o \$@"
 
 # -----------------------------------------------------------------------
 # PATH: put sunmake as dmake, and cross-compiler tools in PATH
