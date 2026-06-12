@@ -24,6 +24,12 @@ CPPFLAGS +=	-_gcc=-nostdinc
 CPPFLAGS +=	-I$(NATIVE_ADJUNCT)/include
 LDFLAGS +=	-L$(NATIVE_ADJUNCT)/lib -R$(NATIVE_ADJUNCT)/lib
 
+# macOS: provide compat implementations for reallocarray/recallocarray and
+# suppress the Solaris sysroot includes (they are not available).
+Darwin_EXTRA_OBJS =	darwin_compat.o
+Darwin_EXTRA_CPPFLAGS =	-I$(NATIVE_ADJUNCT)/include
+OBJS +=		$($(BUILD_OS)_EXTRA_OBJS)
+
 # 3rd party code
 SMATCH=off
 
@@ -44,6 +50,9 @@ $(PROG):	$(OBJS)
 		$(COMPILE.c) -o $@ $<
 
 %.o:		$(LCDIR)/gen/%.c
+		$(COMPILE.c) -o $@ $<
+
+darwin_compat.o:	darwin_compat.c
 		$(COMPILE.c) -o $@ $<
 
 include		$(SRC)/tools/Makefile.targ

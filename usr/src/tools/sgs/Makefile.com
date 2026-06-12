@@ -19,11 +19,19 @@
 # All content in include_darwin/ is guarded with #ifdef __APPLE__ so this
 # has no effect on normal Solaris/illumos builds.
 #
+# The sysroot (proto/root_i386/usr/include) is added via -idirafter so that
+# it is searched AFTER system headers (macOS SDK).  This ensures that macOS
+# SDK headers win for common headers (sys/types.h, stdint.h, etc.) while
+# Solaris-specific headers (sys/elf.h, gelf.h, etc.) are still found from
+# the sysroot when macOS SDK does not provide them.
+#
 CPPFLAGS =	-I$(SGSHOME)/include_darwin \
 	-include $(SGSHOME)/include_darwin/macos_compat.h \
 	-I. -I$(SRCDIR) -I$(SRCDIR)/common \
 	-I$(SGSHOME)/include -I$(SGSHOME)/include/$(MACH) \
-	-I../include $(CPPFLAGS.native) -I$(ELFCAP) -DNATIVE_BUILD
+	-I../include $(EXTRA_SGS_INCLUDES) \
+	-_clang=-idirafter$(ROOT)/usr/include \
+	-I$(ELFCAP) -DNATIVE_BUILD
 
 #
 # On macOS/clang, vprintf(format, ap) in variadic wrappers triggers
@@ -34,11 +42,10 @@ CERRWARN +=	-_clang=-Wno-format-security
 
 #
 # Override the cross-compilation AR with the native host ar for this tools
-# build.  illumos-macos.sh exports AR pointing at the Solaris cross-ar
-# (x86_64-pc-solaris2.11-ar) which produces GNU-format archives; macOS's
-# linker requires BSD-format archives.  /usr/bin/ar is the native ar on
-# both macOS and illumos/OmniOS, so this override is safe on all platforms.
-#
+# build.  /usr/bin/ar produces BSD-format archives required by macOS ld.
+# This assignment takes effect because illumos-macos.sh no longer exports
+# AR in the environment (environment variables shadow makefile assignments
+# in dmake).
 AR=		/usr/bin/ar
 
 # The CTF tools (ctfconvert, ctfmerge) require ELF objects; macOS produces
@@ -54,6 +61,17 @@ CTFMERGE=	:
 CTF_FLAGS=
 CTF_FLAGS_32=
 CTF_FLAGS_64=
+
+#
+# On Darwin, POST_PROCESS_SO and POST_PROCESS run mcs (an ELF annotation
+# tool) on the build output.  Native tool outputs are Mach-O binaries, not
+# ELF; mcs cannot process them.  Override to just run strip (which on macOS
+# is /usr/bin/strip and understands Mach-O).
+#
+Darwin_POST_PROCESS_SO=	$(STRIP_STABS)
+Darwin_POST_PROCESS=	$(STRIP_STABS)
+POST_PROCESS_SO=	$($(UNAME_S)_POST_PROCESS_SO)
+POST_PROCESS=		$($(UNAME_S)_POST_PROCESS)
 
 #
 # macOS: link against Homebrew's libintl for dgettext() support.
@@ -103,14 +121,12 @@ SunOS_DYNLIB =		$(LIBRARY:.a=.so$(VERS))
 DYNLIB =		$($(UNAME_S)_DYNLIB)
 
 #
-# On Darwin, use @rpath/libXX.dylib as the install name so macOS dyld
-# resolves the library using LC_RPATH entries embedded in each consumer.
-# Without the @rpath prefix, dyld ignores LC_RPATH and the bare dylib
-# name is only searched in the flat namespace (which fails in practice).
-# The ld binary has LC_RPATH @loader_path/../../lib/i386/64 which expands
-# to the correct lib/i386/64/ directory at runtime.
+# On Darwin, cw translates the Solaris SONAME flag -Wl,-h<name> to the
+# macOS equivalent -install_name,@rpath/<name>.  The @rpath prefix is
+# added by cw; set SONAME to the bare library name (no prefix) so that
+# the resulting install name is exactly @rpath/libXX.dylib.
 #
-Darwin_SONAME_PREFIX =	@rpath/
+Darwin_SONAME_PREFIX =
 SONAME =		$($(UNAME_S)_SONAME_PREFIX)$(DYNLIB)
 
 Darwin_LIBLINKS =

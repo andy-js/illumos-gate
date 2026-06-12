@@ -32,8 +32,14 @@
 #define	L_MAXMAJ	0xfffffffful
 #define	L_MAXMIN	0xfffffffful
 
+#ifndef _MAJOR_T
+#define	_MAJOR_T
 typedef	uint_t	major_t;
+#endif
+#ifndef _MINOR_T
+#define	_MINOR_T
 typedef	uint_t	minor_t;
+#endif
 
 #undef major
 #define	major(x)	(major_t)((((unsigned)(x)) >> O_BITSMINOR) & O_MAXMAJ)

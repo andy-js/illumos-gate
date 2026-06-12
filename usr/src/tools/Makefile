@@ -58,9 +58,11 @@ SunOS_BOOT_SUBDIRS=	\
 # Solaris-specific wide-character APIs (widec.h, watoi, wcsetno) that
 # are not available on macOS; skip the source build here.
 #
+# smatch is also excluded: it requires illumos GCC (used as a plugin
+# host) which is not available on macOS.  The cw wrapper strips -smatch
+# flags when smatch is not configured as the primary compiler.
+#
 Darwin_BOOT_SUBDIRS=	\
-	smatch		\
-	.WAIT		\
 	cw		\
 	.WAIT		\
 	install.bin	\
@@ -100,6 +102,7 @@ UNSHIPPED_SUBDIRS =		\
 	$(SGSLIBLDDBG)		\
 	$(SGSLIBLD)		\
 	$(SGSLD)		\
+	mcs			\
 	geniconvtbl		\
 	localedef		\
 	mandoc			\
@@ -114,10 +117,71 @@ i386_SUBDIRS=			\
 	mbh_patch		\
 	btxld
 
+#
+# On Darwin, exclude tools that require Solaris-specific libraries or
+# deep kernel/libc integration not available on macOS.  These Darwin-specific
+# overrides follow the $($(BUILD_OS)_xxx) dmake pattern.
+#
+#   make:        dmake is pre-installed via build-host-tools.sh
+#   makesoftcore: creates Solaris soft-core format, not relevant on macOS
+#   btxld:       x86 Solaris boot-sector linker, not needed on macOS
+#   cscope-fast: uses 'bool' as a parameter name (now a C keyword) and
+#                Solaris-specific lex internals; developer tool only
+#   localedef:   requires widec.h / Solaris-specific wchar APIs
+#   tic:         requires widec.h / Solaris-specific wchar APIs
+#   rpcgen:      requires regexpr.h (Solaris-only regex API)
+#   geniconvtbl: requires sys/isa_defs.h in ways incompatible with macOS
+#   svc:         libuutil/libsqlite use Solaris thread APIs (thr_main etc.)
+#                and libintl; svccfg-native is not needed for cross-builds
+#
+Darwin_COMMON_SUBDIRS=	\
+	codesign	\
+	env		\
+	find_elf	\
+	findunref	\
+	lintdump	\
+	manlink		\
+	ndrgen		\
+	onbld		\
+	protocmp	\
+	protolist	\
+	scripts		\
+	sgs
+
+Darwin_UNSHIPPED_SUBDIRS =	\
+	$(SGSMSG)		\
+	$(SGSLIBCONV)		\
+	$(SGSLIBELF)		\
+	$(SGSLIBLDDBG)		\
+	$(SGSLIBLD)		\
+	$(SGSLD)		\
+	mcs			\
+	mandoc			\
+	vtfontcvt		\
+	zic
+
+Darwin_i386_SUBDIRS=		\
+	cpcgen			\
+	elfextract		\
+	mbh_patch
+
+# Select OS-specific overrides when defined, otherwise use the defaults.
+EFFECTIVE_COMMON_SUBDIRS=	$($(BUILD_OS)_COMMON_SUBDIRS)
+EFFECTIVE_UNSHIPPED_SUBDIRS=	$($(BUILD_OS)_UNSHIPPED_SUBDIRS)
+EFFECTIVE_i386_SUBDIRS=		$($(BUILD_OS)_i386_SUBDIRS)
+
+SunOS_COMMON_SUBDIRS=		$(COMMON_SUBDIRS)
+SunOS_UNSHIPPED_SUBDIRS=	$(UNSHIPPED_SUBDIRS)
+SunOS_i386_SUBDIRS=		$(i386_SUBDIRS)
+
+Linux_COMMON_SUBDIRS=		$(COMMON_SUBDIRS)
+Linux_UNSHIPPED_SUBDIRS=	$(UNSHIPPED_SUBDIRS)
+Linux_i386_SUBDIRS=		$(i386_SUBDIRS)
+
 SUBDIRS=			\
-	$($(MACH)_SUBDIRS)	\
-	$(COMMON_SUBDIRS)	\
-	$(UNSHIPPED_SUBDIRS)
+	$(EFFECTIVE_$(MACH)_SUBDIRS)	\
+	$(EFFECTIVE_COMMON_SUBDIRS)	\
+	$(EFFECTIVE_UNSHIPPED_SUBDIRS)
 
 include Makefile.tools
 

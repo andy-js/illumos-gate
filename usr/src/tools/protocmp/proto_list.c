@@ -211,8 +211,8 @@ parse_line(char **v, elem *e)
 				e->arch = P_SUN4m;
 			else if (strncmp(e->symsrc, "sun4v/", 6) == 0)
 				e->arch = P_SUN4v;
-#elif defined(__i386)
-			if (strncmp(e->symsrc, "i86pc/", 6) == 0)
+#elif defined(__i386) || defined(__i386__) || defined(__x86_64__)
+	if (strncmp(e->symsrc, "i86pc/", 6) == 0)
 				e->arch = P_I86PC;
 #elif defined(__ppc)
 			if (strncmp(e->symsrc, "prep/", 5) == 0)

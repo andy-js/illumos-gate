@@ -49,9 +49,21 @@ NATIVE_LIBS +=	libc.so
 Darwin_DYNFLAGS_EXTRA =	-Wl,-undefined,dynamic_lookup
 DYNFLAGS +=	$($(UNAME_S)_DYNFLAGS_EXTRA)
 
-CPPFLAGS += -DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc \
-	    -I$(SRC)/uts/common/krtld -I$(SRC)/uts/sparc \
-	    -I$(SRC)/uts/common
+CPPFLAGS += -DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc
+#
+# On macOS/clang, uts/common kernel headers define types like uint_t and
+# pthread_key_t without include guards, conflicting with macOS SDK definitions.
+# Use -idirafter so the macOS SDK is searched first; the kernel headers only
+# fill in headers the macOS SDK doesn't provide (e.g. krtld-specific ones).
+# The -_gcc= flags are only passed to GCC (illumos builds); the -_clang=
+# flags are only passed to clang (macOS builds).
+#
+CPPFLAGS +=	-_clang=-idirafter$(SRC)/uts/common/krtld \
+		-_clang=-idirafter$(SRC)/uts/sparc \
+		-_clang=-idirafter$(SRC)/uts/common \
+		-_gcc=-I$(SRC)/uts/common/krtld \
+		-_gcc=-I$(SRC)/uts/sparc \
+		-_gcc=-I$(SRC)/uts/common
 
 
 # Necessary because we're a non-debug build in a debug environment, because

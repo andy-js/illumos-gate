@@ -49,10 +49,11 @@ export NATIVE_PRIMARY_CCC="clang,/usr/bin/clang++,clang"
 # These provide:
 #   - sys/sysmacros.h stub (required by lz4.c used in makesoftcore etc.)
 #   - noreturn_compat.h: defines __NORETURN before ficl.h redefines __dead2
-# The uts/common include path is NOT added here; native macOS tools must
-# use the host SDK's sys/ headers, not illumos uts headers.
+# The uts/common include path is added via -idirafter so that illumos
+# kernel headers (sys/byteorder.h, sys/note.h, etc.) are found as a
+# fallback after macOS SDK headers, without conflicting with them.
 _DARWIN_COMPAT="$CODEMGR_WS/usr/src/tools/darwin-compat"
-export NATIVE_CPPFLAGS="-I${_DARWIN_COMPAT} -include ${_DARWIN_COMPAT}/noreturn_compat.h"
+export NATIVE_CPPFLAGS="-I${_DARWIN_COMPAT} -include ${_DARWIN_COMPAT}/noreturn_compat.h -idirafter${CODEMGR_WS}/usr/src/uts/common -idirafter${CODEMGR_WS}/usr/src/uts/intel"
 unset _DARWIN_COMPAT
 
 # -----------------------------------------------------------------------
@@ -151,10 +152,12 @@ export ZFATALWARNINGS=
 # are pre-verified on Solaris and checked into the tree.
 export STRUCT_LAYOUT_CHECK=
 
-# Use GNU ar (from bsros toolchain) to create ELF-compatible archives.
-# macOS ar creates archives with a __.SYMDEF symbol table that the SGS linker
-# cannot read; GNU ar creates the ELF-style '/' symbol table that SGS ld expects.
-export AR=/opt/bsros/toolchain/3.10.0/x86_64-pc-solaris2.11/bin/ar
+# On macOS, the default 'ar' (/usr/bin/ar) produces BSD-format archives.
+# GNU ld (illumos-ld) handles both BSD and SVR4 archive formats, so
+# macOS's ar is compatible with both native tool builds and cross-builds.
+# Do NOT export AR from the environment: dmake gives environment variables
+# priority over Makefile assignments, which would prevent tools/sgs/Makefile.com
+# from overriding AR to /usr/bin/ar for native host tool builds.
 
 # Disable smatch (not built for macOS host)
 export ENABLE_SMATCH=0
@@ -162,8 +165,11 @@ export ENABLE_SMATCH=0
 # Disable SMB printing (requires CUPS headers)
 export ENABLE_SMB_PRINTING=
 
-# Python: use macOS python3
-export PYTHON3_VERSION=3
+# Python: use homebrew Python 3.9 which matches Makefile.master's PYTHON3_VERSION=3.9.
+# The Apple system Python (/usr/bin/python3) does not generate .pyc bytecode files.
+# Do not override PYTHON3_VERSION here; let Makefile.master use its default (3.9).
+# Instead, set PYTHON3 directly to the homebrew Python 3.9 binary.
+export PYTHON3=/usr/local/bin/python3.9
 export BUILDPY2='#'
 export BUILDPY3=''
 export BUILDPY2TOOLS='#'
@@ -238,8 +244,6 @@ _CROSS_PREFIX=x86_64-pc-solaris2.11
 _MACOS_TOOLS_BIN="$HOME/.illumos-macos-tools/bin"
 
 # Override illumos-specific ELF tools to use cross-toolchain equivalents.
-# MCS (section comment utility) - stub (cosmetic only, not needed for function)
-export MCS="$_MACOS_TOOLS_BIN/mcs"
 # Use cross-strip, nm, ar, ranlib
 export STRIP="$_MACOS_TOOLS_BIN/cross-strip"
 export NM="$_CROSS_BIN/${_CROSS_PREFIX}-nm"

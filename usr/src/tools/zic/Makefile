@@ -10,6 +10,10 @@ include		$(CMDDIR)/Makefile.common
 
 CPPFLAGS +=	-include $(SRC)/head/tzfile.h -I$(CMDDIR) -DZIC_TOOLS_BUILD
 
+# macOS does not have libintl; disable NLS for the host-build of zic.
+Darwin_CPPFLAGS +=	-DHAVE_GETTEXT=0
+CPPFLAGS +=		$($(BUILD_OS)_CPPFLAGS)
+
 .KEEP_STATE:
 
 all:		$(PROG)

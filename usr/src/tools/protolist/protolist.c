@@ -81,7 +81,7 @@ visit_dir(const char *path, const struct stat *st,
 	 */
 #if defined(sparc)
 #define	ARCH_STR "sun"
-#elif defined(i386)
+#elif defined(i386) || defined(__i386__) || defined(__x86_64__)
 #define	ARCH_STR "i86"
 #elif defined(__ppc)
 #define	ARCH_STR "prep"
@@ -103,16 +103,16 @@ visit_dir(const char *path, const struct stat *st,
 
 	switch (st->st_mode & S_IFMT) {
 	case S_IFCHR:
-		(void) sprintf(maj, "%ld", major(st->st_rdev));
-		(void) sprintf(min, "%ld", minor(st->st_rdev));
+		(void) sprintf(maj, "%lu", (unsigned long)major(st->st_rdev));
+		(void) sprintf(min, "%lu", (unsigned long)minor(st->st_rdev));
 		ftype = 'c';
 		break;
 	case S_IFDIR:
 		ftype = 'd';
 		break;
 	case S_IFBLK:
-		(void) sprintf(maj, "%ld", major(st->st_rdev));
-		(void) sprintf(min, "%ld", minor(st->st_rdev));
+		(void) sprintf(maj, "%lu", (unsigned long)major(st->st_rdev));
+		(void) sprintf(min, "%lu", (unsigned long)minor(st->st_rdev));
 		ftype = 'b';
 		break;
 	case S_IFREG:
@@ -141,9 +141,9 @@ visit_dir(const char *path, const struct stat *st,
 	else
 		inum = st->st_ino;
 
-	(void) printf("%c %-30s %-20s %4lo %-5s %-5s %6lu %2ld %2s %2s\n",
-	    ftype, name, symsrc, st->st_mode % 010000, uid, gid,
-	    inum, st->st_nlink, maj, min);
+	(void) printf("%c %-30s %-20s %4lo %-5s %-5s %6llu %2d %2s %2s\n",
+	    ftype, name, symsrc, (unsigned long)(st->st_mode % 010000), uid, gid,
+	    (unsigned long long)inum, (int)st->st_nlink, maj, min);
 	return (0);
 }
 

@@ -24,7 +24,7 @@
  * All rights reserved.
  */
 
-#if defined(i386)
+#if defined(i386) || defined(__i386__) || defined(__x86_64__)
 #define	PROTO_EXT "_i386"
 #elif defined(sparc)
 #define	PROTO_EXT "_sparc"

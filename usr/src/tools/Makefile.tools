@@ -65,6 +65,14 @@ CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
 CPPFLAGS +=		$(CPPFLAGS_$(BUILD_OS))
 
 #
+# On Darwin, native host tools are Mach-O binaries; mcs (an ELF annotation
+# tool) cannot process them.  Use strip -x instead for POST_PROCESS.
+# On Solaris, POST_PROCESS is inherited from Makefile.master (calls mcs).
+#
+Darwin_POST_PROCESS=	$(STRIP_STABS)
+POST_PROCESS=		$($(BUILD_OS)_POST_PROCESS)
+
+#
 # Host (native) tools must never receive sysroot or adjunct-proto header
 # or library paths.  Those paths target the build output OS and may differ
 # in version from the build host, causing subtle miscompilations.

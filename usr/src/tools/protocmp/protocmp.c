@@ -658,7 +658,7 @@ set_values(const char *fname, const struct stat *sbp, int otype,
 		perm = ep == NULL ? 0755 : ep->perm;
 		if (set_perm && ((perm ^ sbp->st_mode) & ~S_IFMT) != 0) {
 			if (verbose)
-				(void) printf("chmod %lo %s\n", perm, fname);
+				(void) printf("chmod %lo %s\n", (unsigned long)perm, fname);
 			if (chmod(fname, perm) == -1) {
 				perror(fname);
 				return (1);

@@ -114,7 +114,28 @@ typedef int		zoneid_t;
 #ifndef _LONGLONG_T
 #define	_LONGLONG_T
 typedef long long		longlong_t;
+#endif
+#ifndef _U_LONGLONG_T
+#define	_U_LONGLONG_T
 typedef unsigned long long	u_longlong_t;
+#endif
+
+/*
+ * Pull in ccompile.h so that __NORETURN and other GCC-attribute macros
+ * are defined for code that includes <sys/types.h> without explicitly
+ * including <sys/ccompile.h>.  This mirrors what illumos sys/types.h
+ * does transitively (via sys/feature_tests.h -> sys/ccompile.h).
+ */
+#include <sys/ccompile.h>
+
+/* major_t / minor_t: Solaris device number component types. */
+#ifndef _MAJOR_T
+#define	_MAJOR_T
+typedef unsigned int	major_t;
+#endif
+#ifndef _MINOR_T
+#define	_MINOR_T
+typedef unsigned int	minor_t;
 #endif
 
 /*

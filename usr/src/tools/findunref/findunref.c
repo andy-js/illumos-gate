@@ -469,8 +469,19 @@ checkpath(const char *path, const struct stat *statp, int type,
 		 * Prune any directories in the exception list.
 		 */
 		if (pnset_check(exsetp, path)) {
+#if !defined(__APPLE__)
 			ftwp->quit = FTW_PRUNE;
 			return (0);
+#else
+			/*
+			 * macOS nftw() lacks FTW_PRUNE support.  Skip pruning
+			 * and continue the walk; files inside excluded
+			 * directories are filtered by pnset_check so the
+			 * output remains correct, just at the cost of extra
+			 * traversal.
+			 */
+			return (0);
+#endif
 		}
 
 		/*

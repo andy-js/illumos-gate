@@ -27,6 +27,12 @@ CPPFLAGS += $(MYCPPFLAGS)
 CERRWARN += -_gcc=-Wno-implicit-function-declaration
 CERRWARN += $(CNOWARN_UNINIT)
 CERRWARN += -_gcc=-Wno-unused-function
+# libsqlite is old third-party code with various type punning patterns that
+# clang flags but gcc does not.
+CERRWARN += -_clang=-Wno-void-pointer-to-int-cast
+CERRWARN += -_clang=-Wno-cast-function-type-mismatch
+CERRWARN += -_clang=-Wno-unused-but-set-variable
+CERRWARN += -_clang=-Wno-implicit-function-declaration
 
 LIBLINKS = libsqlite-sys.so
 

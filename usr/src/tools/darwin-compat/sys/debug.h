@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <sys/ccompile.h>
 #include <sys/note.h>
 
 static __inline__ void __attribute__((noreturn))

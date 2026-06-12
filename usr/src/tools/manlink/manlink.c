@@ -26,9 +26,11 @@
 #include <ctype.h>
 #include <err.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
 #include <stdbool.h>
 #include <libgen.h>
+#include <sys/param.h>
 #include <sys/debug.h>
 #include <sys/sysmacros.h>
 #include <sys/stat.h>

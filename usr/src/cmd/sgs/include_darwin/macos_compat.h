@@ -25,30 +25,20 @@
 #include <pthread.h>
 #include <sys/utsname.h>
 #include <string.h>
-#include <unistd.h>	/* getpagesize() */
+#include <stdlib.h>	/* realpath — needed by resolvepath below */
 #include <limits.h>	/* PATH_MAX */
-#include <sys/time.h>	/* gettimeofday(), struct timeval */
-
-/*
- * System constants missing from macOS headers.
- */
-#ifndef PAGESIZE
-#define	PAGESIZE	((int)getpagesize())
-#endif
-#ifndef MICROSEC
-#define	MICROSEC	1000000L
-#endif
-#ifndef NANOSEC
-#define	NANOSEC		1000000000LL
-#endif
 
 /*
  * resolvepath(3C) — resolves symlinks like realpath(3) but without requiring
  * the path to exist fully.  On macOS, realpath() is close enough for our use.
+ *
+ * Define BEFORE #include <unistd.h> because the sysroot unistd.h declares
+ * resolvepath as 'extern'; in C, a static inline definition preceding an
+ * extern declaration is valid, but the reverse (extern then static) is an
+ * error.
  */
 #ifndef _RESOLVEPATH_DEFINED
 #define	_RESOLVEPATH_DEFINED
-#include <stdlib.h>	/* realpath */
 static inline int
 resolvepath(const char *path, char *buf, size_t bufsiz)
 {
@@ -63,6 +53,22 @@ resolvepath(const char *path, char *buf, size_t bufsiz)
 	buf[len] = '\0';
 	return ((int)len);
 }
+#endif
+
+#include <unistd.h>	/* getpagesize() */
+#include <sys/time.h>	/* gettimeofday(), struct timeval */
+
+/*
+ * System constants missing from macOS headers.
+ */
+#ifndef PAGESIZE
+#define	PAGESIZE	((int)getpagesize())
+#endif
+#ifndef MICROSEC
+#define	MICROSEC	1000000L
+#endif
+#ifndef NANOSEC
+#define	NANOSEC		1000000000LL
 #endif
 
 

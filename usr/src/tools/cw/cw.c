@@ -509,6 +509,59 @@ is_asm_file(const char *path)
 	return (id_source_file(path) == SOURCE_FILE_T_S);
 }
 
+#ifdef __APPLE__
+/*
+ * Return non-zero if the given directory contains at least one native macOS
+ * library (a .dylib or a Mach-O .so file).  Used to distinguish macOS-
+ * compatible library directories from Solaris cross-compile sysroot
+ * directories (which contain only ELF .so files).
+ *
+ * Mach-O magic bytes: 0xFEEDFACE (32-bit), 0xFEEDFACF (64-bit),
+ * or the little-endian equivalents 0xCEFAEDFE and 0xCFFAEDFE.
+ */
+static int
+libdir_has_dylib(const char *path)
+{
+	DIR *d = opendir(path);
+	int found = 0;
+	char fpath[PATH_MAX];
+	unsigned char magic[4];
+	FILE *fp;
+
+	if (d == NULL)
+		return (0);
+
+	for (struct dirent *de; !found && (de = readdir(d)) != NULL; ) {
+		size_t nlen = strlen(de->d_name);
+		if (nlen > 6 && strcmp(de->d_name + nlen - 6, ".dylib") == 0) {
+			found = 1;
+			break;
+		}
+		if (nlen > 3 && strcmp(de->d_name + nlen - 3, ".so") == 0) {
+			(void) snprintf(fpath, sizeof (fpath),
+			    "%s/%s", path, de->d_name);
+			fp = fopen(fpath, "rb");
+			if (fp != NULL) {
+				if (fread(magic, 1, 4, fp) == 4 &&
+				    ((magic[0] == 0xce && magic[1] == 0xfa &&
+				    magic[2] == 0xed && magic[3] == 0xfe) ||
+				    (magic[0] == 0xcf && magic[1] == 0xfa &&
+				    magic[2] == 0xed && magic[3] == 0xfe) ||
+				    (magic[0] == 0xfe && magic[1] == 0xed &&
+				    magic[2] == 0xfa && magic[3] == 0xce) ||
+				    (magic[0] == 0xfe && magic[1] == 0xed &&
+				    magic[2] == 0xfa && magic[3] == 0xcf))) {
+					found = 1;
+				}
+				(void) fclose(fp);
+			}
+		}
+	}
+	closedir(d);
+	return (found);
+}
+#endif /* __APPLE__ */
+
 static void
 do_gcc(cw_ictx_t *ctx)
 {
@@ -761,6 +814,21 @@ do_gcc(cw_ictx_t *ctx)
 			newae(ctx->i_ae, arg);
 			break;
 		case 'L':
+#ifdef __APPLE__
+			/*
+			 * On Darwin native builds, skip absolute -L paths that
+			 * contain no .dylib files.  These are Solaris
+			 * cross-compile sysroot/adjunct directories (their
+			 * libraries are Solaris ELF .so files); macOS ld fails
+			 * with "unknown file type" when it finds a .so while
+			 * searching for a requested library.  In-tree paths
+			 * (relative) and Homebrew paths (absolute, contain
+			 * .dylib) are unaffected.
+			 */
+			if ((ctx->i_flags & CW_F_CLANG) &&
+			    arg[2] == '/' && !libdir_has_dylib(arg + 2))
+				break;
+#endif
 			newae(ctx->i_ae, arg);
 			break;
 		case 'l':

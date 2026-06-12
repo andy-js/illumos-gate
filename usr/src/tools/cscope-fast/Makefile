@@ -51,6 +51,16 @@ CERRWARN +=	-_gcc=-Wno-implicit-function-declaration
 CERRWARN +=	-_gcc=-Wno-unused
 CERRWARN +=	$(CNOWARN_UNINIT)
 
+# On macOS/clang, stdbool.h is implicitly included and defines 'bool' as a
+# keyword macro, conflicting with cscope's use of 'bool' as a parameter name.
+# Undefine it so the old C89 code compiles cleanly.  Also suppress format
+# warnings for off_t (64-bit on macOS) and the yytext redeclaration.
+Darwin_CPPFLAGS +=	-Ubool
+CPPFLAGS +=		$($(BUILD_OS)_CPPFLAGS)
+CERRWARN +=	-_clang=-Wno-format
+CERRWARN +=	-_clang=-Wno-incompatible-pointer-types
+CERRWARN +=	-_clang=-Wno-implicit-function-declaration
+
 # not linted
 SMATCH=off
 

@@ -89,7 +89,7 @@ extern "C" {
 
 #if defined(sparc)
 #define	P_ISA		P_SPARC
-#elif defined(i386)
+#elif defined(i386) || defined(__i386__) || defined(__x86_64__)
 #define	P_ISA		P_I386
 #elif defined(__ppc)
 #define	P_ISA		P_PPC

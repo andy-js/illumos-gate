@@ -35,6 +35,8 @@ include ../Makefile.tools
 CFLAGS += $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-unused
+CERRWARN += -_clang=-Wno-deprecated-declarations
+
 
 .KEEP_STATE:
 

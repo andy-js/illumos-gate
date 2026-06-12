@@ -119,7 +119,7 @@ print_dependencies(const char *pkgname, pkg_list *dependlist)
 #endif
 
 static char *suffix_list[] = {
-#if defined(__i386)
+#if defined(__i386) || defined(__i386__) || defined(__x86_64__)
 	".i",
 #elif defined(__sparc)
 	".c",
