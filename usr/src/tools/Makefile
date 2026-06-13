@@ -116,24 +116,18 @@ i386_SUBDIRS=			\
 	btxld
 
 #
-# On Darwin, exclude tools that require Solaris-specific libraries or
-# deep kernel/libc integration not available on macOS.  These Darwin-specific
-# overrides follow the $($(BUILD_OS)_xxx) dmake pattern.
+# On Darwin, exclude only tools that require deep Solaris kernel/libc
+# integration unavailable on macOS:
 #
-#   make:        dmake is pre-installed via build-host-tools.sh
 #   makesoftcore: creates Solaris soft-core format, not relevant on macOS
-#   btxld:       x86 Solaris boot-sector linker, not needed on macOS
-#   cscope-fast: uses 'bool' as a parameter name (now a C keyword) and
-#                Solaris-specific lex internals; developer tool only
-#   localedef:   requires widec.h / Solaris-specific wchar APIs
-#   tic:         requires widec.h / Solaris-specific wchar APIs
-#   rpcgen:      requires regexpr.h (Solaris-only regex API)
-#   geniconvtbl: requires sys/isa_defs.h in ways incompatible with macOS
+#   btxld:       x86 Solaris boot-sector linker, not needed for cross-builds
 #   svc:         libuutil/libsqlite use Solaris thread APIs (thr_main etc.)
-#                and libintl; svccfg-native is not needed for cross-builds
+#
+# All other tools now build on Darwin after porting work.
 #
 Darwin_COMMON_SUBDIRS=	\
 	codesign	\
+	cscope-fast	\
 	elfwrap		\
 	env		\
 	find_elf	\
@@ -156,7 +150,11 @@ Darwin_UNSHIPPED_SUBDIRS =	\
 	$(SGSLIBLD)		\
 	$(SGSLD)		\
 	mcs			\
+	geniconvtbl		\
+	localedef		\
 	mandoc			\
+	rpcgen			\
+	tic			\
 	vtfontcvt		\
 	zic
 

@@ -55,11 +55,14 @@ CERRWARN +=	$(CNOWARN_UNINIT)
 # keyword macro, conflicting with cscope's use of 'bool' as a parameter name.
 # Undefine it so the old C89 code compiles cleanly.  Also suppress format
 # warnings for off_t (64-bit on macOS) and the yytext redeclaration.
-Darwin_CPPFLAGS +=	-Ubool
+# Force-include <sys/types.h> for uchar_t (not transitively available on macOS).
+Darwin_CPPFLAGS +=	-Ubool -include sys/types.h
 CPPFLAGS +=		$($(BUILD_OS)_CPPFLAGS)
 CERRWARN +=	-_clang=-Wno-format
 CERRWARN +=	-_clang=-Wno-incompatible-pointer-types
 CERRWARN +=	-_clang=-Wno-implicit-function-declaration
+CERRWARN +=	-_clang=-Wno-macro-redefined
+CERRWARN +=	-_clang=-Wno-int-to-pointer-cast
 
 # not linted
 SMATCH=off
@@ -67,6 +70,15 @@ SMATCH=off
 CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lcurses -ll
 NATIVE_LIBS +=	libcurses.so libl.so
+
+# On Darwin, the macOS libl.a does not provide yyless() or yyreject();
+# compile them in from the illumos lex common runtime sources.
+LEXCOMMON=	$(SRC)/cmd/sgs/lex/common
+Darwin_LEX_OBJS=	yyless.o reject.o
+OBJS +=		$($(BUILD_OS)_LEX_OBJS)
+Darwin_LDLIBS=	-lcurses
+LDLIBS +=	$($(BUILD_OS)_LDLIBS)
+NATIVE_LIBS +=	$($(BUILD_OS)_NATIVE_LIBS)
 
 .KEEP_STATE:
 
@@ -76,6 +88,12 @@ all:	$(PROG)
 
 # because of goto's in the scanner
 scanner.o := CCVERBOSE=
+
+yyless.o: $(LEXCOMMON)/yyless.c
+	$(COMPILE.c) -_clang=-w -o $@ $(LEXCOMMON)/yyless.c
+
+reject.o: $(LEXCOMMON)/reject.c
+	$(COMPILE.c) -_clang=-w -o $@ $(LEXCOMMON)/reject.c
 
 $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)

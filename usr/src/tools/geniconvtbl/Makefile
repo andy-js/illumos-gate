@@ -30,16 +30,27 @@ include	$(SRC)/cmd/Makefile.cmd
 include $(SRC)/cmd/geniconvtbl/Makefile.com
 include $(SRC)/tools/Makefile.tools
 
-CPPFLAGS	= -I. -I$(SRCDIR)
+CPPFLAGS	+= -I. -I$(SRCDIR)
 CERRWARN	+= $(CNOWARN_UNINIT)
 CERRWARN	+= -_gcc=-Wno-switch
 CERRWARN	+= -_gcc=-Wno-unused-variable
 CERRWARN	+= -_gcc=-Wno-implicit-function-declaration
+CERRWARN	+= -_clang=-Wno-unused-function
+# itm_error/compile() take char* but callers pass gettext() (const char*)
+CERRWARN	+= -_clang=-Wno-incompatible-pointer-types-discards-qualifiers
+# gettext() used as printf format string; assemble.c has unused 'place' var
+CERRWARN	+= -_clang=-Wno-format-security
+CERRWARN	+= -_clang=-Wno-unused-but-set-variable
 YFLAGS		+= -d
 CFLAGS		+= -D_FILE_OFFSET_BITS=64
 
-LDLIBS		+= -lgen -lc
-NATIVE_LIBS	+= libgen.so libc.so
+# libgen provides regcmp/regex; on Darwin use libSystem (no separate -lgen)
+Darwin_LDLIBS	= -lc
+SunOS_LDLIBS	= -lgen -lc
+LDLIBS		+= $($(BUILD_OS)_LDLIBS)
+Darwin_NATIVE_LIBS	=
+SunOS_NATIVE_LIBS	= libgen.so libc.so
+NATIVE_LIBS	+= $($(BUILD_OS)_NATIVE_LIBS)
 
 install: $(ROOTONBLDMACHPROG)
 

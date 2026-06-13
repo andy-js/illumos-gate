@@ -68,7 +68,9 @@ $(LIB) :=	LDFLAGS += $(GSHARED) -Wl,-h$@ $(ZTEXT) $(ZDEFS) $(BDIRECT) \
 $(LIB) :=	CPPFLAGS += -D_REENTRANT
 $(LIB) :=	LDLIBS += -lc
 
-$(PROG) :=	LDLIBS += -lgen
+$(PROG) :=	LDLIBS += $($(BUILD_OS)_GENICONVTBL_LGEN)
+
+SunOS_GENICONVTBL_LGEN = -lgen
 
 .KEEP_STATE:
 

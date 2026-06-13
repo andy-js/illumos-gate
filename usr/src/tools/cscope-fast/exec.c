@@ -43,8 +43,6 @@
 #include <stdio.h>
 #include <libgen.h>
 
-#define	getdtablesize()	_NFILE
-
 #define	MAXARGS	100	/* maximum number of arguments to executed command */
 
 pid_t	childpid;	/* child's process ID */

@@ -86,11 +86,11 @@ extern	long	*srcoffset;	/* source file name database offsets */
 extern	int	nsrcoffset;	/* number of file name database offsets */
 
 extern void	boolclear(void);
-extern POSTING	*boolfile(INVCONTROL *invcntl, long *num, int bool);
+extern POSTING	*boolfile(INVCONTROL *invcntl, long *num, int boolop);
 extern void	invclose(INVCONTROL *invcntl);
 extern long	invfind(INVCONTROL *invcntl, char *searchterm);
 extern int	invforward(INVCONTROL *invcntl);
 extern int	invopen(INVCONTROL *invcntl, char *invname, char *invpost,
-		    int stat);
+		    int statarg);
 extern int	invterm(INVCONTROL *invcntl, char *term);
 extern long	invmake(char *invname, char *invpost, FILE *infile);

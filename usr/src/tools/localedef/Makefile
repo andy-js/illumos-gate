@@ -26,6 +26,14 @@ OBJS +=		avl.o \
 
 CPPFLAGS +=	-I$(CMDDIR) -I.
 
+# localedef uses gettext() as a variadic printf argument; suppress the
+# resulting -Wformat-security warnings on Darwin (where the fix would require
+# changing the illumos source to add explicit "%s" format strings).
+$(BUILD_OS)_CERRWARN_localedef = \
+	-_clang=-Wno-format-security
+
+CERRWARN +=	$($(BUILD_OS)_CERRWARN_localedef)
+
 .KEEP_STATE:
 
 all:		$(PROG)

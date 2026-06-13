@@ -23,6 +23,29 @@
 #ifndef _DARWIN_COMPAT_WIDEC_H
 #define	_DARWIN_COMPAT_WIDEC_H
 
+/*
+ * wsncpy: Solaris EUC wide-string copy with count.
+ * Used by localedef/collate.c.  On macOS, wcsncpy is equivalent.
+ */
+#ifndef wsncpy
+#define	wsncpy	wcsncpy
+#endif
+
+/*
+ * wsdup: Solaris EUC wide-string duplication.
+ * Used by localedef/scanner.c.  On macOS, wcsdup is equivalent.
+ */
+#ifndef wsdup
+#define	wsdup	wcsdup
+#endif
+
+/*
+ * Include <ctype.h> before <wchar.h>.  macOS <wchar.h> → <wctype.h> →
+ * <___wctype.h> uses _ISALPHA/_ISDIGIT/… macros that are defined by
+ * <ctype.h> → <runetype.h>.  Without ctype.h first those macros are absent
+ * and compilation fails.
+ */
+#include <ctype.h>
 #include <wchar.h>
 
 /*

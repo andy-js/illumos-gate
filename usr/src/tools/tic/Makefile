@@ -31,13 +31,28 @@ include		$(SRC)/tools/Makefile.tools
 include		$(CMDDIR)/Makefile.common
 
 MAPFILES=	$(CMDDIR)/$(MAPFILE.INT)
-NATIVE_LIBS +=	libcurses.so
+
+# On Darwin, use the system ncurses instead of our libcurses.so
+Darwin_LDLIBS		= -lncurses
+Darwin_NATIVE_LIBS	=
+SunOS_LDLIBS		=
+SunOS_NATIVE_LIBS	= libcurses.so
+LDLIBS		+= $($(BUILD_OS)_LDLIBS)
+NATIVE_LIBS	+= $($(BUILD_OS)_NATIVE_LIBS)
+
+# Darwin: suppress deprecation of stat64 (available but deprecated on macOS),
+# format warnings in debug code, and K&R prototype warnings from old code.
+Darwin_CERRWARN	= -_clang=-Wno-deprecated-declarations \
+		  -_clang=-Wno-format-extra-args \
+		  -_clang=-Wno-format \
+		  -_clang=-Wno-deprecated-non-prototype
+CERRWARN	+= $($(BUILD_OS)_CERRWARN)
 
 .KEEP_STATE:
 
 all:		$(PROG)
 
-$(PROG):	$(OBJS) $(MAPFILES)
+$(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 

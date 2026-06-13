@@ -37,7 +37,17 @@ int			mb_cur_max = 1;
 int			lineno = 1;
 int			warnings = 0;
 static int		nextline;
+/*
+ * On Darwin, stdin is not a compile-time constant so we can't use it as
+ * a static initializer.  Use NULL as a sentinel ("use stdin") instead.
+ */
+#ifdef __APPLE__
+static FILE		*input;
+#define	_INPUT_UNSET(f)	((f) == NULL || (f) == stdin)
+#else
 static FILE		*input = stdin;
+#define	_INPUT_UNSET(f)	((f) == stdin)
+#endif
 static const char	*filename = "<stdin>";
 static int		instring = 0;
 static int		escaped = 0;
@@ -204,7 +214,7 @@ reset_scanner(const char *fname)
 		filename = "<stdin>";
 		input = stdin;
 	} else {
-		if (input != stdin)
+		if (!_INPUT_UNSET(input))
 			(void) fclose(input);
 		if ((input = fopen(fname, "r")) == NULL) {
 			perror("fopen");

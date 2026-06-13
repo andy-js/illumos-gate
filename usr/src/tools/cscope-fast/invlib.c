@@ -613,12 +613,12 @@ read_next_posting(INVCONTROL *invcntl, POSTING *posting)
 }
 
 int
-invopen(INVCONTROL *invcntl, char *invname, char *invpost, int stat)
+invopen(INVCONTROL *invcntl, char *invname, char *invpost, int statarg)
 {
 	int	read_index;
 
 	if ((invcntl->invfile = vpfopen(invname,
-	    ((stat == 0) ? FREAD : FREADP))) == NULL) {
+	    ((statarg == 0) ? FREAD : FREADP))) == NULL) {
 		invcannotopen(invname);
 		return (-1);
 	}
@@ -638,12 +638,12 @@ invopen(INVCONTROL *invcntl, char *invname, char *invpost, int stat)
 	if (invcntl->swap)
 		swap_ints(&invcntl->param, sizeof (invcntl->param));
 
-	if (stat == 0 && invcntl->param.filestat == INVALONE) {
+	if (statarg == 0 && invcntl->param.filestat == INVALONE) {
 		(void) fprintf(stderr, "%s: inverted file is locked\n", argv0);
 		goto closeinv;
 	}
 	if ((invcntl->postfile = vpfopen(invpost,
-	    ((stat == 0) ? FREAD : FREADP))) == NULL) {
+	    ((statarg == 0) ? FREAD : FREADP))) == NULL) {
 		invcannotopen(invpost);
 		goto closeinv;
 	}
@@ -714,8 +714,8 @@ invopen(INVCONTROL *invcntl, char *invname, char *invpost, int stat)
 		return (-1);
 	}
 	/* write back out the control block if anything changed */
-	invcntl->param.filestat = stat;
-	if (stat > invcntl->param.filestat)
+	invcntl->param.filestat = statarg;
+	if (statarg > invcntl->param.filestat)
 		write_param(invcntl);
 	return (1);
 }
@@ -946,7 +946,7 @@ boolclear(void)
 }
 
 POSTING *
-boolfile(INVCONTROL *invcntl, long *num, int bool)
+boolfile(INVCONTROL *invcntl, long *num, int boolop)
 {
 	ENTRY	*entryptr;
 	FILE	*file;
@@ -963,7 +963,7 @@ boolfile(INVCONTROL *invcntl, long *num, int bool)
 	ptr2 = ((unsigned long *)ptr) +
 	    (entryptr->size + (sizeof (long) - 1)) / sizeof (long);
 	*num = entryptr->post;
-	switch (bool) {
+	switch (boolop) {
 	case OR:
 	case NOT:
 		if (*num == 0) {
@@ -973,7 +973,7 @@ boolfile(INVCONTROL *invcntl, long *num, int bool)
 	}
 	/* make room for the new set */
 	u = 0;
-	switch (bool) {
+	switch (boolop) {
 	case AND:
 	case NOT:
 		newsetp = set1p = item;
@@ -1016,9 +1016,7 @@ boolfile(INVCONTROL *invcntl, long *num, int bool)
 	(void) fseek(file, (long)*ptr2, SEEK_SET);
 	read_next_posting(invcntl, &posting);
 	newsetc = 0;
-	switch (bool) {
-	case OR:
-		/* while something in both sets */
+	switch (boolop) {
 		set1p = item;
 		newsetp = newitem;
 		for (set1c = 0, set2c = 0;

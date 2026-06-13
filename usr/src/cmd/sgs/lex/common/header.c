@@ -272,7 +272,7 @@ chd1(void)
 	else
 		(void) fprintf(fout, "extern char *yysptr, yysbuf[];\n");
 	(void) fprintf(fout, "int yytchar;\n");
-	(void) fprintf(fout, "FILE *yyin = {stdin}, *yyout = {stdout};\n");
+	(void) fprintf(fout, "FILE *yyin, *yyout;\n");
 	(void) fprintf(fout, "extern int yylineno;\n");
 	(void) fprintf(fout, "struct yysvf { \n");
 	(void) fprintf(fout, "\tstruct yywork *yystoff;\n");
@@ -322,6 +322,10 @@ chd2(void)
 	(void) fprintf(fout, "static int __lex_hack = 0;\n");
 	(void) fprintf(fout, "if (__lex_hack) goto yyfussy;\n");
 	(void) fprintf(fout, "#endif\n");
+	/* yyin/yyout are no longer pre-initialized to stdin/stdout at */
+	/* file scope (non-constant on macOS); initialise lazily here. */
+	(void) fprintf(fout,
+	"if (!yyin) yyin = stdin; if (!yyout) yyout = stdout;\n");
 	(void) fprintf(fout, "while((nstr = yylook()) >= 0)\n");
 	(void) fprintf(fout, "yyfussy: switch(nstr){\n");
 	(void) fprintf(fout, "case 0:\n");
