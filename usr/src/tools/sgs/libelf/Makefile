@@ -43,8 +43,18 @@ MAPFILES=
 
 .KEEP_STATE:
 
+#
+# On Darwin, libelf.dylib is installed to $(ROOTONBLDLIBMACH64) (lib/i386/64/)
+# but tools such as mcs link with -L$(ROOTONBLDLIBMACH) (lib/i386/).  Create
+# a forwarding symlink lib/i386/libelf.dylib -> 64/libelf.dylib so that both
+# link-time resolution and RPATH-based runtime loading work from lib/i386/.
+#
+Darwin_LIBELF_MACH_LINK =	$(ROOTONBLDLIBMACH)/$(DYNLIB)
+Darwin_LIBELF_MACH_LINK_PREREQ =	$(Darwin_LIBELF_MACH_LINK)
+LIBELF_MACH_LINK_PREREQ =	$($(UNAME_S)_LIBELF_MACH_LINK_PREREQ)
+
 install:	all $(ROOTONBLDLIBMACH64)/$(DYNLIB) \
-	$(LIBLINKS_PREREQ)
+	$(LIBLINKS_PREREQ) $(LIBELF_MACH_LINK_PREREQ)
 
 $(ROOTONBLDLIBMACH64)/$(DYNLIB): $(PICS) $(ROOTONBLDLIBMACH64)
 		$(BUILD.SO)
@@ -53,6 +63,10 @@ $(ROOTONBLDLIBMACH64)/$(DYNLIB): $(PICS) $(ROOTONBLDLIBMACH64)
 $(LIBLINKS_PREREQ): $(ROOTONBLDLIBMACH64)/$(DYNLIB)
 		@$(RM) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
 		$(SYMLINK) $(DYNLIB) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
+
+$(Darwin_LIBELF_MACH_LINK): $(ROOTONBLDLIBMACH64)/$(DYNLIB) $(ROOTONBLDLIBMACH)
+		@$(RM) $@
+		$(SYMLINK) 64/$(DYNLIB) $@
 
 include		$(SGSHOME)/libelf/Makefile.targ
 include		$(SRC)/Makefile.master.64
