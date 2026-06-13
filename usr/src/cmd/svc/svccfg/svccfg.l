@@ -69,7 +69,6 @@ extern int yyerror(const char *);
  * So we are bumping it up!
  */
 %a 3000
-%option noinput nounput
 
 %%
 

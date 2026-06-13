@@ -33,13 +33,13 @@ size(int p1, int p2)
 
 	int effps, effp1;
 
-	eqn_yval = p2;
+	yyval = p2;
 	if (dbg)
 		printf(".\tb:sb: S%d <- \\s%d S%d \\s%d; b=%d, h=%d\n",
-		    eqn_yval, ps, p2, p1, ebase[eqn_yval], eht[eqn_yval]);
+		    yyval, ps, p2, p1, ebase[yyval], eht[yyval]);
 	effps = EFFPS(ps);
 	effp1 = EFFPS(p1);
-	printf(".ds %d \\s%d\\*(%d\\s%d\n", eqn_yval, effps, p2, effp1);
+	printf(".ds %d \\s%d\\*(%d\\s%d\n", yyval, effps, p2, effp1);
 	ps = p1;
 }
 
@@ -55,7 +55,7 @@ globsize(void)
 		gsize -= atoi(temp+1);
 	else
 		gsize = atoi(temp);
-	eqn_yval = eqnreg = 0;
+	yyval = eqnreg = 0;
 	setps(gsize);
 	ps = gsize;
 	if (gsize >= 12)	/* sub and sup size change */

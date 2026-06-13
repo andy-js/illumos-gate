@@ -97,8 +97,8 @@ error(char *s, ...)
 	if (!yyline) {
 		(void) fprintf(errorf, "Command line: ");
 	} else {
-		(void) fprintf(errorf,
-		    !no_input ? "" : "\"%s\":", sargv[optind]);
+		if (no_input)
+			(void) fprintf(errorf, "\"%s\":", sargv[optind]);
 		(void) fprintf(errorf, "line %d: ", yyline);
 	}
 	(void) fprintf(errorf, "Error: ");
@@ -135,8 +135,9 @@ warning(char *s, ...)
 		if (!yyline) {
 			(void) fprintf(errorf, "Command line: ");
 		} else {
-			(void) fprintf(errorf,
-			    !no_input ? "" : "\"%s\":", sargv[optind]);
+			if (no_input)
+				(void) fprintf(errorf,
+				    "\"%s\":", sargv[optind]);
 			(void) fprintf(errorf,
 			    "line %d: ", yyline);
 		}
@@ -889,13 +890,13 @@ sect1dump(void)
 		(void) printf("str	trans\n");
 		i = -1;
 		while (def[++i])
-			(void) printf("%ws\t%ws\n", def[i], subs[i]);
+			(void) printf("%ls\t%ls\n", def[i], subs[i]);
 	}
 	if (sname[0]) {
 		(void) printf("start names\n");
 		i = -1;
 		while (sname[++i])
-			(void) printf("%ws\n", sname[i]);
+			(void) printf("%ls\n", sname[i]);
 	}
 	if (chset == TRUE) {
 		(void) printf("char set changed\n");
@@ -988,14 +989,14 @@ treedump(void)
 				p = (CHR *)right[t];
 				(void) printf("exstart %s", sname[*p++-1]);
 				while (*p)
-					(void) printf(", %ws", sname[*p++-1]);
+					(void) printf(", %ls", sname[*p++-1]);
 				(void) printf(" %d", left[t]);
 				break;
 			case RSCON:
 				p = (CHR *)right[t];
 				(void) printf("start %s", sname[*p++-1]);
 				while (*p)
-					(void) printf(", %ws", sname[*p++-1]);
+					(void) printf(", %ls", sname[*p++-1]);
 				(void) printf(" %d", left[t]);
 				break;
 			case DOT:

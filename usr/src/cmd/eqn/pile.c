@@ -18,7 +18,7 @@ void
 lpile(int type, int p1, int p2)
 {
 	int bi, hi, i, gap, h, b, nlist, nlist2, mid;
-	eqn_yval = oalloc();
+	yyval = oalloc();
 #ifndef NEQN
 	gap = VERT(EM(0.4, ps)); /* 4/10 m between blocks */
 #else	/* NEQN */
@@ -31,32 +31,32 @@ lpile(int type, int p1, int p2)
 	h = 0;
 	for (i = p1; i < p2; i++)
 		h += eht[lp[i]];
-	eht[eqn_yval] = h + (nlist-1)*gap;
+	eht[yyval] = h + (nlist-1)*gap;
 	b = 0;
 	for (i = p2-1; i > mid; i--)
 		b += eht[lp[i]] + gap;
 #ifndef NEQN
-	ebase[eqn_yval] = (nlist%2) ? b + ebase[lp[mid]]
+	ebase[yyval] = (nlist%2) ? b + ebase[lp[mid]]
 	    : b - VERT(EM(0.5, ps)) - gap;
 #else	/* NEQN */
-	ebase[eqn_yval] = (nlist%2) ? b + ebase[lp[mid]]
+	ebase[yyval] = (nlist%2) ? b + ebase[lp[mid]]
 	    : b - VERT(1) - gap;
 #endif	/* NEQN */
 	if (dbg) {
-		printf(".\tS%d <- %c pile of:", eqn_yval, type);
+		printf(".\tS%d <- %c pile of:", yyval, type);
 		for (i = p1; i < p2; i++)
 			printf(" S%d", lp[i]);
-		printf(";h=%d b=%d\n", eht[eqn_yval], ebase[eqn_yval]);
+		printf(";h=%d b=%d\n", eht[yyval], ebase[yyval]);
 	}
 	nrwid(lp[p1], ps, lp[p1]);
-	printf(".nr %d \\n(%d\n", eqn_yval, lp[p1]);
+	printf(".nr %d \\n(%d\n", yyval, lp[p1]);
 	for (i = p1+1; i < p2; i++) {
 		nrwid(lp[i], ps, lp[i]);
 		printf(".if \\n(%d>\\n(%d .nr %d \\n(%d\n",
-		    lp[i], eqn_yval, eqn_yval, lp[i]);
+		    lp[i], yyval, yyval, lp[i]);
 	}
-	printf(".ds %d \\v'%du'\\h'%du*\\n(%du'\\\n", eqn_yval, ebase[eqn_yval],
-	    type == 'R' ? 1 : 0, eqn_yval);
+	printf(".ds %d \\v'%du'\\h'%du*\\n(%du'\\\n", yyval, ebase[yyval],
+	    type == 'R' ? 1 : 0, yyval);
 	for (i = p2-1; i >= p1; i--) {
 		hi = eht[lp[i]];
 		bi = ebase[lp[i]];
@@ -73,15 +73,15 @@ lpile(int type, int p1, int p2)
 	case 'C':
 	case '-':
 		printf("\\v'%du'\\h'\\n(%du-\\n(%du/2u'\\*(%d",
-		    -bi, eqn_yval, lp[i], lp[i]);
+		    -bi, yyval, lp[i], lp[i]);
 		printf("\\h'-\\n(%du-\\n(%du/2u'\\v'0-%du'\\\n",
-		    eqn_yval, lp[i], hi-bi+gap);
+		    yyval, lp[i], hi-bi+gap);
 		continue;
 		}
 	}
-	printf("\\v'%du'\\h'%du*\\n(%du'\n", eht[eqn_yval]-ebase[eqn_yval]+gap,
-	    type != 'R' ? 1 : 0, eqn_yval);
+	printf("\\v'%du'\\h'%du*\\n(%du'\n", eht[yyval]-ebase[yyval]+gap,
+	    type != 'R' ? 1 : 0, yyval);
 	for (i = p1; i < p2; i++)
 		ofree(lp[i]);
-	lfont[eqn_yval] = rfont[eqn_yval] = 0;
+	lfont[yyval] = rfont[yyval] = 0;
 }

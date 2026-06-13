@@ -48,7 +48,6 @@ static wchar_t  L_PctLoT[]= {'%', 't', 0};
 static wchar_t  L_PctCbr[]= {'%', '}', 0};
 
 int yyerror(const char *);
-int yylex(void);
 %}
 
 /* parser.y */
@@ -314,10 +313,11 @@ yylex(void)
 						sectbegin = TRUE;
 						i = treesize*(sizeof(*name)+sizeof(*left)+
 							sizeof(*right)+sizeof(*nullstr)+sizeof(*parent))+ALITTLEEXTRA;
-						p = (CHR *)myalloc(i,1);
-						if(p == NULL)
+						{ void *_tp = myalloc(i, 1);
+						  if (_tp == NULL)
 							error("Too little core for parse tree");
-						free(p);
+						  free(_tp);
+						}
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
 						name = (int *)myalloc(treesize,sizeof(*name));
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
@@ -470,7 +470,7 @@ Character table (%t) is supported only in ASCII compatibility mode.\n");
 							if(p[0]=='/' && p[1]=='*')
 								cpycom(p);
 							else
-								(void) fprintf(fout, "%ws\n", p);
+								(void) fprintf(fout, "%ls\n", p);
 						if(p[0] == '%') continue;
 						if (*p) error("EOF before %%%%");
 						else error("EOF before %%}");
@@ -500,7 +500,7 @@ start:
 							if (*t == 0) continue;
 							i = sptr*2;
 							if(!ratfor)(void) fprintf(fout,"# ");
-							(void) fprintf(fout, "define %ws %d\n", t, i);
+							(void) fprintf(fout, "define %ls %d\n", t, i);
 							scopy(t,sp);
 							sname[sptr] = sp;
 							/* XCU4: save exclusive flag with start name */
@@ -521,7 +521,7 @@ start:
 				case ' ': case '\t':		/* must be code */
 					lgate();
 					if( p[1]=='/' && p[2]=='*' ) cpycom(p);
-					else (void) fprintf(fout, "%ws\n", p);
+					else (void) fprintf(fout, "%ls\n", p);
 					continue;
 				case '/':	/* look for comments */
 					lgate();
@@ -619,7 +619,7 @@ start:
 						if(buf[0]=='/' && buf[1]=='*')
 							cpycom(buf);
 						else
-							(void) fprintf(fout, "%ws\n", buf);
+							(void) fprintf(fout, "%ls\n", buf);
 					continue;
 					}
 				if(peek == '%'){
@@ -706,7 +706,7 @@ start:
 					token[i] = 0;
 					i = lookup(token,def);
 					if(i < 0)
-						error("definition %ws not found",token);
+						error("definition %ls not found",token);
 					else
 						munput('s',(CHR *)(subs[i]));
 					if (peek == '^')
@@ -736,7 +736,7 @@ start:
 					if(i < 0) {
 						fatal = 0;
 						n_error++;
-						error("undefined start condition %ws",token);
+						error("undefined start condition %ls",token);
 						fatal = 1;
 						continue;
 						}
@@ -932,9 +932,9 @@ Character range specified between different codesets.");
 		else
 			(void) fprintf(fout,
 				"\n# line %d \"%s\"\n", yyline-1, sargv[optind]);
-		(void) fprintf(fout, "%ws\n", buf);
+		(void) fprintf(fout, "%ls\n", buf);
 		while(getl(buf) && !eof)
-			(void) fprintf(fout, "%ws\n", buf);
+			(void) fprintf(fout, "%ls\n", buf);
         }
 
 	return(freturn(0));

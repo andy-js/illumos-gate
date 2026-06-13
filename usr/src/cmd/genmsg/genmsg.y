@@ -25,8 +25,6 @@
  */
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <libintl.h>
 #include <limits.h>
 #include "genmsg.h"

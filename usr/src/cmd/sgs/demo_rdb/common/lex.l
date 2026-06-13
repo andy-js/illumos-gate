@@ -35,7 +35,7 @@
 ws		[ \t]+
 nl		\n
 symbol		[_a-zA-Z][_a-zA-Z0-9]*
-varstring	\$[_a-zA-Z][_a-zA-Z0-9]*
+varstring	\$[_a-zA-Z][_a-zA-Z0-9]*	/* $<name> */
 hexnumber	0[xX][0-9a-zA-Z]+
 decnumber	[0-9]+
 qstring		\"[^\"\n]*[\"\n]

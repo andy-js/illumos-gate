@@ -31,7 +31,8 @@
 
 #include "ndrgen.h"
 
-/* ndrgen.h already defines: typedef struct node *node_ptr; #define YYSTYPE node_ptr */
+typedef struct node *node_ptr;
+#define YYSTYPE node_ptr
 %}
 
 /* keywords */

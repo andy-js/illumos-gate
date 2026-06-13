@@ -33,11 +33,9 @@ CERRWARN +=	-_gnu=-Wno-unused-label
 #  - implicit-function-declaration: some lex sources call functions before
 #    their prototypes are visible
 #  - deprecated-non-prototype: K&R-style function declarations in sub3.c etc.
-#  - format: printf format/argument mismatches in legacy lex source
 #
 CERRWARN +=	-_clang=-Wno-implicit-function-declaration
 CERRWARN +=	-_clang=-Wno-deprecated-non-prototype
-CERRWARN +=	-_clang=-Wno-format
 CERRWARN +=	-_clang=-Wno-int-to-pointer-cast
 CERRWARN +=	-_clang=-Wno-pointer-to-int-cast
 CERRWARN +=	-_clang=-Wno-macro-redefined

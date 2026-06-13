@@ -73,7 +73,6 @@ struct yystrings {
 %e 1500
 %s TS NS PS AIS AS US ES
 %p 5000
-%option noinput nounput
 
 /*
  * TS = type state

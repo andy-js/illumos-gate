@@ -33,10 +33,6 @@
 %{
 extern long	evalval;
 #define	YYSTYPE	long
-
-/* Forward declarations for functions defined in the grammar epilogue */
-static int yyerror(const char *);
-int yylex(void);
 %}
 
 %term DIGITS

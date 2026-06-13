@@ -102,9 +102,7 @@ static time_t	yyRelSeconds;
 
 static char	*domainname = "hsm_libdump";	/* for dgettext() */
 
-/* Forward declarations for yacc-generated code */
-static int	yylex(void);
-static int	yyerror(const char *s);
+#define yylex 1					/* suppress yacc's definition */
 %}
 
 %union {
@@ -788,6 +786,7 @@ pdateerr(p)
     }
 }
 
+#undef yylex
 static int
 yylex()
 {

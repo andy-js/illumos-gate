@@ -37,36 +37,9 @@
 %{
 #include	"awk.h"
 #include	"awk.def"
+#undef	input	/* defeat lex */
 extern int	yylval;
 extern int	mustfld;
-extern wchar_t *lexprog;	/* program string when yyin == NULL */
-
-/*
- * Override flex input to support reading awk program from a wchar_t string
- * (lexprog) when yyin is NULL (program given as command-line argument).
- * The YY_INPUT macro is called by flex when the internal buffer is empty.
- */
-#define YY_INPUT(buf, result, max_size)					\
-	do {								\
-		if (yyin == NULL) {					\
-			wchar_t _wc = *lexprog;				\
-			if (_wc == L'\0') {				\
-				(result) = YY_NULL;			\
-			} else {					\
-				lexprog++;				\
-				(buf)[0] = (char)_wc;			\
-				(result) = 1;				\
-			}						\
-		} else {						\
-			int _c = getwc(yyin);				\
-			if (_c == WEOF) {				\
-				(result) = YY_NULL;			\
-			} else {					\
-				(buf)[0] = (char)_c;			\
-				(result) = 1;				\
-			}						\
-		}							\
-	} while (0)
 
 long long	lineno	= 1;
 #ifdef	DEBUG
@@ -90,7 +63,7 @@ D	[0-9]
 WS	[ \t]
 
 %%
-	switch (YY_START) {	/* witchcraft */
+	switch (yybgin-yysvec-1) {	/* witchcraft */
 	case 0:
 		BEGIN A;
 		break;
@@ -237,6 +210,25 @@ WS	[ \t]
 <chc>.		{ CADD; }
 
 %%
+
+int
+input()
+{
+	int c;
+	extern wchar_t *lexprog;
+
+	if (yysptr > yysbuf)
+		c = U(*--yysptr);
+	else if (yyin == NULL)
+		c = *lexprog++;
+	else
+		c = getwc(yyin);
+	if (c == '\n')
+		yylineno++;
+	else if (c == EOF)
+		c = 0;
+	return (c);
+}
 
 void
 startreg()

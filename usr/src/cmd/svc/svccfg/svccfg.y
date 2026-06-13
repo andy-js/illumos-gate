@@ -25,7 +25,6 @@
  */
 
 
-#include <string.h>
 #include <libintl.h>
 
 #include "svccfg.h"

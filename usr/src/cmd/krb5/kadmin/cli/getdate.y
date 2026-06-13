@@ -77,7 +77,6 @@ void *alloca ();
 
 #include <stdio.h>
 #include <ctype.h>
-#include <stdlib.h>
 
 #if defined(HAVE_STDLIB_H)
 #include <stdlib.h>

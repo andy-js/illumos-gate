@@ -49,7 +49,7 @@ static unsigned int unclaimed_tokens_size;	/* size of unclaimed_tokens */
 static unsigned int num_unclaimed_tokens;	/* number of unclaimed TOKENs */
 
 int lex_lineno = 1;	/* line number for error reporting */
-static int state = 0; /* INITIAL */
+static int state = INITIAL;
 extern boolean_t cmd_file_mode;
 extern boolean_t saw_error;
 extern int yyerror(const char *s);

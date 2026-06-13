@@ -30,29 +30,6 @@
 #include <libintl.h>
 #include <errno.h>
 
-/*
- * Bison 2.3 places the %{ ... %} section AFTER the generated token #defines
- * (unlike Sun yacc which placed it before).  The ITM_EXPR_BIN() macro in
- * iconv_tm.h uses identifiers like PLUS, MINUS, OR, etc. as token arguments
- * to build enum member names via ## concatenation.  If those names are already
- * #define'd as token numbers, the macro expands to ITM_EXPR_321_D_D instead of
- * ITM_EXPR_PLUS_D_D, and the enum members get wrong names.  Undefine the
- * conflicting token names before including iconv_tm.h so the enum is correct.
- */
-#undef PLUS
-#undef MINUS
-#undef MUL
-#undef DIV
-#undef MOD
-#undef OR
-#undef XOR
-#undef AND
-#undef EQ
-#undef NE
-#undef GT
-#undef GE
-#undef LT
-#undef LE
 #include "iconv_tm.h"
 #include "itmcomp.h"
 #include "itm_util.h"
@@ -61,7 +38,7 @@
 
 %start itm_def
 
-%union
+%union		yystacktype
 {
 	int		intval;
 

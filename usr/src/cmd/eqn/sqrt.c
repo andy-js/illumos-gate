@@ -22,21 +22,21 @@ sqrt(int p2)
 
 	nps = EFFPS(((eht[p2]*9)/10+(resolution/POINT-1))/(resolution/POINT));
 #endif	/* NEQN */
-	eqn_yval = p2;
+	yyval = p2;
 #ifndef NEQN
-	eht[eqn_yval] = VERT(EM(1.2, nps));
+	eht[yyval] = VERT(EM(1.2, nps));
 	if (dbg)
 		printf(".\tsqrt: S%d <- S%d;b=%d, h=%d\n",
-		    eqn_yval, p2, ebase[eqn_yval], eht[eqn_yval]);
-	if (rfont[eqn_yval] == ITAL)
-		printf(".as %d \\|\n", eqn_yval);
+		    yyval, p2, ebase[yyval], eht[yyval]);
+	if (rfont[yyval] == ITAL)
+		printf(".as %d \\|\n", yyval);
 #endif	/* NEQN */
 	nrwid(p2, ps, p2);
 #ifndef NEQN
 	printf(".ds %d \\v'%du'\\s%d\\v'-.2m'\\(sr\\l'\\n(%du\\"
-	    "(rn'\\v'.2m'\\s%d", eqn_yval, ebase[p2], nps, p2, ps);
+	    "(rn'\\v'.2m'\\s%d", yyval, ebase[p2], nps, p2, ps);
 	printf("\\v'%du'\\h'-\\n(%du'\\*(%d\n", -ebase[p2], p2, p2);
-	lfont[eqn_yval] = ROM;
+	lfont[yyval] = ROM;
 #else	/* NEQN */
 	printf(".ds %d \\v'%du'\\e\\L'%du'\\l'\\n(%du'",
 	    p2, ebase[p2], -eht[p2], p2);
