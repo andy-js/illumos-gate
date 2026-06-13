@@ -30,12 +30,27 @@ include $(SRC)/lib/libscf/Makefile.shared.com
 SRCDIR =	$(SRC)/lib/libscf/common
 COMDIR =	$(SRC)/common/svc
 LIBUUTIL =	$(SRC)/lib/libuutil/
+GENDIR =	$(SRC)/lib/libgen/common
+OBJECTS +=	mkdirp.o
 
 CPPFLAGS +=	-DNATIVE_BUILD $(DTEXTDOM) \
-		-I$(SRC)/lib/libscf/inc -I$(COMDIR) -I$(LIBUUTIL)/common
-LDLIBS =	-R '$$ORIGIN/../../lib/$(MACH)' -L$(ROOTONBLDLIBMACH) \
+		-I$(SRC)/lib/libscf/inc -I$(COMDIR) -I$(LIBUUTIL)/common \
+		-I$(SRC)/lib/libnvpair -D_XOPEN_SOURCE=700
+SunOS_LDLIBS =	-R '$$ORIGIN/../../lib/$(MACH)' -L$(ROOTONBLDLIBMACH) \
 		-luutil -lc -lgen -lnvpair -lsmbios
-NATIVE_LIBS +=	libsmbios.so libnvpair.so libgen.so libc.so
+SunOS_NATIVE_LIBS =	libsmbios.so libnvpair.so libgen.so libc.so
+Darwin_LDLIBS =	-Wl,-rpath,@loader_path -L$(ROOTONBLDLIBMACH) \
+		-luutil -lc -lnvpair
+Darwin_NATIVE_LIBS =	libnvpair.so libc.so
+LDLIBS =	$($(BUILD_OS)_LDLIBS)
+NATIVE_LIBS +=	$($(BUILD_OS)_NATIVE_LIBS)
+
+Darwin_CERRWARN = -_clang=-Wno-implicit-function-declaration \
+	-_clang=-Wno-incompatible-pointer-types \
+	-_clang=-Wno-int-conversion \
+	-_clang=-Wno-format \
+	-_clang=-w
+CERRWARN += $($(BUILD_OS)_CERRWARN)
 
 include $(SRC)/Makefile.native
 
@@ -53,3 +68,7 @@ $(ROOTONBLDLIBMACH)/$(LIBLINKS): $(ROOTONBLDLIBMACH)/$(DYNLIB)
 		$(SYMLINK) $(DYNLIB) $(ROOTONBLDLIBMACH)/$(LIBLINKS)
 
 include $(SRC)/lib/Makefile.targ
+
+pics/%.o: $(GENDIR)/%.c
+	$(COMPILE.c) -o $@ $<
+	$(POST_PROCESS_O)

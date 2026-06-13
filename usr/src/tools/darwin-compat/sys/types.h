@@ -149,6 +149,10 @@ typedef unsigned int	major_t;
 typedef unsigned int	minor_t;
 #endif
 
+#ifndef MAXPATHLEN
+#define	MAXPATHLEN	1024
+#endif
+
 /*
  * Define _SYS_TYPES_H so that the illumos uts/common/sys/types.h
  * (found via -idirafter) is skipped.  Its heavy include chain (isa_defs,

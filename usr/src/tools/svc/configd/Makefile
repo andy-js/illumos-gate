@@ -37,16 +37,32 @@ LIBSQLITE	= $(SRC)/lib/libsqlite
 CPPFLAGS += -I$(SRC)/cmd/svc/configd \
 	-I$(SRC)/cmd/svc/common -I$(SRC)/common/svc \
 	-D_REENTRANT -I$(LIBUUTIL)/common -I$(LIBSCF)/inc -I$(LIBSQLITE) \
-	-I$(SRC)/tools/svc/libsqlite \
+	-I$(SRC)/tools/svc/libsqlite -I$(SRC)/lib/libnvpair \
 
 CPPFLAGS += -DNATIVE_BUILD
 
+SunOS_OBJS =	backend.o configd.o client.o file_object.o maindoor.o object.o \
+	rc_node.o snapshot.o
+Darwin_OBJS = configd_darwin_stub.o
+OBJS = $($(BUILD_OS)_OBJS)
+
 LDFLAGS += $(BDIRECT)
-LDLIBS	+= -L$(NATIVE_ADJUNCT)/lib -R$(NATIVE_ADJUNCT)/lib \
+SunOS_LDLIBS = -L$(NATIVE_ADJUNCT)/lib -R$(NATIVE_ADJUNCT)/lib \
 	-lumem -L$(ROOTONBLDLIBMACH) \
 	-R '$$ORIGIN/../../lib/$(MACH)' -lsqlite-sys -luutil
+Darwin_LDLIBS =
+LDLIBS = $($(BUILD_OS)_LDLIBS)
 
-NATIVE_LIBS += libumem.so libc.so
+SunOS_NATIVE_LIBS = libumem.so libc.so
+Darwin_NATIVE_LIBS = libc.so
+NATIVE_LIBS = $($(BUILD_OS)_NATIVE_LIBS)
+
+Darwin_CERRWARN = -_clang=-Wno-implicit-function-declaration \
+	-_clang=-Wno-incompatible-pointer-types \
+	-_clang=-Wno-int-conversion \
+	-_clang=-Wno-format \
+	-_clang=-Wno-char-subscripts
+CERRWARN += $($(BUILD_OS)_CERRWARN)
 
 include $(SRC)/Makefile.native
 
@@ -60,6 +76,10 @@ $(PROG): $(OBJS)
 	$(POST_PROCESS)
 
 %.o: $(SRC)/cmd/svc/configd/%.c
+	$(COMPILE.c) $<
+	$(POST_PROCESS_O)
+
+configd_darwin_stub.o: configd_darwin_stub.c
 	$(COMPILE.c) $<
 	$(POST_PROCESS_O)
 

@@ -66,6 +66,12 @@ thr_join(thread_t tid, thread_t *departed __attribute__((unused)),
 	return (pthread_join(tid, status));
 }
 
+static inline int
+thr_main(void)
+{
+	return (pthread_main_np());
+}
+
 /*
  * MUTEX_HELD(mp): on Solaris this checks ownership.  No equivalent on
  * pthreads; always return 1 so ASSERT/VERIFY checks pass.

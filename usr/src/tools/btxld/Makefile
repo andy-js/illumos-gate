@@ -32,6 +32,18 @@ NATIVE_LIBS +=	libmd.so
 CSTD=	$(CSTD_GNU99)
 CPPFLAGS +=	-I$(SRC)/uts/common -I$(COMMON_SRC)
 
+SunOS_LDLIBS =	-lmd
+SunOS_NATIVE_LIBS =	libmd.so
+Darwin_CPPFLAGS =	-include sys/types.h
+CPPFLAGS +=	$($(BUILD_OS)_CPPFLAGS)
+LDLIBS =	$($(BUILD_OS)_LDLIBS)
+NATIVE_LIBS =	$($(BUILD_OS)_NATIVE_LIBS)
+
+Darwin_CERRWARN = -_clang=-Wno-deprecated-declarations \
+	-_clang=-Wno-format-security \
+	-_clang=-Wno-incompatible-function-pointer-types
+CERRWARN += $($(BUILD_OS)_CERRWARN)
+
 # not linted
 SMATCH=off
 

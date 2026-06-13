@@ -120,8 +120,6 @@ i386_SUBDIRS=			\
 # integration unavailable on macOS:
 #
 #   makesoftcore: creates Solaris soft-core format, not relevant on macOS
-#   btxld:       x86 Solaris boot-sector linker, not needed for cross-builds
-#   svc:         libuutil/libsqlite use Solaris thread APIs (thr_main etc.)
 #
 # All other tools now build on Darwin after porting work.
 #
@@ -140,7 +138,8 @@ Darwin_COMMON_SUBDIRS=	\
 	protocmp	\
 	protolist	\
 	scripts		\
-	sgs
+	sgs		\
+	svc
 
 Darwin_UNSHIPPED_SUBDIRS =	\
 	$(SGSMSG)		\
@@ -161,7 +160,8 @@ Darwin_UNSHIPPED_SUBDIRS =	\
 Darwin_i386_SUBDIRS=		\
 	cpcgen			\
 	elfextract		\
-	mbh_patch
+	mbh_patch		\
+	btxld
 
 # Select OS-specific overrides when defined, otherwise use the defaults.
 EFFECTIVE_COMMON_SUBDIRS=	$($(BUILD_OS)_COMMON_SUBDIRS)

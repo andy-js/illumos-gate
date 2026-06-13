@@ -16,7 +16,15 @@
 #include_next <unistd.h>
 #undef lseek
 
+#include <stdlib.h>
+
 /* Re-declare with Solaris-compatible 'long' return (long == long long == 64-bit). */
 extern long lseek(int, long, int);
+
+static inline const char *
+getexecname(void)
+{
+	return (getprogname());
+}
 
 #endif /* _DARWIN_COMPAT_UNISTD_H */

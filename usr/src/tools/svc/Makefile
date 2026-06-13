@@ -12,10 +12,12 @@
 # Copyright 2015, Richard Lowe.
 
 SUBDIRS=		\
-	configd		\
-	libscf		\
 	libsqlite	\
 	libuutil	\
+	libnvpair	\
+	libumem		\
+	libscf		\
+	configd		\
 	svccfg
 
 all	:=	TARGET = all
@@ -25,9 +27,9 @@ clobber	:=	TARGET = clobber
 
 .KEEP_STATE:
 
-svccfg: libscf libuutil
-configd: libsqlite libuutil
-libscf: libuutil
+svccfg: libscf libuutil libnvpair libumem
+configd: libsqlite libuutil libumem
+libscf: libuutil libnvpair
 
 
 all clean clobber install: $(SUBDIRS)

@@ -16,6 +16,7 @@ include $(SRC)/tools/Makefile.tools
 
 SRCDIR = $(SRC)/lib/libsqlite/src
 TOOLDIR = $(SRC)/lib/libsqlite/tool
+UNICODEDIR = $(SRC)/common/unicode
 
 SQLITE_VERSION = 2.8.15-repcached
 ENCODING  = ISO8859
@@ -35,6 +36,7 @@ CERRWARN += -_clang=-Wno-unused-but-set-variable
 CERRWARN += -_clang=-Wno-implicit-function-declaration
 
 LIBLINKS = libsqlite-sys.so
+OBJECTS += u8_textprep.o
 
 .KEEP_STATE:
 
@@ -57,3 +59,7 @@ $(ROOTONBLDLIBMACH)/$(LIBLINKS): $(ROOTONBLDLIBMACH)/$(DYNLIB)
 
 
 include $(SRC)/lib/libsqlite/Makefile.targ
+
+pics/%.o: $(UNICODEDIR)/%.c
+	$(COMPILE.c) -o $@ $<
+	$(POST_PROCESS_O)

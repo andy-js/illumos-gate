@@ -26,9 +26,12 @@
 #define	MD5_DIGEST_LENGTH	CC_MD5_DIGEST_LENGTH
 
 static inline void
-md5_calc(unsigned char *output, const void *input, unsigned int inlen)
+md5_calc(void *output, const void *input, unsigned int inlen)
 {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 	(void) CC_MD5(input, (CC_LONG)inlen, output);
+#pragma clang diagnostic pop
 }
 
 #endif /* _DARWIN_COMPAT_MD5_H */

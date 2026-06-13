@@ -35,6 +35,10 @@ NATIVE_LIBS +=	libc.so
 
 CPPFLAGS +=	-I. -DNATIVE_BUILD
 
+Darwin_CERRWARN = -_clang=-Wno-unused-but-set-variable \
+	-_clang=-Wno-unknown-pragmas
+CERRWARN += $($(BUILD_OS)_CERRWARN)
+
 #
 # We must use the build's avl headers, to match the common avl.c
 #
