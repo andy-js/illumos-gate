@@ -134,6 +134,7 @@ i386_SUBDIRS=			\
 #
 Darwin_COMMON_SUBDIRS=	\
 	codesign	\
+	elfwrap		\
 	env		\
 	find_elf	\
 	findunref	\

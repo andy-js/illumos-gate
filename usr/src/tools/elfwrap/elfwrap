@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright 2025 illumos-gate contributors. All rights reserved.
+#
+# elfwrap - Wrap binary data files in an ELF relocatable object.
+#
+# Drop-in replacement for the Solaris/illumos elfwrap(1) utility, for use
+# on macOS cross-build hosts that cannot build the native ELF binary.
+#
+# Usage: elfwrap [-32|-64] -o output.o file1 [file2 ...]
+#
+# For each input file <name>, produces an ELF relocatable object with:
+#   <name>_start   - global STT_OBJECT at the start of the data
+#   <name>_end     - global STT_OBJECT one byte past the last byte of data
+#
+# This matches the symbol naming convention of the original illumos elfwrap(1)
+# (see usr/src/cmd/sgs/elfwrap/common/elfwrap.msg: MSG_STR_START = "_start",
+# MSG_STR_END = "_end").
+#
+
+import os
+import sys
+import struct
+import argparse
+
+
+def _align(n, a):
+    return (n + a - 1) & ~(a - 1)
+
+
+def make_elf64(sections):
+    """Build a minimal 64-bit LSB ELF relocatable (x86-64)."""
+    ELFCLASS64  = 2
+    ELFDATA2LSB = 1
+    ET_REL      = 1
+    EM_AMD64    = 62
+    SHT_NULL    = 0
+    SHT_PROGBITS = 1
+    SHT_SYMTAB  = 2
+    SHT_STRTAB  = 3
+    SHF_ALLOC   = 0x2
+    STB_LOCAL   = 0
+    STB_GLOBAL  = 1
+    STT_OBJECT  = 1
+    STT_SECTION = 3
+    SHN_ABS     = 0xfff1
+    EHSZ        = 64
+    SHENTSZ     = 64
+    SYMSZ       = 24
+
+    def sym64(name_off, val, size, info, shndx):
+        return struct.pack('<IBBHQQ', name_off, info, 0, shndx, val, size)
+
+    shstrtab = b'\x00'
+    strtab   = b'\x00'
+    symtab_entries = [sym64(0, 0, 0, 0, 0)]  # null symbol
+    data_sections  = []
+
+    for (path, data) in sections:
+        basename = os.path.basename(path)
+        sh_name_off = len(shstrtab)
+        shstrtab += ('.' + basename).encode() + b'\x00'
+        data_sections.append((basename, data, sh_name_off))
+
+    n_data = len(data_sections)
+
+    symtab_sh_off    = len(shstrtab); shstrtab += b'.symtab\x00'
+    strtab_sh_off    = len(shstrtab); shstrtab += b'.strtab\x00'
+    shstrtab_sh_off  = len(shstrtab); shstrtab += b'.shstrtab\x00'
+
+    # Section symbols (STB_LOCAL, STT_SECTION)
+    for i in range(n_data):
+        symtab_entries.append(sym64(0, 0, 0, (STB_LOCAL << 4) | STT_SECTION, i + 1))
+
+    first_global = len(symtab_entries)
+
+    for i, (basename, data, _) in enumerate(data_sections):
+        sec_shndx = i + 1
+        nm_start = len(strtab)
+        strtab += (basename + '_start').encode() + b'\x00'
+        symtab_entries.append(sym64(nm_start, 0, len(data),
+                                    (STB_GLOBAL << 4) | STT_OBJECT, sec_shndx))
+        nm_end = len(strtab)
+        strtab += (basename + '_end').encode() + b'\x00'
+        symtab_entries.append(sym64(nm_end, len(data), 0,
+                                    (STB_GLOBAL << 4) | STT_OBJECT, sec_shndx))
+
+    symtab_data = b''.join(symtab_entries)
+
+    n_shdrs = 1 + n_data + 3  # null + data sections + symtab + strtab + shstrtab
+
+    off = EHSZ
+    sec_offsets = []
+    for (_, data, _) in data_sections:
+        off = _align(off, 16)
+        sec_offsets.append(off)
+        off += len(data)
+
+    off = _align(off, 8); symtab_off = off; off += len(symtab_data)
+    strtab_off = off; off += len(strtab)
+    shstrtab_off = off; off += len(shstrtab)
+    off = _align(off, 8); shoff = off
+
+    elf_ident = (b'\x7fELF' + bytes([ELFCLASS64, ELFDATA2LSB, 1, 0]) + b'\x00' * 8)
+    ehdr = elf_ident + struct.pack('<HHIQQQIHHHHHH',
+        ET_REL, EM_AMD64, 1, 0, 0, shoff, 0,
+        EHSZ, 0, 0, SHENTSZ, n_shdrs, n_shdrs - 1)
+
+    def shr64(name, typ, flags, off, size, link, info, align, entsz):
+        return struct.pack('<IIQQQQIIQQ', name, typ, flags, 0, off, size,
+                           link, info, align, entsz)
+
+    shdrs = [shr64(0, SHT_NULL, 0, 0, 0, 0, 0, 0, 0)]
+    for i, (_, data, sh_name_off) in enumerate(data_sections):
+        shdrs.append(shr64(sh_name_off, SHT_PROGBITS, SHF_ALLOC,
+                           sec_offsets[i], len(data), 0, 0, 16, 0))
+    strtab_sec_idx = 1 + n_data + 1
+    shdrs.append(shr64(symtab_sh_off, SHT_SYMTAB, 0,
+                       symtab_off, len(symtab_data),
+                       strtab_sec_idx, first_global, 8, SYMSZ))
+    shdrs.append(shr64(strtab_sh_off, SHT_STRTAB, 0,
+                       strtab_off, len(strtab), 0, 0, 1, 0))
+    shdrs.append(shr64(shstrtab_sh_off, SHT_STRTAB, 0,
+                       shstrtab_off, len(shstrtab), 0, 0, 1, 0))
+
+    out = bytearray(shoff + n_shdrs * SHENTSZ)
+    out[0:EHSZ] = ehdr
+    for i, (_, data, _) in enumerate(data_sections):
+        o = sec_offsets[i]; out[o:o + len(data)] = data
+    out[symtab_off:symtab_off + len(symtab_data)] = symtab_data
+    out[strtab_off:strtab_off + len(strtab)] = strtab
+    out[shstrtab_off:shstrtab_off + len(shstrtab)] = shstrtab
+    for i, sh in enumerate(shdrs):
+        o = shoff + i * SHENTSZ; out[o:o + SHENTSZ] = sh
+    return bytes(out)
+
+
+def make_elf32(sections):
+    """Build a minimal 32-bit LSB ELF relocatable (i386)."""
+    ELFCLASS32  = 1
+    ELFDATA2LSB = 1
+    ET_REL      = 1
+    EM_386      = 3
+    SHT_NULL    = 0
+    SHT_PROGBITS = 1
+    SHT_SYMTAB  = 2
+    SHT_STRTAB  = 3
+    SHF_ALLOC   = 0x2
+    STB_LOCAL   = 0
+    STB_GLOBAL  = 1
+    STT_OBJECT  = 1
+    STT_SECTION = 3
+    EHSZ        = 52
+    SHENTSZ     = 40
+    SYMSZ       = 16
+
+    def sym32(name_off, val, size, info, shndx):
+        return struct.pack('<IIIBBH', name_off, val, size, info, 0, shndx)
+
+    shstrtab = b'\x00'
+    strtab   = b'\x00'
+    symtab_entries = [sym32(0, 0, 0, 0, 0)]
+    data_sections  = []
+
+    for (path, data) in sections:
+        basename = os.path.basename(path)
+        sh_name_off = len(shstrtab)
+        shstrtab += ('.' + basename).encode() + b'\x00'
+        data_sections.append((basename, data, sh_name_off))
+
+    n_data = len(data_sections)
+
+    symtab_sh_off    = len(shstrtab); shstrtab += b'.symtab\x00'
+    strtab_sh_off    = len(shstrtab); shstrtab += b'.strtab\x00'
+    shstrtab_sh_off  = len(shstrtab); shstrtab += b'.shstrtab\x00'
+
+    for i in range(n_data):
+        symtab_entries.append(sym32(0, 0, 0, (STB_LOCAL << 4) | STT_SECTION, i + 1))
+
+    first_global = len(symtab_entries)
+
+    for i, (basename, data, _) in enumerate(data_sections):
+        sec_shndx = i + 1
+        nm_start = len(strtab)
+        strtab += (basename + '_start').encode() + b'\x00'
+        symtab_entries.append(sym32(nm_start, 0, len(data),
+                                    (STB_GLOBAL << 4) | STT_OBJECT, sec_shndx))
+        nm_end = len(strtab)
+        strtab += (basename + '_end').encode() + b'\x00'
+        symtab_entries.append(sym32(nm_end, len(data), 0,
+                                    (STB_GLOBAL << 4) | STT_OBJECT, sec_shndx))
+
+    symtab_data = b''.join(symtab_entries)
+
+    n_shdrs = 1 + n_data + 3
+
+    off = EHSZ
+    sec_offsets = []
+    for (_, data, _) in data_sections:
+        off = _align(off, 16)
+        sec_offsets.append(off)
+        off += len(data)
+
+    off = _align(off, 4); symtab_off = off; off += len(symtab_data)
+    strtab_off = off; off += len(strtab)
+    shstrtab_off = off; off += len(shstrtab)
+    off = _align(off, 4); shoff = off
+
+    elf_ident = b'\x7fELF' + bytes([ELFCLASS32, ELFDATA2LSB, 1, 0]) + b'\x00' * 8
+    ehdr = elf_ident + struct.pack('<HHIIIIIHHHHHH',
+        ET_REL, EM_386, 1, 0, 0, shoff, 0,
+        EHSZ, 0, 0, SHENTSZ, n_shdrs, n_shdrs - 1)
+
+    def shr32(name, typ, flags, off, size, link, info, align, entsz):
+        return struct.pack('<IIIIIIIIII', name, typ, flags, 0, off, size,
+                           link, info, align, entsz)
+
+    shdrs = [shr32(0, SHT_NULL, 0, 0, 0, 0, 0, 0, 0)]
+    for i, (_, data, sh_name_off) in enumerate(data_sections):
+        shdrs.append(shr32(sh_name_off, SHT_PROGBITS, SHF_ALLOC,
+                           sec_offsets[i], len(data), 0, 0, 16, 0))
+    strtab_sec_idx = 1 + n_data + 1
+    shdrs.append(shr32(symtab_sh_off, SHT_SYMTAB, 0,
+                       symtab_off, len(symtab_data),
+                       strtab_sec_idx, first_global, 4, SYMSZ))
+    shdrs.append(shr32(strtab_sh_off, SHT_STRTAB, 0,
+                       strtab_off, len(strtab), 0, 0, 1, 0))
+    shdrs.append(shr32(shstrtab_sh_off, SHT_STRTAB, 0,
+                       shstrtab_off, len(shstrtab), 0, 0, 1, 0))
+
+    out = bytearray(shoff + n_shdrs * SHENTSZ)
+    out[0:EHSZ] = ehdr
+    for i, (_, data, _) in enumerate(data_sections):
+        o = sec_offsets[i]; out[o:o + len(data)] = data
+    out[symtab_off:symtab_off + len(symtab_data)] = symtab_data
+    out[strtab_off:strtab_off + len(strtab)] = strtab
+    out[shstrtab_off:shstrtab_off + len(shstrtab)] = shstrtab
+    for i, sh in enumerate(shdrs):
+        o = shoff + i * SHENTSZ; out[o:o + SHENTSZ] = sh
+    return bytes(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='Wrap binary data in an ELF relocatable object')
+    parser.add_argument('-64', dest='bits64', action='store_true',
+                        help='Generate 64-bit ELF (default: 32-bit)')
+    parser.add_argument('-32', dest='bits32', action='store_true',
+                        help='Generate 32-bit ELF (default)')
+    parser.add_argument('-o', required=True, dest='output',
+                        metavar='output.o', help='Output file name')
+    parser.add_argument('inputs', nargs='+', metavar='file',
+                        help='Input data files to embed')
+    args = parser.parse_args()
+
+    sections = []
+    for path in args.inputs:
+        with open(path, 'rb') as f:
+            data = f.read()
+        sections.append((path, data))
+
+    elf = make_elf64(sections) if args.bits64 else make_elf32(sections)
+
+    with open(args.output, 'wb') as f:
+        f.write(elf)
+
+
+if __name__ == '__main__':
+    main()
