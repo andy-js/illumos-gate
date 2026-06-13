@@ -327,25 +327,8 @@ cat > "$COMPAT/unistd.h" << 'EOF'
 #ifndef lseek64
 #define lseek64 lseek
 #endif
-/* getexecname: illumos returns executable path; declare extern */
-/* Implementation is provided in compat_getexecname.c (no mach-o/loader conflict) */
-extern const char *getexecname(void);
-EOF
-
-# getexecname implementation: separate .c to avoid mach-o/loader.h inclusion chain
-GETEXECNAME_C="$BUILD_TMPDIR/compat_getexecname.c"
-cat > "$GETEXECNAME_C" << 'EOF'
-#include <mach-o/dyld.h>
-const char *getexecname(void) {
-    static char _execname[4096];
-    unsigned int _sz = sizeof(_execname);
-    if (_NSGetExecutablePath(_execname, &_sz) == 0)
-        return _execname;
-    return NULL;
-}
 EOF
 CC=/usr/bin/clang
-$CC -O2 -c "$GETEXECNAME_C" -o "$BUILD_TMPDIR/compat_getexecname.o" 2>/dev/null
 
 cat > "$COMPAT/fcntl.h" << 'EOF'
 #pragma once
@@ -578,7 +561,6 @@ TOOL_LDFLAGS="-Wl,-force_load,$LIBCTF_BUILD/libctf.a \
   -Wl,-force_load,$AVL_BUILD/libavl.a \
   -Wl,-force_load,$LIST_BUILD/liblist.a \
   -Wl,-force_load,$MERGEQ_BUILD/libmergeq.a \
-  $BUILD_TMPDIR/compat_getexecname.o \
   -L$LIBELF_LIB"
 TOOL_LIBS="-lelf -lpthread -lz"
 
@@ -596,6 +578,7 @@ CTF_CFLAGS="$COMMON_CFLAGS \
 build_tool() {
   local name="$1"; shift
   echo "=== Building $name ==="
+  chmod 755 "$ONBLD_BIN/$name" 2>/dev/null || true
   if $CC $CTF_CFLAGS "$@" $TOOL_LDFLAGS $TOOL_LIBS \
        -o "$ONBLD_BIN/$name" 2>/tmp/ctf_build_$name.err; then
     echo "  ✓ $name built"
@@ -606,21 +589,18 @@ build_tool() {
 }
 
 # ctfconvert/ctfmerge/ctfdiff/ctfdump sources are in cmd/, not tools/ctf/
+# These new-style tools link against libctf directly and don't use tools/ctf/common.
 build_tool ctfconvert \
-  "$SRC/cmd/ctfconvert/ctfconvert.c" \
-  "$CTF_COMMON/memory.c" "$CTF_COMMON/utils.c" "$CTF_COMMON/symbol.c"
+  "$SRC/cmd/ctfconvert/ctfconvert.c"
 
 build_tool ctfmerge \
-  "$SRC/cmd/ctfmerge/ctfmerge.c" \
-  "$CTF_COMMON/memory.c" "$CTF_COMMON/utils.c" "$CTF_COMMON/symbol.c"
+  "$SRC/cmd/ctfmerge/ctfmerge.c"
 
 build_tool ctfdiff \
-  "$SRC/cmd/ctfdiff/ctfdiff.c" \
-  "$CTF_COMMON/memory.c" "$CTF_COMMON/utils.c"
+  "$SRC/cmd/ctfdiff/ctfdiff.c"
 
 build_tool ctfdump \
-  "$SRC/cmd/ctfdump/ctfdump.c" \
-  "$CTF_COMMON/memory.c" "$CTF_COMMON/utils.c"
+  "$SRC/cmd/ctfdump/ctfdump.c"
 
 # ctfstrip source is in tools/ctf/ctfstrip/
 build_tool ctfstrip \
