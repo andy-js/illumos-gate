@@ -45,7 +45,7 @@ $(KMOD_SOURCES_DIFFERENT)KMODASMSRCS = $(MODASMSRCS)
 MODOBJS = $(MODSRCS:%.c=dmod/%.o) $(MODASMSRCS:%.S=dmod/%.o)
 KMODOBJS = $(KMODSRCS:%.c=kmod/%.o) $(KMODASMSRCS:%.S=kmod/%.o)
 
-MODNAME_cmd = if [ -n "$(MODULE_NAME)" ]; then print $(MODULE_NAME); else print $(MODULE)| sed -e 's:\.so$$::'; fi
+MODNAME_cmd = if [ -n "$(MODULE_NAME)" ]; then printf '%s\n' $(MODULE_NAME); else printf '%s\n' $(MODULE)| sed -e 's:\.so$$::'; fi
 MODNAME = $(MODNAME_cmd:sh)
 KMODULE = $(MODNAME)
 

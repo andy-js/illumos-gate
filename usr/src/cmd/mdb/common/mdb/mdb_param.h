@@ -114,7 +114,28 @@ extern int _mdb_ks_ncpu_p2;
  * Now derive all the macros using the global variables defined in
  * the support library.  These macros will in turn be referenced in
  * other kernel macros.
+ *
+ * The cpp trick above ensures <sys/param.h> is included under the
+ * _MACHDEP guard so it does not define user-space PAGESIZE etc., but
+ * on some compiler / sysroot combinations the user-space branch of
+ * sys/param.h may still have defined them.  Undefine before redefining
+ * to silence the redefinition diagnostic (-Werror).
  */
+#undef	PAGESIZE
+#undef	PAGESHIFT
+#undef	PAGEOFFSET
+#undef	PAGEMASK
+#undef	MMU_PAGESIZE
+#undef	MMU_PAGESHIFT
+#undef	MMU_PAGEOFFSET
+#undef	MMU_PAGEMASK
+#undef	KERNELBASE
+#undef	USERLIMIT
+#undef	USERLIMIT32
+#undef	DEFAULTSTKSZ
+#undef	NCPU
+#undef	NCPU_LOG2
+#undef	NCPU_P2
 #define	PAGESIZE	_mdb_ks_pagesize
 #define	PAGESHIFT	_mdb_ks_pageshift
 #define	PAGEOFFSET	_mdb_ks_pageoffset
