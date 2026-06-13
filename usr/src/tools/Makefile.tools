@@ -79,12 +79,20 @@ POST_PROCESS=		$($(BUILD_OS)_POST_PROCESS)
 #
 # CPPFLAGS.master is a Makefile-derived variable (not an environment variable)
 # so this assignment overrides Makefile.master regardless of MAKEFLAGS=-e.
-# (LDLIBS is already explicitly reset below; LDLIBS32/LDLIBS64 are not used
-# by tool builds that include this file.)
+#
+# LDLIBS and ADJUNCT_PROTO are cleared explicitly.  LDLIBS is not typically
+# exported by the build environment, so the plain assignment is sufficient.
+# ADJUNCT_PROTO is cleared as a belt-and-braces measure: Makefile.master
+# computes LDLIBS32 from $(ADJUNCT_PROTO:%=-L%/usr/lib ...) and though native
+# tool Makefiles use $(LDLIBS) (not $(LDLIBS32)), clearing ADJUNCT_PROTO
+# ensures nothing accidentally pulls in Solaris ELF library directories.
+# This matters particularly on Darwin, where the macOS linker would error on
+# Solaris ELF .so files encountered while searching for a requested library.
 #
 CPPFLAGS.master=	$(DTEXTDOM) $(DTS_ERRNO)
 
 ELFSIGN_O=		$(TRUE)
+ADJUNCT_PROTO=
 LDLIBS=
 LDFLAGS=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \
 			    $(MAPFILE.PGA:%=-Wl,-M%) \
