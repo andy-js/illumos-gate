@@ -98,6 +98,17 @@ typedef unsigned int	boolean_t;
 typedef int64_t		hrtime_t;
 #endif
 
+/*
+ * timestruc_t: Solaris alias for struct timespec.
+ * Used by illumos source (e.g. make) that includes <sys/time.h> expecting
+ * this typedef, which macOS does not provide.
+ */
+#ifndef _TIMESTRUC_T
+#define	_TIMESTRUC_T
+#include <sys/time.h>
+typedef struct timespec	timestruc_t;
+#endif
+
 /* id_t: numeric identifier type (commonly used by Solaris). */
 #ifndef _ID_T
 #define	_ID_T

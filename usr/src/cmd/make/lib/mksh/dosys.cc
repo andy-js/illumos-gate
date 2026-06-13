@@ -50,10 +50,28 @@
 #include <sys/signal.h>		/* SIG_DFL */
 #include <sys/stat.h>		/* open() */
 #include <sys/wait.h>		/* wait() */
+#ifndef __APPLE__
 #include <ulimit.h>		/* ulimit() */
+#endif
 #include <unistd.h>		/* close(), dup2() */
 #include <stdlib.h>		/* closefrom() */
 #include <libintl.h>
+
+#ifdef __APPLE__
+/*
+ * macOS does not declare closefrom() in public headers (it is available in
+ * libSystem since macOS 10.12 but not in SDK headers until macOS 12).
+ * Provide a simple manual implementation that is safe for build-host use.
+ */
+static void
+closefrom(int lowfd)
+{
+	int fd;
+	int maxfd = (int)sysconf(_SC_OPEN_MAX);
+	for (fd = lowfd; fd < maxfd; fd++)
+		(void) close(fd);
+}
+#endif
 
 /*
  * typedefs & structs

@@ -116,8 +116,7 @@ file_lock(char * name, char * lockname, int timeout)
 			 * expired.
 			 */
 			(void) sprintf(tmpname, "%s.XXXXXX", lockname);
-			(void) mktemp(tmpname);
-			fd = creat(tmpname, 0666);
+			fd = mkstemp(tmpname);
 			if (fd != -1) {
 				(void) close(fd);
 			} else {

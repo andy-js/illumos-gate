@@ -36,6 +36,26 @@
 #include <errno.h>		/* errno */
 
 #include <wctype.h>
+#include <wchar.h>		/* wcslen() */
+
+#ifdef __APPLE__
+/* timestruc_t is a Solaris typedef for struct timespec, not in macOS. */
+typedef struct timespec		timestruc_t;
+/* __NORETURN is defined in Solaris ccompile.h, not in macOS headers. */
+#ifndef __NORETURN
+#define __NORETURN __attribute__((__noreturn__))
+#endif
+/* MAXNAMELEN: maximum file name length (256 on Solaris). */
+#ifndef MAXNAMELEN
+#define MAXNAMELEN	256
+#endif
+/* MAXNETNAMELEN: from <rpc/rpc.h>, used for distributed make host names. */
+#ifndef MAXNETNAMELEN
+#define MAXNETNAMELEN	255
+#endif
+/* Pull in gettext from libintl since mk headers use it without including it. */
+#include <libintl.h>
+#endif
 
 /*
  * A type and some utilities for boolean values

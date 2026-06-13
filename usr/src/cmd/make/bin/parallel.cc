@@ -252,7 +252,16 @@ execute_parallel(Property line, Boolean waitflg, Boolean local)
 #include <sys/ipc.h>		/* ftok() */
 #include <sys/shm.h>		/* shmget(), shmat(), shmdt(), shmctl() */
 #include <semaphore.h>		/* sem_init(), sem_trywait(), sem_post(), sem_destroy() */
+#ifndef __APPLE__
 #include <sys/loadavg.h>	/* getloadavg() */
+#else
+/* getloadavg() is in <stdlib.h> on macOS; LOADAVG_* indices are standard. */
+#ifndef LOADAVG_1MIN
+#define LOADAVG_1MIN	0
+#define LOADAVG_5MIN	1
+#define LOADAVG_15MIN	2
+#endif
+#endif
 
 /*
  *	adjust_pmake_max_jobs (int pmake_max_jobs)
@@ -1782,9 +1791,7 @@ run_rule_commands(char *host, char **commands)
 		} else {
 			redirect_io(stdout_file, stderr_file);
 		}
-		for (commands = commands;
-		     (*commands != (char *)NULL);
-		     commands++) {
+		for (; (*commands != (char *)NULL); commands++) {
 			silent_flag = silent;
 			ignore = false;
 			always_exec = false;

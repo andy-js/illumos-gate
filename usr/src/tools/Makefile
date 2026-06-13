@@ -139,6 +139,7 @@ Darwin_COMMON_SUBDIRS=	\
 	find_elf	\
 	findunref	\
 	lintdump	\
+	make		\
 	manlink		\
 	ndrgen		\
 	onbld		\

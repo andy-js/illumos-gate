@@ -40,6 +40,10 @@
  */
 #include <dirent.h>		/* opendir() */
 #include <errno.h>		/* errno */
+#ifdef __APPLE__
+/* macOS uses st_mtimespec (struct timespec) where Solaris has st_mtim. */
+#define st_mtim st_mtimespec
+#endif
 #include <mk/defs.h>
 #include <mksh/macro.h>		/* getvar() */
 #include <mksh/misc.h>		/* get_prop(), append_prop() */

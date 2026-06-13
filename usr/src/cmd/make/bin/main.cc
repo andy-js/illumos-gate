@@ -53,7 +53,9 @@
 #include <sys/stat.h>		/* fstat() */
 #include <fcntl.h>		/* open() */
 
+#ifndef __APPLE__
 #	include <sys/systeminfo.h>	/* sysinfo() */
+#endif
 
 #include <sys/types.h>		/* stat() */
 #include <sys/wait.h>		/* wait() */
@@ -73,12 +75,14 @@ extern void job_adjust_fini();
 #define	LD_SUPPORT_ENV_VAR_32	"SGS_SUPPORT_32"
 #define	LD_SUPPORT_ENV_VAR_64	"SGS_SUPPORT_64"
 #define	LD_SUPPORT_MAKE_LIB	"libmakestate.so.1"
+#ifndef __APPLE__
 #ifdef __x86
 #define	LD_SUPPORT_MAKE_ARCH	"i386"
 #elif __sparc
 #define	LD_SUPPORT_MAKE_ARCH	"sparc"
 #else
-#error "Unsupported architecture"
+#define	LD_SUPPORT_MAKE_ARCH	"amd64"
+#endif
 #endif
 
 /*
@@ -143,7 +147,9 @@ static	void		read_environment(Boolean);
 static	void		read_files_and_state(int, char **);
 static	Boolean		read_makefile(Name, Boolean, Boolean, Boolean);
 static	void		report_recursion(Name);
+#ifndef __APPLE__
 static	void		set_sgs_support(void);
+#endif
 static	void		setup_for_projectdir(void);
 static	void		setup_makeflags_argv(void);
 static	void		report_dir_enter_leave(Boolean entering);
@@ -1684,6 +1690,7 @@ add_to_env(const char *var, const char *value, const char *fallback)
  * /opt/local/lib/libmakestate.so.1:libmakestate.so.1. We still want to search
  * the original location just as a safety measure.
  */
+#ifndef __APPLE__
 static void
 set_sgs_support()
 {
@@ -1742,6 +1749,7 @@ set_sgs_support()
 	free(lib64);
 	free(origin);
 }
+#endif /* !__APPLE__ */
 
 /*
  *	read_files_and_state(argc, argv)
@@ -2339,7 +2347,9 @@ read_files_and_state(int argc, char **argv)
 	}
 
 	if (!posix && !svr4) {
+#ifndef __APPLE__
 		set_sgs_support();
+#endif
 	}
 
 

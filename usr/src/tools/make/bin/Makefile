@@ -36,7 +36,11 @@ include ../../Makefile.tools
 include ../Makefile.com
 
 LDLIBS += ../lib/mksh/libmksh.a ../lib/vroot/libvroot.a
-LDLIBS += ../lib/bsd/libbsd.a -lc -lnsl -lumem
+LDLIBS += ../lib/bsd/libbsd.a -lc
+SunOS_EXTRA_LDLIBS = -lnsl -lumem
+Linux_EXTRA_LDLIBS = -lnsl
+Darwin_EXTRA_LDLIBS = -L/usr/local/lib -lintl
+LDLIBS += $($(BUILD_OS)_EXTRA_LDLIBS)
 NATIVE_LIBS += libnsl.so libumem.so
 
 CPPFLAGS += -D_FILE_OFFSET_BITS=64

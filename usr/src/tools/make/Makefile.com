@@ -14,6 +14,23 @@
 
 include $(SRC)/Makefile.native
 
+BUILD_OS:sh= uname -s
+
 MAKE_INCLUDE= $(SRC)/cmd/make/include
 CFLAGS += $(CCVERBOSE)
 CPPFLAGS = -I$(MAKE_INCLUDE) $(MAKE_DEFS)
+
+#
+# On Darwin, Clang treats sprintf/vsprintf/strcat/mktemp as deprecated and
+# reports them as errors.  These are in legacy Sun code that is not
+# security-sensitive in the build-tool context; suppress the warnings rather
+# than rewriting every call site.  Also suppress format-security for the
+# same reason.
+#
+Darwin_CCERRWARN = \
+	-_gcc=-Wno-deprecated-declarations \
+	-_gcc=-Wno-format-security \
+	-_gcc=-Wno-format-nonliteral \
+	-_gcc=-Wno-format
+
+CCERRWARN += $($(BUILD_OS)_CCERRWARN)

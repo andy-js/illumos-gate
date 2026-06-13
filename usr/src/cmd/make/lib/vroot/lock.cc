@@ -160,18 +160,18 @@ file_lock_error(char *msg, char *file, const char *str, char *arg1, char *arg2)
 	int		len, err;
 	char		*ptr;
 
-	sprintf(msg, gettext("Could not lock file `%s'; "), file);
+	snprintf(msg, MAXPATHLEN, gettext("Could not lock file `%s'; "), file);
 	len = strlen(msg);
-	sprintf(&msg[len], str, arg1, arg2);
-	strcat(msg, gettext(" failed - "));
+	snprintf(&msg[len], MAXPATHLEN - len, str, arg1, arg2);
+	strncat(msg, gettext(" failed - "), MAXPATHLEN - strlen(msg) - 1);
 
 	err = errno;
 	errno = 0;
 	ptr = strerror(err);
 	if (errno != EINVAL) {
-		strcat(msg, ptr);
+		strncat(msg, ptr, MAXPATHLEN - strlen(msg) - 1);
 	} else {
 		len = strlen(msg);
-		sprintf(&msg[len], "errno %d", err);
+		snprintf(&msg[len], MAXPATHLEN - len, "errno %d", err);
 	}
 }

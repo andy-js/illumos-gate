@@ -46,6 +46,7 @@
 #include <mksh/macro.h>		/* SETVAR() */
 #include <mksh/misc.h>		/* enable_interrupt() */
 #include <stdarg.h>		/* va_list, va_start(), va_end() */
+#include <unistd.h>		/* getcwd() */
 #include <vroot/report.h>	/* SUNPRO_DEPENDENCIES */
 #include <libintl.h>
 

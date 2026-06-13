@@ -16,6 +16,10 @@
 #ifdef __APPLE__
 
 #include <stddef.h>
+/* wcslen() and other wide-string functions live in <wchar.h> on macOS
+ * but illumos code often only includes <stdlib.h> (which provides wchar_t).
+ */
+#include <wchar.h>
 
 #ifndef _REALLOCARRAY_DECLARED
 #define	_REALLOCARRAY_DECLARED

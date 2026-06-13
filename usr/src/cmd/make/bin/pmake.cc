@@ -36,7 +36,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/utsname.h>
+#ifndef __APPLE__
 #include <rpc/rpc.h>		/* host2netname(), netname2host() */
+#endif
 #include <libintl.h>
 
 /*
@@ -193,13 +195,15 @@ read_make_machines(Name make_machines_name)
 	local_host_wslen = wcslen(local_host);
 
 	// There is no getdomainname() function on Solaris.
-	// And netname2host() function does not work on Linux.
+	// And netname2host() function does not work on Linux or Darwin.
 	// So we have to use different APIs.
+#ifndef __APPLE__
 	if (host2netname(mbs_buffer, NULL, NULL) &&
 	    netname2host(mbs_buffer, mbs_buffer2, MAXNETNAMELEN+1)) {
 		MBSTOWCS(full_host, mbs_buffer2);
 		full_host_wslen = wcslen(full_host);
 	}
+#endif
 
 	for (ms = make_machines_list;
 	     (ms) && (*ms );

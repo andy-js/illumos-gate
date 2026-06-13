@@ -11,10 +11,27 @@
 
 # Copyright 2015, Richard Lowe.
 
-SUBDIRS=bsd \
+BUILD_OS:sh= uname -s
+
+#
+# makestate is a Solaris LD_AUDIT shared library used for dependency
+# tracking.  macOS does not support LD_AUDIT, so skip it on Darwin.
+#
+SunOS_SUBDIRS=bsd \
 	makestate \
 	mksh \
 	vroot
+
+Linux_SUBDIRS=bsd \
+	makestate \
+	mksh \
+	vroot
+
+Darwin_SUBDIRS=bsd \
+	mksh \
+	vroot
+
+SUBDIRS=$($(BUILD_OS)_SUBDIRS)
 
 all	:=	TARGET = all
 install :=	TARGET = install

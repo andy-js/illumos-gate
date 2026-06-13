@@ -45,6 +45,7 @@
 #include <mksh/misc.h>
 #include <stdarg.h>		/* va_list, va_start(), va_end() */
 #include <stdlib.h>		/* mbstowcs() */
+#include <unistd.h>		/* getcwd() */
 #include <sys/signal.h>		/* SIG_DFL */
 #include <sys/wait.h>		/* wait() */
 
@@ -106,7 +107,7 @@ getmem(size_t size)
 {
 	char *result = (char *)malloc(size);
 	if (result == NULL) {
-		(void) fprintf(stderr, "*** Error: malloc(%d) failed: %s\n%s",
+		(void) fprintf(stderr, "*** Error: malloc(%zu) failed: %s\n%s",
 		    size, strerror(errno),
 		    gettext("mksh: Fatal error: Out of memory\n"));
 		exit(1);
