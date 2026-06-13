@@ -66,6 +66,7 @@ COMMON_SUBDIRS=		\
 	acctadm		\
 	arch		\
 	asa		\
+	ast		\
 	audio		\
 	auths		\
 	autopush	\
@@ -197,6 +198,7 @@ COMMON_SUBDIRS=		\
 	growfs		\
 	grpck		\
 	gss		\
+	hal		\
 	halt		\
 	head		\
 	hostid		\
@@ -233,7 +235,7 @@ COMMON_SUBDIRS=		\
 	kvmstat		\
 	last		\
 	lastcomm	\
-	$(LATENCYTOP_SUBDIRS_$(BUILD_OS))	\
+	latencytop	\
 	ldap		\
 	ldapcachemgr	\
 	lgrpinfo	\
@@ -263,7 +265,7 @@ COMMON_SUBDIRS=		\
 	makekey		\
 	man		\
 	mandoc		\
-	$(MDB_SUBDIRS_$(BUILD_OS))	\
+	mdb		\
 	mesg		\
 	mkdir		\
 	mkfifo		\
@@ -355,7 +357,9 @@ COMMON_SUBDIRS=		\
 	rm		\
 	rmdir		\
 	rmformat	\
+	rmmount		\
 	rmt		\
+	rmvolmgr	\
 	roles		\
 	rpcbind		\
 	rpcgen		\
@@ -445,6 +449,8 @@ COMMON_SUBDIRS=		\
 	varpd		\
 	vgrind		\
 	vi		\
+	volcheck	\
+	volrmmount	\
 	vrrpadm		\
 	vscan		\
 	vt		\
@@ -524,6 +530,7 @@ MSGSUBDIRS=		\
 	acctadm		\
 	allocate	\
 	asa		\
+	ast		\
 	audio		\
 	audit		\
 	auditconfig	\
@@ -681,6 +688,8 @@ MSGSUBDIRS=		\
 	rm		\
 	rmdir		\
 	rmformat	\
+	rmmount		\
+	rmvolmgr	\
 	sasinfo		\
 	sbdadm		\
 	scadm		\
@@ -724,6 +733,8 @@ MSGSUBDIRS=		\
 	valtools	\
 	vgrind		\
 	vi		\
+	volcheck	\
+	volrmmount	\
 	vrrpadm		\
 	vscan		\
 	w		\
@@ -795,30 +806,9 @@ _dc :=		TARGET = _dc
 
 .KEEP_STATE:
 
-# Packages requiring dbus-glib; only available on Solaris/illumos and Linux hosts
-DBUS_SUBDIRS_SunOS =	hal rmmount rmvolmgr volcheck volrmmount
-DBUS_SUBDIRS_Linux =	hal rmmount rmvolmgr volcheck volrmmount
-DBUS_MSGSUBDIRS_SunOS =	rmmount rmvolmgr volcheck volrmmount
-DBUS_MSGSUBDIRS_Linux =	rmmount rmvolmgr volcheck volrmmount
+SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS)
 
-# ksh93/ast packages require /usr/bin/ksh93 (bootstrap dep); exclude on Darwin
-AST_SUBDIRS_SunOS =	ast
-AST_SUBDIRS_Linux =	ast
-AST_MSGSUBDIRS_SunOS =	ast
-AST_MSGSUBDIRS_Linux =	ast
-
-# mdb (Modular Debugger) is deeply Solaris/kernel-specific; exclude on Darwin
-MDB_SUBDIRS_SunOS =	mdb
-MDB_SUBDIRS_Linux =	mdb
-
-# latencytop uses DTrace and elfwrap (/usr/bin/elfwrap) which are not available
-# on Darwin; the tool is also Linux/illumos-kernel-specific.
-LATENCYTOP_SUBDIRS_SunOS =	latencytop
-LATENCYTOP_SUBDIRS_Linux =	latencytop
-
-SUBDIRS = $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS) $(DBUS_SUBDIRS_$(BUILD_OS)) $(AST_SUBDIRS_$(BUILD_OS))
-
-.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AST_MSGSUBDIRS_$(BUILD_OS)) $(AUDITSUBDIRS)
+.PARALLEL:	$(SUBDIRS) $(MSGSUBDIRS) $(AUDITSUBDIRS)
 
 all install clean clobber: $(FIRST_SUBDIRS) .WAIT $(SUBDIRS) \
 	$(AUDITSUBDIRS)
@@ -838,7 +828,7 @@ check:
 # some level of parallelization, causing some of the _dc objects
 # not to be built.
 #
-_msg: $(MSGSUBDIRS) $(DBUS_MSGSUBDIRS_$(BUILD_OS)) $(AST_MSGSUBDIRS_$(BUILD_OS)) $($(MACH)_MSGSUBDIRS) .WAIT _dc
+_msg: $(MSGSUBDIRS) $($(MACH)_MSGSUBDIRS) .WAIT _dc
 
 _dc: $(DCSUBDIRS)
 
@@ -850,9 +840,7 @@ ast:	isaexec
 print:	lp
 fmt:	mailx
 
-$(FIRST_SUBDIRS) $(SUBDIRS) $(DBUS_SUBDIRS_SunOS) $(DBUS_SUBDIRS_Linux) \
-$(AST_SUBDIRS_SunOS) $(AST_SUBDIRS_Linux) \
-$(AUDITSUBDIRS): FRC
+$(FIRST_SUBDIRS) $(SUBDIRS) $(AUDITSUBDIRS): FRC
 		cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

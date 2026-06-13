@@ -77,3 +77,11 @@ CTFCONVERT=	:
 CTFMERGE=	:
 PROCESS_CTF=
 POST_PROCESS_O=
+
+#
+# On Darwin, native tools are Mach-O binaries.  The illumos mcs(1) can only
+# process ELF files, so suppress PROCESS_COMMENT and just run strip -x.
+#
+BUILD_OS:sh=	uname -s
+Darwin_POST_PROCESS=	$(STRIP_STABS)
+POST_PROCESS=		$($(BUILD_OS)_POST_PROCESS)
