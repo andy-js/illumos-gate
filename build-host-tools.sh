@@ -897,6 +897,38 @@ fi
 # tools/onbld/ into the proto area so the build can skip bldtools.
 # ---------------------------------------------------------------
 echo ""
+# ---------------------------------------------------------------
+# Build smatch (static analysis shadow compiler)
+# ---------------------------------------------------------------
+echo ""
+echo "=== Building smatch ==="
+
+SMATCH_SRC="$SRC/tools/smatch/src"
+SMATCH_OUT="$ONBLD_BIN/smatch"
+SMATCH_DATA="$SRC/tools/proto/root_${MACH}-nd/opt/onbld/share/smatch"
+DARWIN_COMPAT="$SRC/tools/darwin-compat"
+
+OPENSSL_PREFIX=$(brew --prefix openssl@3 2>/dev/null)
+
+if [ -z "$OPENSSL_PREFIX" ]; then
+  echo "  ✗ smatch skipped: openssl@3 not found (brew install openssl@3)"
+else
+  chmod 755 "$SMATCH_OUT" 2>/dev/null || true
+  if make -C "$SMATCH_SRC" -j8 CC=clang OS=linux \
+    CFLAGS="-O2 -std=gnu99 -Wno-deprecated-declarations -I$DARWIN_COMPAT -I$OPENSSL_PREFIX/include" \
+    GCC_BASE=/no/such/dir VERSION=0.6.1-rc1-il-7 \
+    SMATCHDATADIR="$SMATCH_DATA" \
+    LDFLAGS="-L$OPENSSL_PREFIX/lib" \
+    SMATCH_LDFLAGS="-lsqlite3 -lcrypto -lm" \
+    smatch > /tmp/smatch_build.log 2>&1; then
+    cp "$SMATCH_SRC/smatch" "$SMATCH_OUT"
+    echo "  ✓ smatch built"
+  else
+    echo "  ✗ smatch failed:"
+    grep "error:" /tmp/smatch_build.log | grep -v deprecated | head -5
+  fi
+fi
+
 echo "=== Installing script tools ==="
 
 TOOLS_SRC="$SRC/tools"
@@ -955,7 +987,7 @@ echo "  .bldtools_done stamp created"
 
 echo ""
 echo "=== Summary ==="
-for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl; do
+for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl smatch; do
   if [ -x "$ONBLD_BIN/$tool" ]; then
     echo "  ✓ $tool"
   else

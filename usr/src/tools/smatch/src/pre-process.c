@@ -2308,7 +2308,7 @@ void init_include_path(void)
 	char arch[32];
 	char os[32];
 
-	fp = popen("/bin/uname -m", "r");
+	fp = popen("uname -m", "r");
 	if (!fp)
 		return;
 	if (!fgets(arch, sizeof(arch) - 1, fp))
@@ -2317,7 +2317,7 @@ void init_include_path(void)
 	if (arch[strlen(arch) - 1] == '\n')
 		arch[strlen(arch) - 1] = '\0';
 
-	fp = popen("/bin/uname -o", "r");
+	fp = popen("uname -o", "r");
 	if (!fp)
 		return;
 	fgets(os, sizeof(os) - 1, fp);
