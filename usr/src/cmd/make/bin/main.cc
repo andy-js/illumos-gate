@@ -55,6 +55,8 @@
 
 #ifndef __APPLE__
 #	include <sys/systeminfo.h>	/* sysinfo() */
+#else
+extern "C" int _NSGetExecutablePath(char *buf, unsigned int *bufsize);
 #endif
 
 #include <sys/types.h>		/* stat() */
@@ -1639,13 +1641,22 @@ make_install_prefix(void)
 	char origin[PATH_MAX];
 	char *dir;
 
+#ifdef __APPLE__
+	uint32_t size = sizeof(origin);
+	if (_NSGetExecutablePath(origin, &size) != 0)
+		fatal("failed to get executable path\n");
+	char resolved[PATH_MAX];
+	if (realpath(origin, resolved) == NULL)
+		fatal("failed to resolve executable path\n");
+	return strdup(dirname(resolved));
+#else
 	if ((ret = readlink("/proc/self/path/a.out", origin,
 	    PATH_MAX - 1)) < 0)
 		fatal("failed to read origin from /proc\n");
 
-
 	origin[ret] = '\0';
 	return strdup(dirname(origin));
+#endif
 }
 
 static char *
