@@ -167,9 +167,9 @@ r:	CHAR
 		$$.i = mn0(DOT);
 		}
 	| CCL
-	{	$$.i = mn1(RCCL,$1.i); }
+	{	$$.i = mn1(RCCL,(lexint_t)$1.cp); }
 	| NCCL
-	{	$$.i = mn1(RNCCL,$1.i); }
+	{	$$.i = mn1(RNCCL,(lexint_t)$1.cp); }
 	| r '*'
 	{	$$.i = mn1(STAR,$1.i); }
 	| r '+'
@@ -314,17 +314,16 @@ yylex(void)
 						sectbegin = TRUE;
 						i = treesize*(sizeof(*name)+sizeof(*left)+
 							sizeof(*right)+sizeof(*nullstr)+sizeof(*parent))+ALITTLEEXTRA;
-						c = (int)myalloc(i,1);
-						if(c == 0)
+						p = (CHR *)myalloc(i,1);
+						if(p == NULL)
 							error("Too little core for parse tree");
-						p = (CHR *)c;
 						free(p);
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
 						name = (int *)myalloc(treesize,sizeof(*name));
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
-						left = (int *)myalloc(treesize,sizeof(*left));
+						left = (lexint_t *)myalloc(treesize,sizeof(*left));
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
-						right = (int *)myalloc(treesize,sizeof(*right));
+						right = (lexint_t *)myalloc(treesize,sizeof(*right));
 						nullstr = myalloc(treesize,sizeof(*nullstr));
 						/*LINTED: E_BAD_PTR_CAST_ALIGN*/
 						parent = (int *)myalloc(treesize,sizeof(*parent));

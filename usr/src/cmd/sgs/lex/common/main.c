@@ -33,6 +33,9 @@
 /* Copyright 1976, Bell Telephone Laboratories, Inc. */
 
 #include <string.h>
+#ifdef __APPLE__
+#include <unistd.h>	/* optarg, getopt */
+#endif
 #include "once.h"
 #include "sgs.h"
 #include <locale.h>
@@ -77,6 +80,9 @@ main(int argc, char **argv)
 
 	sargv = argv;
 	sargc = argc;
+#ifdef __APPLE__
+	errorf = stderr;	/* once.h defers this to runtime on macOS */
+#endif
 	(void) setlocale(LC_ALL, "");
 #ifdef DEBUG
 	while ((c = getopt(argc, argv, "dyctvnewVQ:Y:")) != EOF) {

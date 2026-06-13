@@ -53,21 +53,19 @@ SunOS_BOOT_SUBDIRS=	\
 	lex
 
 #
-# On Darwin, lex and yacc are provided as flex/bison wrapper scripts
-# installed by build-host-tools.sh.  The Solaris lex/yacc source uses
-# Solaris-specific wide-character APIs (widec.h, watoi, wcsetno) that
-# are not available on macOS; skip the source build here.
-#
-# smatch is also excluded: it requires illumos GCC (used as a plugin
-# host) which is not available on macOS.  The cw wrapper strips -smatch
-# flags when smatch is not configured as the primary compiler.
+# On Darwin, smatch is excluded (requires illumos GCC as a plugin host).
+# lex and yacc are now built from source (cmd/sgs/lex and cmd/sgs/yacc)
+# using darwin-compat shims for <widec.h>, <values.h>, <malloc.h>, and
+# <libintl.h>.  The old flex/bison wrapper scripts are retired.
 #
 Darwin_BOOT_SUBDIRS=	\
 	cw		\
 	.WAIT		\
 	install.bin	\
 	.WAIT		\
-	ctf
+	ctf		\
+	yacc		\
+	lex
 
 Linux_BOOT_SUBDIRS=	$(SunOS_BOOT_SUBDIRS)
 

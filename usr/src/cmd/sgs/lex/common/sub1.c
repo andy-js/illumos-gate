@@ -673,7 +673,7 @@ gch(void)
 }
 
 int
-mn2(int a, int d, int c)
+mn2(int a, lexint_t d, lexint_t c)
 {
 	if (tptr >= treesize) {
 		tptr++;
@@ -720,7 +720,7 @@ mn2(int a, int d, int c)
 }
 
 int
-mn1(int a, int d)
+mn1(int a, lexint_t d)
 {
 	if (tptr >= treesize) {
 		tptr++;

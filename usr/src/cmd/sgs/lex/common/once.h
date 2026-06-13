@@ -63,7 +63,13 @@ int	ctable[2*NCH] = {
 };
 
 int	ZCH = NCH;
-FILE	*fout = NULL, *errorf = {stderr};
+FILE	*fout = NULL,
+#ifdef __APPLE__
+/* stderr is not a compile-time constant on macOS; initialize at runtime */
+	*errorf = NULL;
+#else
+	*errorf = {stderr};
+#endif
 int	sect = DEFSECTION;
 int	prev = '\n';	/* previous input character */
 int	pres = '\n';	/* present input character */
@@ -107,8 +113,8 @@ int chset;	/* 1 = char set modified */
 FILE *fin, *fother;
 int fptr;
 int *name;
-int *left;
-int *right;
+lexint_t *left;
+lexint_t *right;
 int *parent;
 Boolean *nullstr;
 int tptr;

@@ -31,6 +31,20 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
+
+/*
+ * The parse tree arrays (left[], right[], name[], parent[]) store both small
+ * integer node indices and, in certain cases (RCCL, RNCCL, RSCON, RXSCON),
+ * raw CHR * pointer values.  On 32-bit ILP32 Solaris this is fine since
+ * sizeof(int) == sizeof(void *).  On 64-bit platforms (macOS) pointers are
+ * 8 bytes and int is 4, so we use intptr_t to avoid truncation.
+ */
+#ifdef __APPLE__
+typedef intptr_t lexint_t;
+#else
+typedef int lexint_t;
+#endif
 
 #include <widec.h>
 #include <wctype.h>
@@ -189,8 +203,8 @@ extern int prev;	/* previous input character */
 extern int pres;	/* present input character */
 extern int peek;	/* next input character */
 extern int *name;
-extern int *left;
-extern int *right;
+extern lexint_t *left;
+extern lexint_t *right;
 extern int *parent;
 extern Boolean *nullstr;
 extern int tptr;
@@ -274,8 +288,8 @@ int cpyact(void);
 int lookup(CHR *s, CHR **t);
 int usescape(int c);
 int alpha(int c);
-int mn2(int a, int d, int c);
-int mn1(int a, int d);
+int mn2(int a, lexint_t d, lexint_t c);
+int mn1(int a, lexint_t d);
 int mn0(int a);
 int dupl(int n);
 
