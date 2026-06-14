@@ -159,6 +159,16 @@
 #include <sys/utsname.h>
 #include <sys/wait.h>
 
+/*
+ * __x86 is a Solaris compiler predefined for the x86 family (both 32- and
+ * 64-bit).  Standard C compilers on other platforms (macOS, Linux) use
+ * __i386__ / __x86_64__ instead.  Normalise here so the rest of this file
+ * can use the Solaris convention without per-site ifdefs.
+ */
+#if !defined(__x86) && (defined(__i386__) || defined(__x86_64__))
+#define	__x86
+#endif
+
 #define	CW_F_CXX	0x01
 #define	CW_F_SHADOW	0x02
 #define	CW_F_EXEC	0x04
@@ -245,7 +255,7 @@ typedef struct xarch_table {
  * The translation table for the -xarch= flag used in the Studio compilers.
  */
 static const xarch_table_t xtbl[] = {
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 	{ "generic",	SS11, {NULL} },
 	{ "generic64",	(SS11|M64), { "-m64", "-mtune=opteron" } },
 	{ "amd64",	(SS11|M64), { "-m64", "-mtune=opteron" } },
@@ -259,7 +269,7 @@ static const xarch_table_t xtbl[] = {
 static int xtbl_size = sizeof (xtbl) / sizeof (xarch_table_t);
 
 static const char *xchip_tbl[] = {
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 	"386",		"-mtune=i386", NULL,
 	"486",		"-mtune=i486", NULL,
 	"pentium",	"-mtune=pentium", NULL,
@@ -269,9 +279,9 @@ static const char *xchip_tbl[] = {
 };
 
 static const char *xtarget_tbl[] = {
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 	"pentium_pro",	"-march=pentiumpro", NULL,
-#endif	/* __x86 || __x86_64__ || __i386__ */
+#endif	/* __x86 */
 	NULL,		NULL
 };
 
@@ -890,7 +900,7 @@ do_gcc(cw_ictx_t *ctx)
 			}
 			if (strcmp(arg, "-m64") == 0) {
 				newae(ctx->i_ae, "-m64");
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 				newae(ctx->i_ae, "-mtune=opteron");
 #endif
 				mflag |= M64;
@@ -1056,12 +1066,12 @@ do_gcc(cw_ictx_t *ctx)
 				break;
 			}
 
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 			if (strcmp(arg, "-Wu,-save_args") == 0) {
 				newae(ctx->i_ae, "-msave-args");
 				break;
 			}
-#endif	/* __x86 || __x86_64__ || __i386__ */
+#endif	/* __x86 */
 			error(arg);
 			break;
 		case 'X':
@@ -1108,7 +1118,7 @@ do_gcc(cw_ictx_t *ctx)
 
 				error(arg);
 				break;
-#if defined(__x86) || defined(__x86_64__) || defined(__i386__)
+#if defined(__x86)
 			case 'm':
 				if (strcmp(arg, "-xmodel=kernel") == 0) {
 					newae(ctx->i_ae, "-ffreestanding");
@@ -1119,7 +1129,7 @@ do_gcc(cw_ictx_t *ctx)
 				}
 				error(arg);
 				break;
-#endif	/* __x86 || __x86_64__ || __i386__ */
+#endif	/* __x86 */
 			case 'O':
 				if (strncmp(arg, "-xO", 3) == 0) {
 					size_t len = strlen(arg);
