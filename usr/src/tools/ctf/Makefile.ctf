@@ -53,6 +53,7 @@ HDRDIRS_Darwin= \
 	-I$(SRC)/lib/libctf/common \
 	-I$(SRC)/lib/libdwarf/common \
 	-I$(NATIVE_ADJUNCT)/include \
+	-DHAVE_LIBELF_H=1 \
 	-_clang=-idirafter$(SRC)/uts/common \
 	-_clang=-idirafter$(SRC)/uts/intel
 

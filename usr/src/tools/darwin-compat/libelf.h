@@ -25,8 +25,8 @@
 #define	__LIBELF_HEADER_ELF_H <elf.h>
 #endif
 
-#include <libelf.h>
-#include <gelf.h>
+#include_next <libelf.h>
+#include_next <gelf.h>
 
 /*
  * Solaris-specific type used by setdynflag.c and other ELF tools.

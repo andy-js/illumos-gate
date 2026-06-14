@@ -7,6 +7,6 @@
 #ifndef _GELF_DARWIN_COMPAT_H
 #define	_GELF_DARWIN_COMPAT_H
 #ifdef __APPLE__
-#include <gelf.h>
+#include_next <gelf.h>
 #endif	/* __APPLE__ */
 #endif	/* _GELF_DARWIN_COMPAT_H */

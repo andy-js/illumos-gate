@@ -128,6 +128,18 @@ ZFATALWARNINGS_Linux=	-Wl,-zfatal-warnings
 ZFATALWARNINGS_Darwin=
 ZFATALWARNINGS=		$(ZFATALWARNINGS_$(BUILD_OS))
 
+#
+# LDCHECKS in Makefile.master uses $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%) which
+# produces "=libc.so" when ZASSERTDEFLIB is empty, confusing the linker.
+# Override LDCHECKS for Darwin where none of the -z checks apply.
+#
+LDCHECKS_SunOS=		$(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS) \
+			$(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
+LDCHECKS_Linux=		$(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS) \
+			$(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
+LDCHECKS_Darwin=
+LDCHECKS=		$(LDCHECKS_$(BUILD_OS))
+
 NATIVE_LIBS += libc.so
 
 GSHARED = -shared
