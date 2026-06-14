@@ -28,6 +28,10 @@ CCERRWARN += -_gcc=-Wno-unused-variable
 CCERRWARN += -_gcc=-Wno-unused-function
 CCERRWARN += -_gcc=-Wno-unused-value
 CCERRWARN += -_gcc=-Wno-uninitialized
+CCERRWARN += -_clang=-Wno-unused-variable
+CCERRWARN += -_clang=-Wno-deprecated-declarations
+CCERRWARN += -_clang=-Wno-unused-value
+CCERRWARN += -_clang=-Wno-unused-function
 
 all: $(LIBS)
 

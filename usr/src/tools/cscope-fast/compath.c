@@ -129,8 +129,8 @@ compath(char *pathname)
 			 *	is not "." or ".."
 			 */
 
-			if ((*nextchar == '.') &&
-			    (*(nextchar + 1) == '/') ||
+			if (((*nextchar == '.') &&
+			    (*(nextchar + 1) == '/')) ||
 			    ((*(nextchar + 1) == '.') &&
 			    (*(nextchar + 2) == '/'))) {
 				/* EMPTY */;

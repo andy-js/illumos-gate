@@ -47,6 +47,10 @@ CPPFLAGS += -D_FILE_OFFSET_BITS=64
 
 CCERRWARN += -_gcc=-Wno-unused-variable
 CCERRWARN += -_gcc=-Wno-parentheses
+CCERRWARN += -_clang=-Wno-unused-variable
+CCERRWARN += -_clang=-Wno-deprecated-declarations
+CCERRWARN += -_clang=-Wno-format-security
+CCERRWARN += -_clang=-Wno-parentheses
 
 all: $(LIBS)
 

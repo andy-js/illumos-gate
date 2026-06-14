@@ -69,6 +69,9 @@ CPPFLAGS +=	-_clang=-idirafter$(SRC)/uts/common/krtld \
 # Necessary because we're a non-debug build in a debug environment, because
 # of being in src/tools
 CERRWARN += -_gcc=-Wno-unused-but-set-variable
+CERRWARN += -_clang=-Wno-parentheses
+CERRWARN += -_clang=-Wno-switch
+CERRWARN += -_clang=-Wno-unused-but-set-variable
 
 include		$(SRC)/Makefile.native
 include		$(SRC)/Makefile.master.64

@@ -36,6 +36,8 @@ CFLAGS += $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-unused
 CERRWARN += -_clang=-Wno-deprecated-declarations
+CERRWARN += -_clang=-Wno-unused-but-set-variable
+CERRWARN += -_clang=-Wno-parentheses
 
 
 .KEEP_STATE:

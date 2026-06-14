@@ -27,6 +27,10 @@ install:	all .WAIT $(ROOTONBLDMACHPROG)
 # clang treats fprintf(fp, var) as -Wformat-security; rpcgen is a code
 # generator and these patterns are intentional.
 CERRWARN	+= -_clang=-Wno-format-security
+CERRWARN	+= -_clang=-Wno-switch
+CERRWARN	+= -_clang=-Wno-dangling-else
+CERRWARN	+= -_clang=-Wno-char-subscripts
+CERRWARN	+= -_clang=-Wno-parentheses
 
 clean:
 		$(RM) $(PROG) $(OBJS)

@@ -96,13 +96,73 @@ CPPFLAGS +=	$($(UNAME_S)_INTL_CPPFLAGS)
 # Use -Wl,-zassert-deflib on SunOS and Linux so the linker verifies that
 # every library reference is satisfied.  Not supported by macOS ld, so
 # clear it for Darwin (Makefile.tools has already done so globally, but
-# this Makefile.com is included after Makefile.tools, so we repeat the
-# pattern here for clarity).
+# cmd/Makefile.cmd re-includes Makefile.master, which resets these variables.
+# Re-apply Darwin overrides here since this file is included last).
 #
 ZASSERTDEFLIB_SunOS=	-Wl,-zassert-deflib
 ZASSERTDEFLIB_Linux=	-Wl,-zassert-deflib
 ZASSERTDEFLIB_Darwin=
 ZASSERTDEFLIB=		$(ZASSERTDEFLIB_$(BUILD_OS))
+
+BDIRECT_SunOS=		-Wl,-Bdirect
+BDIRECT_Linux=		-Wl,-Bdirect
+BDIRECT_Darwin=
+BDIRECT=		$(BDIRECT_$(BUILD_OS))
+
+ZGUIDANCE_SunOS=	-Wl,-zguidance
+ZGUIDANCE_Linux=	-Wl,-zguidance
+ZGUIDANCE_Darwin=
+ZGUIDANCE=		$(ZGUIDANCE_$(BUILD_OS))
+
+ZFATALWARNINGS_SunOS=	-Wl,-zfatal-warnings
+ZFATALWARNINGS_Linux=	-Wl,-zfatal-warnings
+ZFATALWARNINGS_Darwin=
+ZFATALWARNINGS=		$(ZFATALWARNINGS_$(BUILD_OS))
+
+ZTEXT_SunOS=		-Wl,-ztext
+ZTEXT_Linux=		-Wl,-ztext
+ZTEXT_Darwin=
+ZTEXT=			$(ZTEXT_$(BUILD_OS))
+
+ZDEFS_SunOS=		-Wl,-zdefs
+ZDEFS_Linux=		-Wl,-zdefs
+ZDEFS_Darwin=
+ZDEFS=			$(ZDEFS_$(BUILD_OS))
+
+ZIGNORE_SunOS=		-Wl,-zignore
+ZIGNORE_Linux=		-Wl,-zignore
+ZIGNORE_Darwin=
+ZIGNORE=		$(ZIGNORE_$(BUILD_OS))
+
+LDCHECKS_SunOS=		$(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS) \
+			$(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
+LDCHECKS_Linux=		$(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS) \
+			$(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
+LDCHECKS_Darwin=
+LDCHECKS=		$(LDCHECKS_$(BUILD_OS))
+
+MAPFILE.NES_SunOS=	$(MAPFILE.NES_$(MACH))
+MAPFILE.NES_Linux=	$(MAPFILE.NES_$(MACH))
+MAPFILE.NES_Darwin=
+MAPFILE.PGA_SunOS=	$(SRC)/common/mapfiles/common/map.pagealign
+MAPFILE.PGA_Linux=	$(SRC)/common/mapfiles/common/map.pagealign
+MAPFILE.PGA_Darwin=
+MAPFILE.NED_SunOS=	$(MAPFILE.NED_$(MACH))
+MAPFILE.NED_Linux=	$(MAPFILE.NED_$(MACH))
+MAPFILE.NED_Darwin=
+MAPFILE.NES=		$(MAPFILE.NES_$(BUILD_OS))
+MAPFILE.PGA=		$(MAPFILE.PGA_$(BUILD_OS))
+MAPFILE.NED=		$(MAPFILE.NED_$(BUILD_OS))
+
+#
+# Clear per-library MAPFILES on Darwin: macOS ld (ld64) does not understand
+# ELF version scripts.  We use a dmake #if conditional so that MAPFILES is
+# only cleared on Darwin and left at its library-specific value on SunOS/Linux
+# where ELF version symbols are required.
+#
+#if $(BUILD_OS) == Darwin
+MAPFILES=
+#endif
 
 #
 # On Darwin, build native tools libraries as .dylib (the macOS shared library

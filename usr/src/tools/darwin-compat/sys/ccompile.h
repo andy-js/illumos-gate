@@ -181,7 +181,7 @@ extern "C" {
 #define	__HIDDEN		__attribute__((visibility("hidden")))
 #define	__cacheline_aligned	__aligned(_CACHE_LINE_SIZE)
 
-#if defined(__has_attribute)
+#if defined(__has_attribute) && !defined(__nonstring)
 #if __has_attribute(__nonstring__)
 /* To silence warnings about null terminator not fitting into an array. */
 #define	__nonstring	__attribute__((__nonstring__))

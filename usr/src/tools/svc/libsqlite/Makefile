@@ -14,6 +14,10 @@
 include $(SRC)/lib/libsqlite/Makefile.com
 include $(SRC)/tools/Makefile.tools
 
+#if $(BUILD_OS) == Darwin
+MAPFILES=
+#endif
+
 SRCDIR = $(SRC)/lib/libsqlite/src
 TOOLDIR = $(SRC)/lib/libsqlite/tool
 UNICODEDIR = $(SRC)/common/unicode

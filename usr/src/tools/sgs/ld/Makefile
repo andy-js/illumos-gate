@@ -43,6 +43,12 @@ RPATH =		'-R$$ORIGIN/../../lib/$(MACH)/64'
 include		$(SRC)/Makefile.master.64
 include		$(SRC)/Makefile.native
 
+CERRWARN +=	-_clang=-Wno-switch -_clang=-Wno-dangling-else
+
+#if $(BUILD_OS) == Darwin
+MAPFILES=
+#endif
+
 install: $(ROOTONBLDMACH64PROG)
 
 .KEEP_STATE:

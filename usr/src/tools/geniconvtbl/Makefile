@@ -32,9 +32,10 @@ include $(SRC)/tools/Makefile.tools
 
 CPPFLAGS	+= -I. -I$(SRCDIR)
 CERRWARN	+= $(CNOWARN_UNINIT)
-CERRWARN	+= -_gcc=-Wno-switch
-CERRWARN	+= -_gcc=-Wno-unused-variable
-CERRWARN	+= -_gcc=-Wno-implicit-function-declaration
+CERRWARN	+= -_gnu=-Wno-switch
+CERRWARN	+= -_gnu=-Wno-unused-variable
+CERRWARN	+= -_gnu=-Wno-implicit-function-declaration
+CERRWARN	+= -_gnu=-Wno-unused-label
 CERRWARN	+= -_clang=-Wno-unused-function
 # itm_error/compile() take char* but callers pass gettext() (const char*)
 CERRWARN	+= -_clang=-Wno-incompatible-pointer-types-discards-qualifiers

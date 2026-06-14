@@ -30,7 +30,8 @@ CPPFLAGS +=	-I$(CMDDIR) -I.
 # resulting -Wformat-security warnings on Darwin (where the fix would require
 # changing the illumos source to add explicit "%s" format strings).
 $(BUILD_OS)_CERRWARN_localedef = \
-	-_clang=-Wno-format-security
+	-_clang=-Wno-format-security \
+	-_gnu=-Wno-unused-label
 
 CERRWARN +=	$($(BUILD_OS)_CERRWARN_localedef)
 

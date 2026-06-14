@@ -65,7 +65,6 @@ CPPFLAGS=		-D_TS_ERRNO
 Darwin_LIBELF_PREFIX:sh=	brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf
 CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
 			-I$(Darwin_LIBELF_PREFIX)/include/libelf \
-			-D_BIT_FIELDS_LTOH \
 			-_clang=-idirafter$(SRC)/uts/common \
 			-_clang=-idirafter$(SRC)/uts/intel
 CPPFLAGS +=		$(CPPFLAGS_$(BUILD_OS))
@@ -127,6 +126,47 @@ ZFATALWARNINGS_SunOS=	-Wl,-zfatal-warnings
 ZFATALWARNINGS_Linux=	-Wl,-zfatal-warnings
 ZFATALWARNINGS_Darwin=
 ZFATALWARNINGS=		$(ZFATALWARNINGS_$(BUILD_OS))
+
+ZTEXT_SunOS=		-Wl,-ztext
+ZTEXT_Linux=		-Wl,-ztext
+ZTEXT_Darwin=
+ZTEXT=			$(ZTEXT_$(BUILD_OS))
+
+ZDEFS_SunOS=		-Wl,-zdefs
+ZDEFS_Linux=		-Wl,-zdefs
+ZDEFS_Darwin=
+ZDEFS=			$(ZDEFS_$(BUILD_OS))
+
+ZIGNORE_SunOS=		-Wl,-zignore
+ZIGNORE_Linux=		-Wl,-zignore
+ZIGNORE_Darwin=
+ZIGNORE=		$(ZIGNORE_$(BUILD_OS))
+
+MAPFILE.PGA_SunOS=	$(SRC)/common/mapfiles/common/map.pagealign
+MAPFILE.PGA_Linux=	$(SRC)/common/mapfiles/common/map.pagealign
+MAPFILE.PGA_Darwin=
+MAPFILE.PGA=		$(MAPFILE.PGA_$(BUILD_OS))
+
+MAPFILE.NED_SunOS=	$(MAPFILE.NED_$(MACH))
+MAPFILE.NED_Linux=	$(MAPFILE.NED_$(MACH))
+MAPFILE.NED_Darwin=
+MAPFILE.NED=		$(MAPFILE.NED_$(BUILD_OS))
+
+#
+# Solaris ELF-only linker flags: direct binding, lazy loading, -z checks.
+# These are used directly by individual tool Makefiles (e.g. find_elf,
+# ctfconvert) in their own LDFLAGS overrides, so we must clear the
+# variables themselves for Darwin rather than just clearing LDFLAGS.
+#
+BDIRECT_SunOS=		-Wl,-Bdirect
+BDIRECT_Linux=		-Wl,-Bdirect
+BDIRECT_Darwin=
+BDIRECT=		$(BDIRECT_$(BUILD_OS))
+
+ZLAZYLOAD_SunOS=	-Wl,-zlazyload
+ZLAZYLOAD_Linux=	-Wl,-zlazyload
+ZLAZYLOAD_Darwin=
+ZLAZYLOAD=		$(ZLAZYLOAD_$(BUILD_OS))
 
 #
 # LDCHECKS in Makefile.master uses $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%) which

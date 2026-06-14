@@ -45,7 +45,8 @@ NATIVE_LIBS	+= $($(BUILD_OS)_NATIVE_LIBS)
 Darwin_CERRWARN	= -_clang=-Wno-deprecated-declarations \
 		  -_clang=-Wno-format-extra-args \
 		  -_clang=-Wno-format \
-		  -_clang=-Wno-deprecated-non-prototype
+		  -_clang=-Wno-deprecated-non-prototype \
+		  -_clang=-Wno-char-subscripts
 CERRWARN	+= $($(BUILD_OS)_CERRWARN)
 
 .KEEP_STATE:

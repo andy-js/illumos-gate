@@ -354,8 +354,8 @@ main(int argc, char **argv)
 				++s;
 			}
 			/* if there is a file of source file names */
-			if (namefile != NULL &&
-			    (names = vpfopen(namefile, "r")) != NULL ||
+			if ((namefile != NULL &&
+			    (names = vpfopen(namefile, "r")) != NULL) ||
 			    (names = vpfopen(NAMEFILE, "r")) != NULL) {
 
 				/* read any -p option from it */
@@ -1053,7 +1053,7 @@ build(void)
 		if (samelist(oldrefs, srcdirs, nsrcdirs) == NO ||
 		    samelist(oldrefs, incdirs, nincdirs) == NO ||
 		    fscanf(oldrefs, "%d", &oldnum) != 1 ||
-		    fileversion >= 9 && fscanf(oldrefs, "%*s") != 0) {
+		    (fileversion >= 9 && fscanf(oldrefs, "%*s") != 0)) {
 			/* skip the string space size */
 			goto outofdate;
 		}

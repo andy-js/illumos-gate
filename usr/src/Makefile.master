@@ -246,13 +246,19 @@ $(SPARC_BLD)PERL_MACH=	sun4
 PERL_VARIANT=
 PERL_ARCH=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64int
 PERL_ARCH64=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64
-PYTHON3_VERSION=	3.9
-PYTHON3_PKGVERS=	-39
+PYTHON3_VERSION_SunOS=	3.9
+PYTHON3_VERSION_Linux=	3.9
+PYTHON3_VERSION_Darwin:sh= python3 -c "import sys; print('{}.{}'.format(*sys.version_info[:2]))" 2>/dev/null || echo 3.9
 PYTHON3_SUFFIX=
-PYTHON3_SunOS=		/usr/bin/python$(PYTHON3_VERSION)
-PYTHON3_Linux=		/usr/bin/python$(PYTHON3_VERSION)
+PYTHON3_SunOS=		/usr/bin/python$(PYTHON3_VERSION_SunOS)
+PYTHON3_Linux=		/usr/bin/python$(PYTHON3_VERSION_Linux)
 PYTHON3_Darwin:sh=	python3 -c "import sys; print(sys.executable)" 2>/dev/null || echo /usr/bin/python3
+PYTHON3_PKGVERS_SunOS=	-39
+PYTHON3_PKGVERS_Linux=	-39
+PYTHON3_PKGVERS_Darwin:sh= python3 -c "import sys; print('-{}{}'.format(*sys.version_info[:2]))" 2>/dev/null || echo -39
 PYTHON3=		$(PYTHON3_$(BUILD_OS))
+PYTHON3_VERSION=	$(PYTHON3_VERSION_$(BUILD_OS))
+PYTHON3_PKGVERS=	$(PYTHON3_PKGVERS_$(BUILD_OS))
 # BUILDPY3b should be overridden in the env file in order to build python
 # modules with a secondary python to aid migration between versions.
 BUILDPY3b=		$(POUND_SIGN)

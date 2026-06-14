@@ -24,5 +24,15 @@
 #
 # common target definitions for tool builds
 
+#
+# On Darwin, macOS ld does not understand ELF mapfiles.  Clear MAPFILES
+# here so that any $(MAPFILES:%=-Wl,-M%) expansions in LDFLAGS produce
+# nothing.  This is applied after the Makefile that includes us (and after
+# any Makefile.cmd re-include of Makefile.master) to guarantee effect.
+#
+#if $(BUILD_OS) == Darwin
+MAPFILES=
+#endif
+
 clobber: clean
 	-$(RM) $(PROG) $(CLOBBERFILES)

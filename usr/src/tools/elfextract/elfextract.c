@@ -198,7 +198,6 @@ main(int argc, char **argv)
 	uchar_t *ident;
 	void *hdr = NULL;
 	struct stat stats;
-	ssize_t r;
 	size_t pgsz;
 	uint_t len;
 

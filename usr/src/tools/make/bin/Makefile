@@ -54,6 +54,8 @@ CCERRWARN += -_gnu=-Wno-parentheses
 CCERRWARN += -_gnu=-Wno-unused-function
 CCERRWARN += -_gcc=-Wno-clobbered
 CCERRWARN += -_gnu=-Wno-uninitialized
+CCERRWARN += -_clang=-Wno-format
+CCERRWARN += -_clang=-Wno-deprecated-declarations
 
 ROOTLINKS = $(ROOTONBLDBINMACH)/dmake
 ROOTRULES = $(ROOTONBLDSHARE)/make.rules

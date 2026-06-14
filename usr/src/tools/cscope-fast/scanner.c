@@ -429,7 +429,7 @@ case 12:
 				return (ESUEND);
 			}
 			/* if the end of a function */
-			if ((braces == 0 || braces == 1 && classdef == YES) &&
+			if ((braces == 0 || (braces == 1 && classdef == YES)) &&
 			    fcndef == YES) {
 				fcndef = NO;
 				globalscope = YES;
@@ -603,8 +603,8 @@ case 23:
 			 * note: "#define a (b) {" and "#if defined(a)\n#"
 			 * are not
 			 */
-			if (braces == 0 && notpp() && rules == NO ||
-			    braces == 1 && classdef == YES) {
+			if ((braces == 0 && notpp() && rules == NO) ||
+			    (braces == 1 && classdef == YES)) {
 				fcndef = YES;
 				token = FCNDEF;
 				globalscope = NO;

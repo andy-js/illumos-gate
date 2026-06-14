@@ -63,6 +63,7 @@ CERRWARN +=	-_clang=-Wno-incompatible-pointer-types
 CERRWARN +=	-_clang=-Wno-implicit-function-declaration
 CERRWARN +=	-_clang=-Wno-macro-redefined
 CERRWARN +=	-_clang=-Wno-int-to-pointer-cast
+CERRWARN +=	-_clang=-Wno-logical-op-parentheses
 
 # not linted
 SMATCH=off

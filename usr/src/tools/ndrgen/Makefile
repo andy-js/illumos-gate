@@ -36,7 +36,7 @@ CFLAGS += $(CCVERBOSE)
 CERRWARN += $(CNOWARN_UNINIT)
 
 # because of labels from yacc
-ndr_parse.o := CERRWARN += -_gcc=-Wno-unused-label
+ndr_parse.o := CERRWARN += -_gnu=-Wno-unused-label
 ndr_parse.o := CERRWARN += -_clang=-Wno-typedef-redefinition
 
 CLEANFILES += $(OBJS) y.tab.c y.tab.h
