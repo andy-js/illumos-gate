@@ -93,15 +93,16 @@ LDLIBS +=	$($(UNAME_S)_INTL_LDLIBS)
 CPPFLAGS +=	$($(UNAME_S)_INTL_CPPFLAGS)
 
 #
-# ZASSERTDEFLIB must be defined before Makefile.master is included so that
-# the LDCHECKS pattern substitution in Makefile.master:721 evaluates correctly.
-# Makefile.master line 721: LDCHECKS += $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
-# If ZASSERTDEFLIB is undefined when this += is processed, the pattern produces
-# "=libc.so" instead of the correct "-Wl,-zassert-deflib=libc.so".  Defining
-# it here ensures the correct form, which cw then strips (as any -Wl,-z* flag)
-# for native macOS builds.
+# Use -Wl,-zassert-deflib on SunOS and Linux so the linker verifies that
+# every library reference is satisfied.  Not supported by macOS ld, so
+# clear it for Darwin (Makefile.tools has already done so globally, but
+# this Makefile.com is included after Makefile.tools, so we repeat the
+# pattern here for clarity).
 #
-ZASSERTDEFLIB=	-Wl,-zassert-deflib
+ZASSERTDEFLIB_SunOS=	-Wl,-zassert-deflib
+ZASSERTDEFLIB_Linux=	-Wl,-zassert-deflib
+ZASSERTDEFLIB_Darwin=
+ZASSERTDEFLIB=		$(ZASSERTDEFLIB_$(BUILD_OS))
 
 #
 # On Darwin, build native tools libraries as .dylib (the macOS shared library

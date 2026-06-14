@@ -94,9 +94,33 @@ CPPFLAGS.master=	$(DTEXTDOM) $(DTS_ERRNO)
 ELFSIGN_O=		$(TRUE)
 ADJUNCT_PROTO=
 LDLIBS=
-LDFLAGS=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \
-			    $(MAPFILE.PGA:%=-Wl,-M%) \
-			    $(BDIRECT)
+#
+# Solaris ELF linker features (mapfiles, direct-binding, -z checks) are not
+# supported by the macOS linker. Emit them only for SunOS and Linux.
+#
+LDFLAGS_SunOS=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \
+			$(MAPFILE.PGA:%=-Wl,-M%) \
+			$(BDIRECT)
+LDFLAGS_Linux=		$(MAPFILE.NES:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) \
+			$(MAPFILE.PGA:%=-Wl,-M%) \
+			$(BDIRECT)
+LDFLAGS_Darwin=
+LDFLAGS=		$(LDFLAGS_$(BUILD_OS))
+
+ZASSERTDEFLIB_SunOS=	-Wl,-zassert-deflib
+ZASSERTDEFLIB_Linux=	-Wl,-zassert-deflib
+ZASSERTDEFLIB_Darwin=
+ZASSERTDEFLIB=		$(ZASSERTDEFLIB_$(BUILD_OS))
+
+ZGUIDANCE_SunOS=	-Wl,-zguidance
+ZGUIDANCE_Linux=	-Wl,-zguidance
+ZGUIDANCE_Darwin=
+ZGUIDANCE=		$(ZGUIDANCE_$(BUILD_OS))
+
+ZFATALWARNINGS_SunOS=	-Wl,-zfatal-warnings
+ZFATALWARNINGS_Linux=	-Wl,-zfatal-warnings
+ZFATALWARNINGS_Darwin=
+ZFATALWARNINGS=		$(ZFATALWARNINGS_$(BUILD_OS))
 
 NATIVE_LIBS += libc.so
 

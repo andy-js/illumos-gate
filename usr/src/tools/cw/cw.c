@@ -940,28 +940,6 @@ do_gcc(cw_ictx_t *ctx)
 				if (ctx->i_flags & CW_F_CLANG) {
 					const char *wlarg = arg + 4;
 					/*
-					 * Strip Solaris mapfiles: macOS ld
-					 * doesn't understand Solaris mapfile
-					 * syntax.
-					 */
-					if (strncmp(wlarg, "-M", 2) == 0)
-						break;
-					/*
-					 * Strip all Solaris -z linker options
-					 * (-ztext, -zdefs, -zignore,
-					 * -zassert-deflib, -zguidance, etc.).
-					 * The macOS linker doesn't support -z.
-					 */
-					if (wlarg[0] == '-' && wlarg[1] == 'z')
-						break;
-					/*
-					 * Strip -Bdirect: macOS ld doesn't
-					 * support the Solaris direct-binding
-					 * flag.
-					 */
-					if (strcmp(wlarg, "-Bdirect") == 0)
-						break;
-					/*
 					 * Translate Solaris RPATH flag -Wl,-R<path>
 					 * to -Wl,-rpath,<path> with $ORIGIN mapped
 					 * to @loader_path for macOS.
