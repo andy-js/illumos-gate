@@ -1,0 +1,6 @@
+msgfmt
+xgettext
+xgettext.lx.c
+*.o
+gnu_po.c
+y.tab.h

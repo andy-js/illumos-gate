@@ -152,6 +152,7 @@ Darwin_UNSHIPPED_SUBDIRS =	\
 	geniconvtbl		\
 	localedef		\
 	mandoc			\
+	msgfmt			\
 	rpcgen			\
 	tic			\
 	vtfontcvt		\

@@ -71,7 +71,7 @@ static const unsigned int	prime[] = {
 	1087,	1091,	1093,	1097,	1103	/* 180 - 184 */
 };
 
-static const int	index[] = {
+static const int	prime_index[] = {
 	1,	/*    0:   3 */
 	24,	/*  100:  97 */
 	45,	/*  200: 199 */

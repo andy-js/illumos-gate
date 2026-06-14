@@ -29,6 +29,7 @@
 #include	<stdio.h>
 #include	<stdlib.h>
 #include	<string.h>
+#include	<unistd.h>	/* getopt, optarg, optind */
 
 #define	TRUE	1
 #define	FALSE	0

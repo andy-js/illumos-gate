@@ -107,7 +107,7 @@ find_prime(unsigned int tbl_size)
 	prd = n / 100;
 	if (prd <= MAX_INDEX_INDEX) {
 		/* first, search the table */
-		for (t = index[prd] + 1; t <= MAX_PRIME_INDEX; t++) {
+		for (t = prime_index[prd] + 1; t <= MAX_PRIME_INDEX; t++) {
 			if (prime[t] >= n)
 				return (prime[t]);
 		}
