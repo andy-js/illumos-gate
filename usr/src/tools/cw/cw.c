@@ -725,6 +725,19 @@ do_gcc(cw_ictx_t *ctx)
 				newae(ctx->i_ae, arg);
 				break;
 			}
+			/*
+			 * -framework NAME is a macOS linker flag that links
+			 * against the named Apple framework.  It takes the
+			 * framework name as the next argument.
+			 */
+			if (strcmp(arg, "-framework") == 0) {
+				if (ctx->i_oldargc < 2)
+					error(arg);
+				newae(ctx->i_ae, arg);
+				newae(ctx->i_ae, *++(ctx->i_oldargv));
+				ctx->i_oldargc--;
+				break;
+			}
 			error(arg);
 			break;
 		case 'E':

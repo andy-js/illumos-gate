@@ -40,7 +40,10 @@ CERRWARN_Darwin  = -_gcc=-Wno-format-security \
 		   -_gcc=-Wno-gcc-compat \
 		   -_gcc=-Wno-cast-function-type-mismatch
 CERRWARN	+= $(CERRWARN_$(BUILD_OS))
-LDLIBS_Darwin	+= -L/usr/local/lib -lintl
+# Link libintl statically to avoid recording the Homebrew keg path in the binary.
+# libintl.a on macOS references CoreFoundation for locale preferences.
+Darwin_CPCGEN_GETTEXT:sh=	brew --prefix gettext 2>/dev/null || echo /usr/local/opt/gettext
+LDLIBS_Darwin	+= $(Darwin_CPCGEN_GETTEXT)/lib/libintl.a -framework CoreFoundation -liconv
 CPPFLAGS	+= $(CPPFLAGS_$(BUILD_OS))
 
 #

@@ -39,7 +39,10 @@ LDLIBS += ../lib/mksh/libmksh.a ../lib/vroot/libvroot.a
 LDLIBS += ../lib/bsd/libbsd.a -lc
 SunOS_EXTRA_LDLIBS = -lnsl -lumem
 Linux_EXTRA_LDLIBS = -lnsl
-Darwin_EXTRA_LDLIBS = -L/usr/local/lib -lintl
+# Link libintl statically to avoid recording the Homebrew keg path in the binary.
+# libintl.a on macOS references CoreFoundation for locale preferences.
+Darwin_GETTEXT:sh=	brew --prefix gettext 2>/dev/null || echo /usr/local/opt/gettext
+Darwin_EXTRA_LDLIBS = $(Darwin_GETTEXT)/lib/libintl.a -framework CoreFoundation -liconv
 LDLIBS += $($(BUILD_OS)_EXTRA_LDLIBS)
 NATIVE_LIBS += libnsl.so libumem.so
 

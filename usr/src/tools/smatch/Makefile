@@ -26,9 +26,18 @@ include ../Makefile.tools
 
 # We have to build smatch before we can use cw
 NATIVECC = $(GNUC_ROOT)/bin/gcc
-# sparc doesn't recognise -msave-args
-i386_SMATCHFLAGS = -msave-args
+#
+# On Darwin, GNUC_ROOT is the cross-compiler which has no bare 'gcc'; smatch
+# must be compiled as a native macOS binary so use the system compiler instead.
+#
+SMATCH_BUILD_OS:sh=	uname -s
+SunOS_SMATCH_CC =	$(GNUC_ROOT)/bin/gcc
+Darwin_SMATCH_CC =	/usr/bin/gcc
+NATIVECC =		$($(SMATCH_BUILD_OS)_SMATCH_CC)
+# sparc doesn't recognise -msave-args; Darwin clang doesn't either
+SunOS_i386_SMATCHFLAGS = -msave-args
 sparc_SMATCHFLAGS =
+i386_SMATCHFLAGS = $($(SMATCH_BUILD_OS)_i386_SMATCHFLAGS)
 
 # When we use builtins, then ld's -zguidance will complain that libm is
 # unused on x86 because the compiler will replace ceil(3M) with its own copy.
@@ -45,16 +54,55 @@ CFLAGS += -DGCC_BASE='"/no/such/dir"'
 CFLAGS += -DMULTIARCH_TRIPLET=NULL
 
 LDCHECKS = $(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS)
-LDLIBS += $(ZLAZYLOAD) $(ZDIRECT) -lsqlite3 -lmd -lgcc -lm -lc
 LDFLAGS = $(MAPFILE.NES:%=-Wl,-M%)
 LDFLAGS += -L$(NATIVE_ADJUNCT)/lib -R$(NATIVE_ADJUNCT)/lib
 
 NATIVE_LIBS += libsqlite3.so libmd.so libm.so libc.so
 LDFLAGS += $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
 
-CPPFLAGS += -nostdinc
-CPPFLAGS += -Isrc/
-CPPFLAGS += -I$(NATIVE_ADJUNCT)/include
+#
+# On Darwin, smatch uses the system compiler directly (not cw), so the
+# Solaris-specific linker flags in LDFLAGS and LDCHECKS are not valid.
+# Clear them; smatch on macOS needs no special linker directives.
+#
+Darwin_LDFLAGS =
+Darwin_LDCHECKS =
+LDFLAGS = $($(SMATCH_BUILD_OS)_LDFLAGS)
+LDCHECKS = $($(SMATCH_BUILD_OS)_LDCHECKS)
+
+#
+# smatch is compiled with the system compiler directly (not cw), so it must
+# not inherit the cw-specific darwin-compat flags from Makefile.tools.
+# Reset CPPFLAGS to only what smatch needs.
+# On SunOS, -nostdinc prevents smatch from seeing illumos system headers;
+# /usr/include is added back via NATIVE_ADJUNCT.  On Darwin, -nostdinc
+# would remove the SDK headers which smatch needs, so omit it there.
+#
+SunOS_SMATCH_NOSTDINC =	-nostdinc
+CPPFLAGS =	$($(SMATCH_BUILD_OS)_SMATCH_NOSTDINC)
+CPPFLAGS +=	-Isrc/
+CPPFLAGS +=	-I$(NATIVE_ADJUNCT)/include
+# On Darwin, inject compat shims (md5.h -> OpenSSL, sys/procfs.h -> stub)
+Darwin_SMATCH_COMPAT =	-I$(SRC)/tools/smatch/compat-darwin
+CPPFLAGS +=	$($(SMATCH_BUILD_OS)_SMATCH_COMPAT)
+
+#
+# On SunOS, smatch uses libmd (the illumos message-digest library) and libgcc.
+# On Darwin, neither exists; use OpenSSL's libcrypto instead.  Link the static
+# archive to avoid recording a Homebrew keg path in the binary's load commands.
+#
+SunOS_SMATCH_MD=	-lmd -lgcc
+Darwin_OPENSSL:sh=	brew --prefix openssl@3 2>/dev/null || echo /usr/local/opt/openssl@3
+Darwin_SMATCH_MD=	$(Darwin_OPENSSL)/lib/libcrypto.a
+Darwin_SMATCH_CPPFLAGS=	-DSMATCH_USE_OPENSSL -I$(Darwin_OPENSSL)/include
+SMATCH_MD=		$($(SMATCH_BUILD_OS)_SMATCH_MD)
+
+# On Darwin, omit the Solaris lazy-load/direct flags; the system linker
+# does not understand -zlazyload or -Bdirect.
+SunOS_SMATCH_LDPREFIX=	$(ZLAZYLOAD) $(ZDIRECT)
+Darwin_SMATCH_LDPREFIX=
+LDLIBS += $($(SMATCH_BUILD_OS)_SMATCH_LDPREFIX) -lsqlite3 $(SMATCH_MD) -lm -lc
+CPPFLAGS +=	$($(SMATCH_BUILD_OS)_SMATCH_CPPFLAGS)
 
 # no install.bin
 INS.file = $(RM) $@; $(CP) $< $(@D); $(CHMOD) $(FILEMODE) $@

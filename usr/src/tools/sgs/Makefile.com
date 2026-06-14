@@ -77,13 +77,17 @@ POST_PROCESS=		$($(UNAME_S)_POST_PROCESS)
 # macOS: link against Homebrew's libintl for dgettext() support.
 # libelf/error.c and liblddbg/debug.c call dgettext(); <libintl.h> maps this
 # to libintl_dgettext() which lives in Homebrew's gettext package.
-# Homebrew uses /usr/local on Intel and /opt/homebrew on Apple Silicon.
+#
+# We link the static archive (libintl.a) to avoid recording a hardcoded
+# Homebrew keg path (e.g. /usr/local/opt/gettext/lib/libintl.8.dylib) in
+# the binary's load commands, which differs between Intel and Apple Silicon.
+# libintl.a on macOS references CoreFoundation for locale preferences.
 #
 UNAME_S:sh=		uname -s
-Darwin_INTL_LDIR:sh=	test -d /opt/homebrew/lib && echo /opt/homebrew/lib || echo /usr/local/lib
-Darwin_INTL_IDIR:sh=	test -d /opt/homebrew/include && echo /opt/homebrew/include || echo /usr/local/include
-Darwin_INTL_LDLIBS=	-L$(Darwin_INTL_LDIR) -lintl
-Darwin_INTL_CPPFLAGS=	-I$(Darwin_INTL_IDIR)
+Darwin_GETTEXT:sh=	brew --prefix gettext 2>/dev/null || echo /usr/local/opt/gettext
+Darwin_INTL_LDLIBS=	$(Darwin_GETTEXT)/lib/libintl.a \
+			-framework CoreFoundation -liconv
+Darwin_INTL_CPPFLAGS=	-I$(Darwin_GETTEXT)/include
 
 LDLIBS +=	$($(UNAME_S)_INTL_LDLIBS)
 CPPFLAGS +=	$($(UNAME_S)_INTL_CPPFLAGS)

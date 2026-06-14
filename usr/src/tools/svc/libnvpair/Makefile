@@ -38,7 +38,9 @@ include $(SRC)/Makefile.native
 all: $(LIBS)
 
 $(DYNLIB): $(OBJECTS)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -shared -o $@ $(OBJECTS) $(LDLIBS)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -shared \
+	    -Wl,-install_name,@rpath/libnvpair.so.1 \
+	    -o $@ $(OBJECTS) $(LDLIBS)
 	$(POST_PROCESS_SO)
 
 %.o: $(SRC)/common/nvpair/%.c
