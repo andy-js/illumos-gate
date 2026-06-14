@@ -35,10 +35,10 @@ OBJS		+= $(OBJS_$(BUILD_OS))
 CPPFLAGS	+= -I$(SRC)/lib/json_nvlist/ -I$(SRC)/lib/libcustr/common
 CPPFLAGS_Darwin	+= -I$(SRC)/lib/libnvpair \
 		   -DTEXT_DOMAIN=\"SUNW_OST_OSLIB\"
-CERRWARN_Darwin  = -_gcc=-Wno-format-security \
-		   -_gcc=-Wno-void-pointer-to-int-cast \
-		   -_gcc=-Wno-gcc-compat \
-		   -_gcc=-Wno-cast-function-type-mismatch
+CERRWARN_Darwin  = -_gnu=-Wno-format-security \
+		   -_clang=-Wno-void-pointer-to-int-cast \
+		   -_clang=-Wno-gcc-compat \
+		   -_clang=-Wno-cast-function-type-mismatch
 CERRWARN	+= $(CERRWARN_$(BUILD_OS))
 # Link libintl statically to avoid recording the Homebrew keg path in the binary.
 # libintl.a on macOS references CoreFoundation for locale preferences.

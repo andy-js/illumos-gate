@@ -591,13 +591,15 @@ do_gcc(cw_ictx_t *ctx)
 					check_cstd = true;
 				/*
 				 * On macOS the filesystem is case-insensitive,
-				 * so .s and .S refer to the same file.  GCC
+				 * so .s and .S refer to the same file.  Clang
 				 * does not run the C preprocessor on lowercase
 				 * .s files, but illumos assembly sources
 				 * require it (they use #include and macros).
-				 * Force preprocessing for all assembly inputs.
+				 * Force preprocessing for all assembly inputs
+				 * when building with Clang on macOS.
 				 */
-				if (type == SOURCE_FILE_T_S) {
+				if (type == SOURCE_FILE_T_S &&
+				    (ctx->i_flags & CW_F_CLANG)) {
 					newae(ctx->i_ae, "-x");
 					newae(ctx->i_ae, "assembler-with-cpp");
 				}
@@ -649,8 +651,15 @@ do_gcc(cw_ictx_t *ctx)
 				 */
 				if (ctx->i_flags & CW_F_CLANG)
 					newae(ctx->i_ae, strchr(arg, '=') + 1);
-			} else if (strncmp(arg, "-_gcc=", 6) == 0 ||
-			    strncmp(arg, "-_gnu=", 6) == 0) {
+			} else if (strncmp(arg, "-_gnu=", 6) == 0) {
+				/*
+				 * -_gnu=<flag>: passed through unconditionally
+				 * to any GNU-compatible compiler (both GCC and
+				 * Clang).  Use this for flags that are
+				 * identical and valid across both compilers.
+				 */
+				newae(ctx->i_ae, strchr(arg, '=') + 1);
+			} else if (strncmp(arg, "-_gcc=", 6) == 0) {
 				const char *gccflag = strchr(arg, '=') + 1;
 				/*
 				 * For CLANG style: pass through -W* warning
@@ -1036,13 +1045,8 @@ do_gcc(cw_ictx_t *ctx)
 				} else {
 					/*
 					 * For non-CLANG (Solaris/GNU) builds,
-					 * strip -M mapfiles here too if this
-					 * is the legacy path (kept for compat).
+					 * pass -Wl,* arguments straight through.
 					 */
-					if (strncmp(arg + 4, "-M", 2) == 0 &&
-					    (ctx->i_flags & CW_F_CLANG)) {
-						break;
-					}
 				}
 				newae(ctx->i_ae, arg);
 				break;

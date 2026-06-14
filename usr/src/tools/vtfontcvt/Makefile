@@ -25,7 +25,7 @@ CPPFLAGS	+= -I../../uts/common
 
 # On Darwin, suppress clang-specific attribute/string-initializer warnings
 # and define __nonstring (GCC extension) as empty.
-CERRWARN_Darwin		+= -_gcc=-Wno-unterminated-string-initialization
+CERRWARN_Darwin		+= -_clang=-Wno-unterminated-string-initialization
 CPPFLAGS_Darwin		+= -D__nonstring=
 CERRWARN		+= $(CERRWARN_$(BUILD_OS))
 CPPFLAGS		+= $(CPPFLAGS_$(BUILD_OS))
