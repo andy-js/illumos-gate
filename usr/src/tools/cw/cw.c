@@ -534,11 +534,15 @@ do_gcc(cw_ictx_t *ctx)
 	newae(ctx->i_ae, "-fno-inline-functions");
 	newae(ctx->i_ae, "-fno-builtin");
 	/*
-	 * Do not pass -fno-asm: in C89/gnu89 mode that flag also disables
-	 * the 'inline' keyword, which breaks third-party headers (e.g. dbus)
-	 * that use 'static inline'.  Any code that needs to avoid 'asm' as a
-	 * keyword should use '__asm__' instead, which is always available.
+	 * Pass -fno-asm to GCC to disallow the 'asm' and 'typeof' keywords
+	 * as aliases, enforcing __asm__ / __typeof__ usage in illumos sources.
+	 * Not passed to Clang: in C89/gnu89 mode -fno-asm also disables the
+	 * 'inline' keyword, breaking third-party headers (e.g. dbus) that use
+	 * 'static inline'.  Any code that needs to avoid bare 'asm' should
+	 * use '__asm__' instead, which is always available.
 	 */
+	if (!(ctx->i_flags & CW_F_CLANG))
+		newae(ctx->i_ae, "-fno-asm");
 	newae(ctx->i_ae, "-fdiagnostics-show-option");
 	/*
 	 * Don't suppress default system libraries for native CLANG
@@ -1278,8 +1282,14 @@ do_gcc(cw_ictx_t *ctx)
 	}
 
 	/*
-	 * For clang, add late -Wno- overrides to silence GCC-extension warnings
-	 * that are false positives on illumos sources (e.g., register asm vars).
+	 * Clang does not understand that register-asm variable declarations
+	 * (e.g. "register greg_t sp asm("rsp")") make a variable live, so it
+	 * reports spurious uninitialized-variable warnings for them.
+	 * -Wno-uninitialized suppresses all such diagnostics for clang builds;
+	 * this is broader than ideal but no more targeted flag exists for this
+	 * pattern.  -Wno-ignored-pragmas suppresses noise from GCC-specific
+	 * pragmas (e.g. #pragma ident, #pragma redefine_extname) that clang
+	 * does not recognise.
 	 */
 	if (ctx->i_flags & CW_F_CLANG) {
 		newae(ctx->i_ae, "-Wno-uninitialized");
