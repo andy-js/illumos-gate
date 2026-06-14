@@ -455,21 +455,21 @@ STAND_FLAGS_64 = $($(MACH64)_STAND_FLAGS)
 # turn warnings into errors (C)
 CERRWARN = -errtags=yes -errwarn=%all
 
-CERRWARN += -_gcc=-Wno-missing-braces
-CERRWARN += -_gcc=-Wno-sign-compare
-CERRWARN += -_gcc=-Wno-unused-parameter
-CERRWARN += -_gcc=-Wno-missing-field-initializers
+CERRWARN += -_gnu=-Wno-missing-braces
+CERRWARN += -_gnu=-Wno-sign-compare
+CERRWARN += -_gnu=-Wno-unused-parameter
+CERRWARN += -_gnu=-Wno-missing-field-initializers
 
 # Unfortunately, this option can misfire very easily and unfixably.
-CERRWARN +=	-_gcc=-Wno-array-bounds
+CERRWARN +=	-_gnu=-Wno-array-bounds
 
 # GCC 15 is stricter about builtin declarations vs system headers
 CERRWARN +=	-_gcc=-Wno-builtin-declaration-mismatch
 
 # lex-generated code often has unused static functions (yyunput, input, etc.)
-CERRWARN +=	-_gcc=-Wno-unused-function
+CERRWARN +=	-_gnu=-Wno-unused-function
 
-CNOWARN_UNINIT = -_gcc=-Wno-maybe-uninitialized
+CNOWARN_UNINIT = -_gcc=-Wno-maybe-uninitialized -_clang=-Wno-uninitialized
 
 CERRWARN += -_smatch=-p=illumos_user
 include $(SRC)/Makefile.smatch
@@ -478,10 +478,10 @@ include $(SRC)/Makefile.smatch
 # turn warnings into errors (C++)
 CCERRWARN = -errtags=yes -errwarn=%all
 
-CCERRWARN += -_gcc=-Wno-missing-braces
-CCERRWARN += -_gcc=-Wno-sign-compare
-CCERRWARN += -_gcc=-Wno-unused-parameter
-CCERRWARN += -_gcc=-Wno-missing-field-initializers
+CCERRWARN += -_gnu=-Wno-missing-braces
+CCERRWARN += -_gnu=-Wno-sign-compare
+CCERRWARN += -_gnu=-Wno-unused-parameter
+CCERRWARN += -_gnu=-Wno-missing-field-initializers
 
 # C standard
 CSTD_GNU89=	-xc99=%none

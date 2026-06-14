@@ -71,15 +71,15 @@ HDRDIRS= $(HDRDIRS_$(BUILD_OS))
 
 CPPFLAGS += $(HDRDIRS)
 CFLAGS += $(CCVERBOSE)
-CERRWARN += -_gcc=-Wno-parentheses
+CERRWARN += -_gnu=-Wno-parentheses
 # clang on Darwin triggers -Wunused-but-set-variable more aggressively
-CERRWARN += -_gcc=-Wno-unused-but-set-variable
+CERRWARN += -_gnu=-Wno-unused-but-set-variable
 # macOS SDK has deprecated fstat64/stat64; suppress warnings for CTF tools
-CERRWARN += -_gcc=-Wno-deprecated-declarations
+CERRWARN += -_gnu=-Wno-deprecated-declarations
 # ctf_id_t / uint64_t format mismatches (differs between 32-bit and 64-bit)
-CERRWARN += -_gcc=-Wno-format
+CERRWARN += -_gnu=-Wno-format
 # ccompile.h redefines __unused which is already defined in macOS SDK
-CERRWARN += -_gcc=-Wno-macro-redefined
+CERRWARN += -_gnu=-Wno-macro-redefined
 
 SMOFF += all_func_returns
 

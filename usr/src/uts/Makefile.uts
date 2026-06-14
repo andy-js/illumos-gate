@@ -166,18 +166,18 @@ AS_CPPFLAGS	= $(ALWAYS_DEFS) $(ALL_DEFS) $(CONFIG_DEFS) $(AS_DEFS) \
 # Override the default, the kernel is squeaky clean
 CERRWARN = -errtags=yes -errwarn=%all
 
-CERRWARN += -_gcc=-Wno-missing-braces
-CERRWARN += -_gcc=-Wno-sign-compare
-CERRWARN += -_gcc=-Wno-unused-parameter
-CERRWARN += -_gcc=-Wno-missing-field-initializers
+CERRWARN += -_gnu=-Wno-missing-braces
+CERRWARN += -_gnu=-Wno-sign-compare
+CERRWARN += -_gnu=-Wno-unused-parameter
+CERRWARN += -_gnu=-Wno-missing-field-initializers
 CERRWARN += $(CCWARNINLINE)
 
-CNOWARN_UNINIT = -_gcc=-Wno-maybe-uninitialized
+CNOWARN_UNINIT = -_gcc=-Wno-maybe-uninitialized -_clang=-Wno-uninitialized
 
 # DEBUG v. -nd make for frequent unused variables, empty conditions, etc. in
 # -nd builds
-$(RELEASE_BUILD)CERRWARN += -_gcc=-Wno-unused
-$(RELEASE_BUILD)CERRWARN += -_gcc=-Wno-empty-body
+$(RELEASE_BUILD)CERRWARN += -_gnu=-Wno-unused
+$(RELEASE_BUILD)CERRWARN += -_gnu=-Wno-empty-body
 
 CERRWARN += -_smatch=-p=illumos_kernel
 include $(SRC)/Makefile.smatch
@@ -188,7 +188,7 @@ include $(SRC)/Makefile.smatch
 # cross-builds where we are only verifying the cross-compilation works.
 #
 CERRWARN += $(CERRWARN_$(BUILD_OS))
-CERRWARN_Darwin = -_gcc=-Wno-format
+CERRWARN_Darwin = -_gnu=-Wno-format
 
 #
 # Ensure that the standard function prologue remains at the very start

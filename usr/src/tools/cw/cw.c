@@ -674,65 +674,13 @@ do_gcc(cw_ictx_t *ctx)
 				 */
 				newae(ctx->i_ae, strchr(arg, '=') + 1);
 			} else if (strncmp(arg, "-_gcc=", 6) == 0) {
-				const char *gccflag = strchr(arg, '=') + 1;
 				/*
-				 * For CLANG style: pass through -W* warning
-				 * flags (GCC/clang share the same -W namespace)
-				 * but skip other GCC-specific flags such as
-				 * --param, -fno-inline-*, -fno-ipa-*, etc.
-				 * Some GCC warning flags need translation for
-				 * Clang (different names for same concept).
-				 * Use -_clang= for flags that are Clang-specific.
+				 * -_gcc=<flag>: GCC only.  Silently ignored
+				 * when building with Clang.  Use -_gnu= for
+				 * flags that are valid on both compilers.
 				 */
-				if (ctx->i_flags & CW_F_CLANG) {
-					if (strncmp(gccflag, "-W", 2) == 0) {
-						/*
-						 * GCC-specific warning flags not
-						 * recognized by Clang: translate
-						 * or drop them.
-						 */
-						if (strcmp(gccflag,
-						    "-Wno-maybe-uninitialized")
-						    == 0) {
-							/* Clang equivalent */
-							newae(ctx->i_ae,
-							    "-Wno-uninitialized");
-						} else if (strcmp(gccflag,
-						    "-Wmaybe-uninitialized")
-						    == 0) {
-							newae(ctx->i_ae,
-							    "-Wuninitialized");
-						} else if (
-						    /* GCC-only flags: drop for Clang */
-						    strcmp(gccflag, "-Wno-clobbered") == 0 ||
-						    strcmp(gccflag, "-Wclobbered") == 0 ||
-						    strcmp(gccflag, "-Wno-type-limits") == 0 ||
-						    strcmp(gccflag, "-Wtype-limits") == 0 ||
-						    strcmp(gccflag, "-Wno-old-style-declaration") == 0 ||
-						    strcmp(gccflag, "-Wno-override-init") == 0 ||
-						    strcmp(gccflag, "-Wno-discarded-qualifiers") == 0 ||
-						    strcmp(gccflag, "-Wno-designated-init") == 0 ||
-						    strcmp(gccflag, "-Wno-builtin-declaration-mismatch") == 0 ||
-						    strcmp(gccflag, "-Wbuiltin-declaration-mismatch") == 0
-						    ) {
-							/* drop: Clang doesn't know these */
-						} else {
-							newae(ctx->i_ae, gccflag);
-						}
-					} else if (strcmp(gccflag, "-shared") == 0) {
-						/*
-						 * On macOS, -shared must be
-						 * -dynamiclib to produce a proper
-						 * MH_DYLIB rather than an executable.
-						 */
-						newae(ctx->i_ae, "-dynamiclib");
-						nolibc = 1;
-						seen_shared = true;
-					}
-					/* skip other non -W flags for CLANG */
-				} else {
-					newae(ctx->i_ae, gccflag);
-				}
+				if (!(ctx->i_flags & CW_F_CLANG))
+					newae(ctx->i_ae, strchr(arg, '=') + 1);
 			}
 			break;
 		case '#':
