@@ -43,7 +43,8 @@ LIBTECLA	= $(SRC)/lib/libtecla		# just for the header
 LIBUUTIL	= $(SRC)/lib/libuutil
 
 SunOS_CPPFLAGS = -I$(NATIVE_ADJUNCT)/include/libxml2
-Darwin_CPPFLAGS = -I/usr/local/opt/libxml2/include/libxml2
+Darwin_LIBXML2_PREFIX:sh=	brew --prefix libxml2 2>/dev/null || echo /usr/local/opt/libxml2
+Darwin_CPPFLAGS = -I$(Darwin_LIBXML2_PREFIX)/include/libxml2
 CPPFLAGS += $($(BUILD_OS)_CPPFLAGS)
 
 SunOS_OBJS = $(SRCS:%.c=%.o) svccfg_grammar.o svccfg_lex.o manifest_find.o \

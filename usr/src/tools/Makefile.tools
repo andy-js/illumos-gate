@@ -58,7 +58,13 @@ CPPFLAGS=		-D_TS_ERRNO
 # sys/inttypes.h, sys/sysmacros.h etc.) and UTS common headers as a
 # fallback, and define the x86 bit-order macro.
 #
+# LIBELF_INC points at the directory that contains libelf.h / gelf.h from the
+# Homebrew portable-libelf package.  The darwin-compat shims for <libelf.h>
+# and <gelf.h> do not embed this path; they rely on it being in -I instead.
+#
+Darwin_LIBELF_PREFIX:sh=	brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf
 CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
+			-I$(Darwin_LIBELF_PREFIX)/include/libelf \
 			-D_BIT_FIELDS_LTOH \
 			-_clang=-idirafter$(SRC)/uts/common \
 			-_clang=-idirafter$(SRC)/uts/intel

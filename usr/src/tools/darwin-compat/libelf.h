@@ -3,8 +3,11 @@
  *
  * Native build tools (e.g. setdynflag) use the Solaris libelf API to
  * manipulate ELF files.  On macOS the portable-libelf Homebrew package
- * provides a compatible API; its headers live in a subdirectory so we
- * redirect there here.
+ * provides a compatible API.
+ *
+ * The include path for the libelf headers is injected by Makefile.tools
+ * via Darwin_LIBELF_PREFIX (computed with `brew --prefix libelf`).
+ * This shim just includes the headers and patches a few portability issues.
  *
  * Install via:  brew install libelf
  */
@@ -22,8 +25,8 @@
 #define	__LIBELF_HEADER_ELF_H <elf.h>
 #endif
 
-#include </usr/local/opt/libelf/include/libelf/libelf.h>
-#include </usr/local/opt/libelf/include/libelf/gelf.h>
+#include <libelf.h>
+#include <gelf.h>
 
 /*
  * Solaris-specific type used by setdynflag.c and other ELF tools.
