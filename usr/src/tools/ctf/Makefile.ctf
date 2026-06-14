@@ -93,3 +93,16 @@ LDLIBS += $(LDLIBS_$(BUILD_OS)_extra)
 # that libavl, libctf, and libdwarf can be found (some tools omit LDFLAGS).
 LDFLAGS_Darwin_extra = -L$(ROOTONBLDLIBMACH) '-R$$ORIGIN/../../lib/$(MACH)'
 LDFLAGS += $(LDFLAGS_$(BUILD_OS)_extra)
+
+#
+# The macOS linker does not support Solaris ELF flags: -ztext, -zdefs,
+# -Bdirect, or -M mapfiles.  Clear the DYNFLAGS ingredients for Darwin.
+#
+ZTEXT_Darwin=
+ZDEFS_Darwin=
+BDIRECT_Darwin=
+MAPFILES_Darwin=
+ZTEXT=		$(ZTEXT_$(BUILD_OS))
+ZDEFS=		$(ZDEFS_$(BUILD_OS))
+BDIRECT=	$(BDIRECT_$(BUILD_OS))
+MAPFILES=	$(MAPFILES_$(BUILD_OS))
