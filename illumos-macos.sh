@@ -247,7 +247,10 @@ _MACOS_TOOLS_BIN="$HOME/.illumos-macos-tools/bin"
 
 # Override illumos-specific ELF tools to use cross-toolchain equivalents.
 # Use cross-strip, nm, ar, ranlib
-export STRIP="$_MACOS_TOOLS_BIN/cross-strip"
+# STRIP: use the Solaris cross-strip for ELF cross-compiled binaries.
+# Native Mach-O tool binaries use /usr/bin/strip via Makefile.native's
+# Darwin_STRIP_STABS override, so $(STRIP) is never called on Mach-O files.
+export STRIP="$_CROSS_BIN/${_CROSS_PREFIX}-strip"
 export NM="$_CROSS_BIN/${_CROSS_PREFIX}-nm"
 # AR is intentionally NOT overridden here.  Using the Solaris cross-ar
 # creates GNU-format archives that macOS's linker cannot read (for native

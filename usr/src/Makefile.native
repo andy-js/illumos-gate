@@ -92,11 +92,14 @@ POST_PROCESS_O=
 
 #
 # On Darwin, native tools are Mach-O binaries.  The illumos mcs(1) can only
-# process ELF files, so suppress PROCESS_COMMENT and just run strip -x.
+# process ELF files, so suppress PROCESS_COMMENT.  Use macOS strip(1) rather
+# than the Solaris cross-strip (STRIP) which only understands ELF.
 #
 BUILD_OS:sh=	uname -s
 PROCESS_COMMENT=
 ELFSIGN_OBJECT=
+Darwin_STRIP_STABS=	/usr/bin/strip -x $@
+STRIP_STABS=		$($(BUILD_OS)_STRIP_STABS)
 Darwin_POST_PROCESS=	$(STRIP_STABS)
 Darwin_POST_PROCESS_SO=	$(STRIP_STABS)
 POST_PROCESS=		$($(BUILD_OS)_POST_PROCESS)

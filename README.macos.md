@@ -123,7 +123,6 @@ ln -sf ~/Projects/sunmake/sunmake ~/.illumos-macos-tools/bin/dmake
 
 | Path | Purpose |
 |---|---|
-| `bin/cross-strip` | Wrapper for `x86_64-pc-solaris2.11-strip` from the bsros toolchain |
 | `bin/dtrace` | Stub that does nothing (DTrace not available on macOS) |
 | `bin/ksh93` | Symlink to `/usr/local/bin/ksh` (Homebrew ksh) |
 | `bin/nawk` | Symlink to `/usr/bin/awk` |
