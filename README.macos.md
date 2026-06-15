@@ -23,13 +23,16 @@ are suitable for copying to an illumos system.
 Install via Homebrew:
 
 ```bash
-brew install libelf ksh gnu-tar
+brew install libelf ksh gnu-tar gettext
 ```
 
-- **libelf** — used by the CTF host tools (`ctfconvert`, `ctfmerge`)
-- **ksh** — ksh93 is used as the `dmake` recipe shell (macOS `/bin/sh` rejects
-  some illumos Makefile patterns)
+- **libelf** — used by the CTF host tools (`ctfconvert`, `ctfmerge`) and the
+  SGS linker build
+- **ksh** — ksh93 is required as the `dmake` recipe shell for the main
+  `usr/src` build; some Makefile recipes use shell syntax that macOS
+  `/bin/sh` does not accept
 - **gnu-tar** — for packaging (optional for a plain build)
+- **gettext** — provides `msgfmt`, used when building message catalogues
 
 ### Cross-toolchain — bsros
 
@@ -45,15 +48,10 @@ compiler targeting `x86_64-pc-solaris2.11`.  GCC must be configured with
 `--with-ld` pointing at the Sun SGS linker built from the gate source — this
 means there is a bootstrap dependency: the SGS linker must be built first.
 
-**Step 1 — build the SGS linker** (requires `build-host-tools.sh` to have run
-already — see [Building the host tools](#building-the-host-tools) below):
+**Step 1 — build the host tools** (which include the SGS linker):
 
-```bash
-/usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
-    illumos-macos.sh "cd usr/src/tools/sgs && dmake install"
-```
-
-The SGS ld binary will be at:
+See [Building the host tools](#building-the-host-tools) below.  The SGS ld
+binary will be at:
 `usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld`
 
 **Step 2 — build GCC:**
@@ -131,47 +129,53 @@ under `~/.illumos-macos-tools/`:
 | `bin/cross-strip` | Wrapper for `x86_64-pc-solaris2.11-strip` from the bsros toolchain |
 | `bin/dtrace` | Stub that does nothing (DTrace not available on macOS) |
 | `bin/make-genassym-auto` | Wrapper for the cross-genassym build step |
-| `bin/msgfmt-wrapper` | Wrapper for GNU `msgfmt -s` (see note below) |
 | `java/` | Java stub directory (for `JAVA_ROOT`; can be an empty dir if Java-dependent components are disabled) |
-
-> **`MSGFMT_Darwin` known issue:** `usr/src/Makefile.master` currently contains
-> a hardcoded personal path for `MSGFMT_Darwin`:
-> ```
-> MSGFMT_Darwin=  /Users/andy/.illumos-macos-tools/bin/msgfmt-wrapper
-> ```
-> You will need to update this to match your own `msgfmt` installation before
-> building.  `msgfmt` is available via `brew install gettext`; a simple wrapper
-> that invokes `msgfmt -s "$@"` is sufficient.
 
 ---
 
 ## Building the host tools
 
 Host tools are programs that run on the macOS build machine (not on illumos).
-These include `ctfconvert`, `ctfmerge`, `cw` (the compiler wrapper), `rpcgen`,
-`sgsmsg`, `install`, and the Sun SGS linker itself.
+They include `ctfconvert`, `ctfmerge`, `cw` (the compiler wrapper), `rpcgen`,
+`sgsmsg`, `localedef`, `svccfg`, `tic`, `zic`, `install`, the Sun SGS linker,
+and around 50 other binaries that land in
+`usr/src/tools/proto/root_i386-nd/opt/onbld/`.
 
-**Pass 1** — build the bootstrap tools (Apple Clang, no dmake required):
+The host tools build is a two-pass process.
+
+### Pass 1 — bootstrap
+
+`cw` (the compiler wrapper) must exist before the Makefile system can compile
+anything, since all C compilation goes through it.  The `build-host-tools.sh`
+script builds `cw` and ~12 other frequently-needed tools directly with Apple
+Clang, with no dependency on a pre-existing `cw`:
 
 ```bash
 ./build-host-tools.sh
 ```
 
-This installs `cw`, `install`, CTF tools, `rpcgen`, `sgsmsg`, and `geniconvtbl`
-into `usr/src/tools/proto/root_i386-nd/opt/onbld/`.
+This installs `cw`, `install`, the CTF tools, `rpcgen`, `sgsmsg`,
+`geniconvtbl`, and `smatch` into
+`usr/src/tools/proto/root_i386-nd/opt/onbld/`.
 
-**Pass 2** — build the remaining onbld tools including the Sun SGS linker:
+### Pass 2 — full build
+
+With `cw` in place, the complete `usr/src/tools` tree can be built using the
+standard Makefile system.  This produces all remaining tools including the Sun
+SGS linker (`amd64/ld`) and the full suite of onbld utilities:
 
 ```bash
 /usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
     illumos-macos.sh "cd usr/src/tools && dmake install"
 ```
 
-> **Note:** The SGS linker (`usr/src/tools/sgs/ld`) must be built before
-> GCC is configured with `--with-ld` (see the cross-compiler section above).
-> If you are building GCC for the first time, run pass 1 first, then
-> `dmake install` in `usr/src/tools/sgs`, then build GCC, then complete
-> pass 2 for the remaining tools.
+After this step the proto directory contains ~50 tool binaries.  The SGS ld
+binary needed for the GCC `--with-ld` option is at:
+`usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld`
+
+> **Note:** If you are building GCC for the first time, build the host tools
+> (both passes) before running the GCC configure step, so that
+> `--with-ld` can point at the freshly built `amd64/ld`.
 
 ---
 
@@ -232,9 +236,10 @@ an installed illumos system.
 |---|---|---|
 | Compiler | illumos-gcc native (host = target) | illumos-gcc as cross-compiler (`x86_64-pc-solaris2.11`) |
 | Sun ld | Native Solaris binary from SGS | Rebuilt from SGS source as a macOS Mach-O binary |
-| Host tools | Solaris binaries, built by the Makefile system | Built with Apple Clang via `build-host-tools.sh` + `dmake install` |
-| `cw` compiler wrapper | Thin GCC/Sun cc wrapper | Extended with `CLANG` style for Apple Clang native builds, macOS linker flag translation, and `-_clang=` flag support |
-| Bootstrap | Standard `nightly` / `bldenv` | Same, plus `build-host-tools.sh` first run |
+| Host tools | Solaris binaries, built by the Makefile system | Bootstrapped with Apple Clang via `build-host-tools.sh`, then rebuilt by `dmake install` |
+| `cw` compiler wrapper | Thin GCC/Sun cc wrapper | Extended with `clang` compiler style for Apple Clang native builds; `-_clang=` and `-_gnu=` flag options; Solaris RPATH (`-Wl,-h`) → macOS `-install_name`; `-shared` → `-dynamiclib` |
+| Solaris ELF linker flags | Used for all links | Cleared for native (Mach-O) host tool builds via `Makefile.native`, `Makefile.tools`, and `Makefile.targ`; used normally for cross-compiled target binaries |
+| Bootstrap | Standard `nightly` / `bldenv` | Same, plus `build-host-tools.sh` first |
 | sischeck | Runs (Solaris nm format) | Skipped on Darwin (GNU nm has incompatible output format) |
 | 32-bit support | Native `-m32` via system GCC | Requires multilib cross-compiler; Apple Clang skips `-m32` |
 
@@ -242,27 +247,52 @@ an installed illumos system.
 
 The macOS port required changes across several areas of the tree:
 
-- **`usr/src/tools/cw/cw.c`** — Added `CLANG` compiler style; macOS linker flag
-  translation (`-Wl,-z*` stripping, `-shared` → `-dynamiclib`, Solaris RPATH →
-  `@loader_path`); `-_clang=` flag option; UB fixes for `stderr` redirect and
-  `rusage` format strings; `mktemp`/`tempnam` → `mkstemp` for macOS
-- **`usr/src/tools/Makefile.tools`** — Added Darwin-specific `CPPFLAGS`
-  (darwin-compat shims, UTS fallback headers); cleared `CPPFLAGS.master` to
-  prevent sysroot paths leaking into native host tool builds
-- **`usr/src/Makefile.native`** — Cleared `CPPFLAGS.master`, suppressed CTF
-  for native (Mach-O) builds
-- **`usr/src/tools/Makefile`** — Added `Darwin_BOOT_SUBDIRS` excluding `lex`
-  and `yacc` (Solaris-specific source, replaced by flex/bison wrappers)
-- **`usr/src/tools/install.bin/Makefile`** — Compiles `mkdirp.c` from source on
-  Darwin instead of linking `-lgen` (not available on macOS)
+- **`usr/src/tools/cw/cw.c`** — Added `clang` compiler style for Apple Clang
+  native builds; `-_clang=FLAG` passes FLAG only to Clang, `-_gnu=FLAG`
+  passes to both GCC and Clang; Solaris RPATH translation (`-Wl,-h` →
+  `-install_name,@rpath/`); `-shared` → `-dynamiclib`; UB fixes for
+  `stderr` redirect and `rusage` format strings; `tempnam` → `mkstemp`
+- **`usr/src/Makefile.master`** — Darwin tool path overrides (`MKDIR`, `CP`,
+  `AWK`, etc.); Python version detection; `MSGFMT_Darwin` pointing at the
+  in-tree `msgfmt` onbld tool; CERRWARN using `-_gnu=` where appropriate
+- **`usr/src/Makefile.native`** — Defines `NATIVE_CPPFLAGS` for Darwin
+  (darwin-compat headers, UTS fallback includes via `-idirafter`); clears all
+  Solaris ELF linker flags (`ZTEXT`, `ZDEFS`, `BDIRECT`, `LDCHECKS`,
+  `MAPFILE.*`, etc.) for native Mach-O builds; suppresses CTF operations on
+  native binaries; uses `strip -x` instead of `mcs` for `POST_PROCESS`
+- **`usr/src/tools/Makefile.tools`** — Darwin `CPPFLAGS` (darwin-compat shims,
+  libelf prefix); cleared `CPPFLAGS.master` to prevent sysroot paths leaking
+  into native host tool builds; Darwin overrides for all Solaris ELF linker
+  flags; libelf prefix detection via `brew --prefix libelf`
+- **`usr/src/tools/Makefile.targ`** — Clears `MAPFILES` on Darwin for all
+  binary tool builds (macOS ld does not understand ELF version scripts)
+- **`usr/src/tools/sgs/Makefile.com`** — Re-applies all Darwin linker flag
+  overrides after `cmd/Makefile.cmd` re-reads `Makefile.master`; `.dylib`
+  instead of `.so` for shared libraries; `AR` pointing at bsros GNU ar
+- **`usr/src/tools/ctf/Makefile.ctf`** — Darwin overrides for CTF tool links
+  (`ZTEXT`, `ZDEFS`, `MAPFILE.*`, `ZLAZYLOAD`); `-DHAVE_LIBELF_H=1` for
+  libdwarf; libelf include path
 - **`usr/src/tools/darwin-compat/`** — Compatibility shim headers for illumos
-  APIs absent from macOS (endian, sysmacros, libgen, etc.)
+  APIs absent from macOS: `endian.h`, `sys/sysmacros.h`, `sys/debug.h`,
+  `sys/types.h`, `sys/note.h`, `libelf.h`, `gelf.h`, and others; most use
+  `#include_next` to chain to system headers
 - **`usr/src/cmd/sgs/include_darwin/`** — Compatibility headers for the SGS
   linker build on macOS
+- **`usr/src/tools/Makefile`** — `Darwin_BOOT_SUBDIRS` excluding `lex` and
+  `yacc` (replaced by Homebrew flex/bison wrappers)
+- **`usr/src/tools/install.bin/Makefile`** — Compiles `mkdirp.c` from source
+  on Darwin instead of linking `-lgen` (not available on macOS)
+- **`usr/src/tools/geniconvtbl/Makefile`**, **`localedef/Makefile`**,
+  **`rpcgen/Makefile`**, **`tic/Makefile`**, **`ndrgen/Makefile`**,
+  **`protocmp/Makefile`**, **`protolist/Makefile`**,
+  **`make/bin/Makefile`**, **`make/lib/mksh/Makefile`**,
+  **`make/lib/vroot/Makefile`**, **`sgs/ld/Makefile`**,
+  **`sgs/libld/Makefile`**, **`svc/libsqlite/Makefile`** — Clang-specific
+  warning suppressors (`-_clang=`) and Darwin MAPFILES clears
 - **`usr/src/cmd/fm/eversholt/common/stats.c`** — Fixed `hrtime_t`/`gethrtime`
   conflict for macOS native builds
-- Many individual `cmd/` and `lib/` Makefiles — Darwin-specific adjustments for
-  lex/yacc invocation, assembly preprocessing, and tool paths
+- Many individual `cmd/` and `lib/` Makefiles — Darwin-specific adjustments
+  for lex/yacc invocation, assembly preprocessing, and tool paths
 
 ---
 
