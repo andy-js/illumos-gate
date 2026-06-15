@@ -119,17 +119,21 @@ ln -sf ~/Projects/sunmake/sunmake ~/.illumos-macos-tools/bin/dmake
 
 ### Helper tools — ~/.illumos-macos-tools
 
-`illumos-macos.sh` references several helper scripts and wrappers that live
-under `~/.illumos-macos-tools/`:
+`illumos-macos.sh` references a small set of helper scripts and symlinks under
+`~/.illumos-macos-tools/`:
 
 | Path | Purpose |
 |---|---|
 | `bin/dmake` | Symlink to `~/Projects/sunmake/sunmake` (see above) |
-| `bin/mcs` | Stub for `mcs(1)` (macOS has no equivalent; a no-op wrapper suffices) |
 | `bin/cross-strip` | Wrapper for `x86_64-pc-solaris2.11-strip` from the bsros toolchain |
 | `bin/dtrace` | Stub that does nothing (DTrace not available on macOS) |
-| `bin/make-genassym-auto` | Wrapper for the cross-genassym build step |
+| `bin/ksh93` | Symlink to `/usr/local/bin/ksh` (Homebrew ksh) |
+| `bin/nawk` | Symlink to `/usr/bin/awk` |
 | `java/` | Java stub directory (for `JAVA_ROOT`; can be an empty dir if Java-dependent components are disabled) |
+
+All other tools (`mcs`, `sgsmsg`, `geniconvtbl`, `msgfmt`, etc.) are provided
+by the in-tree host tools build and are looked up via `ONBLD_TOOLS` or
+explicit Makefile variables; no PATH wrappers are needed for them.
 
 ---
 
