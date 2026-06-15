@@ -995,3 +995,13 @@ for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpc
   fi
 done
 echo "  ✓ scripts (bldtools stamp set)"
+
+echo ""
+echo "Bootstrap complete.  Run the full tools build to populate all ~50 tools:"
+echo ""
+echo "  /usr/local/bin/ksh $ONBLD_BIN/bldenv $CODEMGR_WS/illumos-macos.sh \\"
+echo "      'cd \$SRC/tools && dmake install'"
+echo ""
+echo "Then install to /opt/onbld:"
+echo ""
+echo "  sudo rsync -a --delete $ONBLD_ROOT/ /opt/onbld/"

@@ -61,9 +61,8 @@ git clone https://github.com/illumos/illumos-gcc.git
 cd illumos-gcc
 git checkout il-15_2_0
 
-# Substitute the actual absolute path to your gate checkout:
 GATE="$HOME/Projects/illumos-gate"
-SGS_LD="$GATE/usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld"
+SGS_LD="/opt/onbld/bin/amd64/ld"
 
 mkdir build && cd build
 ../configure \
@@ -124,7 +123,6 @@ ln -sf ~/Projects/sunmake/sunmake ~/.illumos-macos-tools/bin/dmake
 
 | Path | Purpose |
 |---|---|
-| `bin/dmake` | Symlink to `~/Projects/sunmake/sunmake` (see above) |
 | `bin/cross-strip` | Wrapper for `x86_64-pc-solaris2.11-strip` from the bsros toolchain |
 | `bin/dtrace` | Stub that does nothing (DTrace not available on macOS) |
 | `bin/ksh93` | Symlink to `/usr/local/bin/ksh` (Homebrew ksh) |
@@ -141,11 +139,11 @@ explicit Makefile variables; no PATH wrappers are needed for them.
 
 Host tools are programs that run on the macOS build machine (not on illumos).
 They include `ctfconvert`, `ctfmerge`, `cw` (the compiler wrapper), `rpcgen`,
-`sgsmsg`, `localedef`, `svccfg`, `tic`, `zic`, `install`, the Sun SGS linker,
-and around 50 other binaries that land in
-`usr/src/tools/proto/root_i386-nd/opt/onbld/`.
+`sgsmsg`, `localedef`, `svccfg`, `tic`, `zic`, `install`, `dmake`, the Sun
+SGS linker, and around 50 other binaries.  They are installed at `/opt/onbld`.
 
-The host tools build is a two-pass process.
+If a pre-built `/opt/onbld` package is available for your macOS version,
+install it and skip to [Building](#building).  Otherwise build from source:
 
 ### Pass 1 — bootstrap
 
@@ -165,21 +163,35 @@ This installs `cw`, `install`, the CTF tools, `rpcgen`, `sgsmsg`,
 ### Pass 2 — full build
 
 With `cw` in place, the complete `usr/src/tools` tree can be built using the
-standard Makefile system.  This produces all remaining tools including the Sun
-SGS linker (`amd64/ld`) and the full suite of onbld utilities:
+standard Makefile system.  This requires `dmake`; for the initial bootstrap
+pass you can use [sunmake](https://github.com/richlowe/sunmake) as a
+dmake-compatible substitute:
 
 ```bash
-/usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
-    illumos-macos.sh "cd usr/src/tools && dmake install"
+ONBLD_TOOLS=$PWD/usr/src/tools/proto/root_i386-nd/opt/onbld \
+MAKE=/path/to/sunmake \
+/usr/local/bin/ksh $PWD/usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
+    illumos-macos.sh 'cd $SRC/tools && dmake install'
 ```
 
-After this step the proto directory contains ~50 tool binaries.  The SGS ld
-binary needed for the GCC `--with-ld` option is at:
-`usr/src/tools/proto/root_i386-nd/opt/onbld/bin/amd64/ld`
+This produces all remaining tools including the Sun SGS linker (`amd64/ld`)
+and `dmake` itself.
 
-> **Note:** If you are building GCC for the first time, build the host tools
-> (both passes) before running the GCC configure step, so that
-> `--with-ld` can point at the freshly built `amd64/ld`.
+### Installing to /opt/onbld
+
+After pass 2, install the proto directory to `/opt/onbld`:
+
+```bash
+sudo rsync -a --delete \
+    usr/src/tools/proto/root_i386-nd/opt/onbld/ \
+    /opt/onbld/
+```
+
+All subsequent builds use `/opt/onbld` directly.  The SGS ld binary needed
+for the GCC `--with-ld` option is at `/opt/onbld/bin/amd64/ld`.
+
+> **Note:** If you are building GCC for the first time, complete the host
+> tools build and install before running the GCC configure step.
 
 ---
 
@@ -194,8 +206,8 @@ Key variables it sets:
 |---|---|---|
 | `GNUC_ROOT` | `~/illumos-gcc-15` | illumos GCC cross-compiler |
 | `ADJUNCT_PROTO` | `~/bsros-multilib-sdk` | Headers and stub libraries |
-| `ONBLD_TOOLS` | `usr/src/tools/proto/root_i386-nd/opt/onbld` | Host tools (built above) |
-| `DMAKE` | `~/Projects/sunmake/sunmake` | dmake binary |
+| `ONBLD_TOOLS` | `/opt/onbld` | Pre-installed host tools |
+| `DMAKE` / `MAKE` | `/opt/onbld/bin/i386/dmake` | dmake binary (from onbld) |
 | `AR` | `/opt/bsros/toolchain/.../ar` | GNU ar for ELF-compatible archives |
 | `DMAKE_SHELL` | `/usr/local/bin/ksh` | ksh93 as recipe shell |
 | `CW_LINKER` | (set by Makefile.master via `$(LD)`) | Directs cw to use SGS ld at link time |
@@ -207,8 +219,7 @@ Key variables it sets:
 Enter the build environment using `bldenv`:
 
 ```bash
-/usr/local/bin/ksh usr/src/tools/proto/root_i386-nd/opt/onbld/bin/bldenv \
-    illumos-macos.sh
+/usr/local/bin/ksh /opt/onbld/bin/bldenv illumos-macos.sh
 ```
 
 Then build individual areas:

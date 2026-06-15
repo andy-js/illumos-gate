@@ -13,8 +13,8 @@
 #     (built from illumos-gcc branch il-15_2_0 with --enable-multilib)
 #   - Multilib sysroot at ~/bsros-multilib-sdk/
 #   - binutils for x86_64-pc-solaris2.11 at /opt/bsros/toolchain/3.12.0/
-#   - Host onbld tools (cw, install, ctf*) built by build-host-tools.sh
-#   - sunmake (dmake-compatible) at ~/Projects/sunmake/sunmake
+#   - Pre-built host tools installed at /opt/onbld
+#     (see README.macos.md — build with build-host-tools.sh, then install)
 #
 
 # -FnCt: debug-only, no bringover, run checks, build/use workspace tools
@@ -70,25 +70,24 @@ export SH=/bin/sh
 # -----------------------------------------------------------------------
 # onbld tools
 # -----------------------------------------------------------------------
-# Host tools were built by build-host-tools.sh into tools/proto
-export ONBLD_TOOLS="$CODEMGR_WS/usr/src/tools/proto/root_${MACH}-nd/opt/onbld"
-
-# Closed binaries placeholder (not needed for open-source illumos)
-# The directory must exist; create it as an empty stub in the workspace
-export ON_CLOSED_BINS="$CODEMGR_WS/closed"
+# Pre-built host tools installed at /opt/onbld.  The tools build
+# (build-host-tools.sh + full tools pass) produces these; see README.macos.md.
+#
+# Developers rebuilding the tools from source can override this before
+# sourcing: export ONBLD_TOOLS=$CODEMGR_WS/usr/src/tools/proto/root_i386-nd/opt/onbld
+export ONBLD_TOOLS="${ONBLD_TOOLS:-/opt/onbld}"
 
 # -----------------------------------------------------------------------
 # dmake
 # -----------------------------------------------------------------------
-# sunmake is a dmake-compatible binary built from the sunmake project
-export DMAKE="$HOME/Projects/sunmake/sunmake"
+export DMAKE="$ONBLD_TOOLS/bin/i386/dmake"
 
 # Parallel build jobs (CPUs + 2 is recommended)
 export DMAKE_MAX_JOBS=34
 
-# Setting MAKE causes bldenv to prepend its directory to PATH
-# Point to the dmake symlink (named 'dmake') in our tools bin dir
-export MAKE="$HOME/.illumos-macos-tools/bin/dmake"
+# bldenv prepends dirname($MAKE) to PATH; pointing at the onbld dmake
+# ensures the correct dmake is found without any extra wrapper.
+export MAKE="$ONBLD_TOOLS/bin/i386/dmake"
 
 # -----------------------------------------------------------------------
 # Build paths and output
@@ -96,6 +95,9 @@ export MAKE="$HOME/.illumos-macos-tools/bin/dmake"
 export ROOT="$CODEMGR_WS/proto/root_${MACH}"
 export SRC="$CODEMGR_WS/usr/src"
 export MULTI_PROTO="no"
+
+# Closed binaries placeholder (not needed for open-source illumos)
+export ON_CLOSED_BINS="$CODEMGR_WS/closed"
 
 export ATLOG="$CODEMGR_WS/log"
 export LOGFILE="$ATLOG/nightly.log"
@@ -265,17 +267,10 @@ export GENASSYM_CMD="python3 \$(SRC)/tools/scripts/cross_genassym.py \
     -I\$(LIBCBASE)/inc -I\$(LIBCDIR)/inc -D__EXTENSIONS__ -o \$@"
 
 # -----------------------------------------------------------------------
-# PATH: put sunmake as dmake, and cross-compiler tools in PATH
+# PATH
 # -----------------------------------------------------------------------
-# Create a dmake symlink in a temporary bin dir so the build system finds it
-_DMAKE_BINDIR="$_MACOS_TOOLS_BIN"
-mkdir -p "$_DMAKE_BINDIR"
-if [ ! -f "$_DMAKE_BINDIR/dmake" ]; then
-    ln -sf "$DMAKE" "$_DMAKE_BINDIR/dmake"
-fi
-
 # BUILD_OS is referenced in Makefile.master as $(shell uname -s) which does not
 # work in dmake. Export it from the environment so dmake sees the correct value.
 export BUILD_OS="$(uname -s)"
 
-export PATH="$_DMAKE_BINDIR:$GNUC_ROOT/bin:/opt/bsros/toolchain/3.12.0/bin:$ONBLD_TOOLS/bin/$MACH:$ONBLD_TOOLS/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH="$_MACOS_TOOLS_BIN:$GNUC_ROOT/bin:/opt/bsros/toolchain/3.12.0/bin:$ONBLD_TOOLS/bin/$MACH:$ONBLD_TOOLS/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
