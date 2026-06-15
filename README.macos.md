@@ -124,8 +124,7 @@ ln -sf ~/Projects/sunmake/sunmake ~/.illumos-macos-tools/bin/dmake
 | Path | Purpose |
 |---|---|
 | `bin/dtrace` | Stub that does nothing (DTrace not available on macOS) |
-| `bin/ksh93` | Symlink to `/usr/local/bin/ksh` (Homebrew ksh) |
-| `bin/nawk` | Symlink to `/usr/bin/awk` |
+| `bin/nawk` | Symlink to `/usr/bin/awk` — onbld scripts call `nawk` by name |
 | `java/` | Java stub directory (for `JAVA_ROOT`; can be an empty dir if Java-dependent components are disabled) |
 
 All other tools (`mcs`, `sgsmsg`, `geniconvtbl`, `msgfmt`, etc.) are provided
