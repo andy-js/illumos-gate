@@ -372,8 +372,8 @@ fatal_mksh(const char *message, ...)
 {
 	va_list args;
 	char    *buf = static_buf;
-	char	*mksh_fat_err = gettext("mksh: Fatal error: ");
-	char	*cur_wrk_dir = gettext("Current working directory: ");
+	const char	*mksh_fat_err = gettext("mksh: Fatal error: ");
+	const char	*cur_wrk_dir = gettext("Current working directory: ");
 	int	mksh_fat_err_len = strlen(mksh_fat_err);
 
 	va_start(args, message);
@@ -485,7 +485,7 @@ fatal_reader_mksh(const char * pattern, ...)
  */
 /*VARARGS*/
 void
-warning_mksh(char * message, ...)
+warning_mksh(const char * message, ...)
 {
 	va_list args;
 

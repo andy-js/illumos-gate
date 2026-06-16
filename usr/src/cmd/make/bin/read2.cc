@@ -1852,7 +1852,7 @@ sh_transform(Name *name, Name *value)
  */
 /*VARARGS*/
 void
-fatal_reader(char * pattern, ...)
+fatal_reader(const char * pattern, ...)
 {
 	va_list args;
 	char	message[1000];

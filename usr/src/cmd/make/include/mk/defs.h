@@ -368,7 +368,7 @@ extern	Doname		execute_parallel(Property line, Boolean waitflg,
 extern	Doname		execute_serial(Property line);
 extern	timestruc_t&	exists(Name target);
 extern	void		fatal(const char *, ...) __NORETURN;
-extern	void		fatal_reader(char *, ...) __NORETURN;
+extern	void		fatal_reader(const char *, ...) __NORETURN;
 extern	Doname		find_ar_suffix_rule(Name target, Name true_target,
 	Property *command, Boolean rechecking);
 extern	Doname		find_double_suffix_rule(Name target, Property *command,
@@ -419,9 +419,9 @@ extern	void		special_reader(Name target, Name_vector depes,
 	Cmd_line command);
 extern	void		startup_rxm();
 extern	Doname		target_can_be_built(Name target);
-extern	char		*time_to_string(const timestruc_t &time);
+extern	const char	*time_to_string(const timestruc_t &time);
 extern	void		update_target(Property line, Doname result);
-extern	void		warning(char *, ...);
+extern	void		warning(const char *, ...);
 extern	void		write_state_file(int report_recursive, Boolean exiting);
 extern	Name		vpath_translation(Name cmd);
 extern	char		*make_install_prefix(void);

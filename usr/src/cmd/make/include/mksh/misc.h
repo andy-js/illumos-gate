@@ -50,7 +50,7 @@ extern void	retmem(wchar_t *);
 extern void	retmem_mb(caddr_t);
 extern void	setup_char_semantics(void);
 extern void	setup_interrupt(void (*) (int));
-extern void	warning_mksh(char *, ...);
+extern void	warning_mksh(const char *, ...);
 
 extern void	append_string(char *, String, int);
 extern wchar_t	*get_wstring(char *);

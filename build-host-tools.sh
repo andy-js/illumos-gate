@@ -440,10 +440,22 @@ COMMON_CFLAGS="-O2 -g \
 echo "=== Building libavl ==="
 AVL_BUILD="$BUILD_TMPDIR/libavl"
 mkdir -p "$AVL_BUILD"
-$CC $COMMON_CFLAGS \
+# PIC object for shared library build
+$CC $COMMON_CFLAGS -fPIC \
   -c "$SRC/common/avl/avl.c" -o "$AVL_BUILD/avl.o" 2>&1 | grep error | head -5
 ar rcs "$AVL_BUILD/libavl.a" "$AVL_BUILD/avl.o"
-echo "  libavl.a built"
+# Build shared libavl.dylib (installed as libavl.so / libavl.so.1)
+# avl.c uses assfail() from the darwin-compat sys/debug.h inline shim.
+$CC $COMMON_CFLAGS \
+  -dynamiclib -fPIC \
+  -Wl,-install_name,@rpath/libavl.so.1 \
+  "$SRC/common/avl/avl.c" \
+  -o "$AVL_BUILD/libavl.so.1" 2>&1 | grep error | head -5
+# Install to proto lib dir where CTF and other tools will find it
+mkdir -p "$ONBLD_LIB"
+cp "$AVL_BUILD/libavl.so.1" "$ONBLD_LIB/libavl.so.1"
+ln -sf libavl.so.1 "$ONBLD_LIB/libavl.so"
+echo "  libavl built"
 
 # ---------------------------------------------------------------
 # Build liblist
@@ -550,6 +562,42 @@ for name in $LIBCTF_LIB_SRCS; do
 done
 ar rcs "$LIBCTF_BUILD/libctf.a" $LIBCTF_OBJS
 echo "  libctf.a built ($LIBCTF_FAILED failures)"
+
+# Also build libctf.so.1 so the full tools build can find it.
+# The full tools build's ctf Makefile expects libctf.so.1 in ROOTONBLDLIBMACH;
+# stabs/ctfstrip link with -lctf and (even with the new libctf dependency added)
+# the lib must be present from a prior build on a clean proto.
+LIBCTF_CFLAGS_PIC="$LIBCTF_CFLAGS -fPIC"
+LIBCTF_PIC_OBJS=""
+for name in $LIBCTF_COMMON_SRCS; do
+  f="$SRC/common/ctf/$name.c"
+  [ -f "$f" ] || continue
+  obj="$LIBCTF_BUILD/${name}_pic.o"
+  $CC $LIBCTF_CFLAGS_PIC -c "$f" -o "$obj" 2>/dev/null && LIBCTF_PIC_OBJS="$LIBCTF_PIC_OBJS $obj"
+done
+for name in $LIBCTF_LIB_SRCS; do
+  f="$LIBCTF_SRC/$name.c"
+  [ -f "$f" ] || continue
+  obj="$LIBCTF_BUILD/${name}_pic.o"
+  $CC $LIBCTF_CFLAGS_PIC -c "$f" -o "$obj" 2>/dev/null && LIBCTF_PIC_OBJS="$LIBCTF_PIC_OBJS $obj"
+done
+# list.o and mergeq.o are also needed by libctf.so
+$CC $LIBCTF_CFLAGS_PIC -fPIC -c "$SRC/common/list/list.c" -o "$LIBCTF_BUILD/list_pic.o" 2>/dev/null
+$CC $LIBCTF_CFLAGS_PIC -fPIC -c "$SRC/lib/mergeq/mergeq.c" -o "$LIBCTF_BUILD/mergeq_pic.o" 2>/dev/null
+$CC $LIBCTF_CFLAGS_PIC -fPIC -c "$SRC/lib/mergeq/workq.c"  -o "$LIBCTF_BUILD/workq_pic.o"  2>/dev/null
+
+$CC -dynamiclib -fPIC \
+  -Wl,-install_name,@rpath/libctf.so.1 \
+  -Wl,-rpath,@loader_path \
+  $LIBCTF_PIC_OBJS \
+  "$LIBCTF_BUILD/list_pic.o" "$LIBCTF_BUILD/mergeq_pic.o" "$LIBCTF_BUILD/workq_pic.o" \
+  -Wl,-force_load,"$DWARF_BUILD/libdwarf.a" \
+  -L"$ONBLD_LIB" -lavl -lelf -lz -lpthread \
+  -o "$LIBCTF_BUILD/libctf.so.1" 2>/dev/null && \
+  chmod u+w "$ONBLD_LIB/libctf.so.1" 2>/dev/null || true; \
+  cp "$LIBCTF_BUILD/libctf.so.1" "$ONBLD_LIB/libctf.so.1" && \
+  ln -sf libctf.so.1 "$ONBLD_LIB/libctf.so" && \
+  echo "  libctf.so.1 built" || echo "  libctf.so.1 skipped (non-fatal)"
 
 # ---------------------------------------------------------------
 # Build CTF tools
@@ -719,8 +767,9 @@ cat > "$SGSMSG_SHIM/sys/types.h" << TYPES_EOF
 TYPES_EOF
 
 # sys/avl.h: wrapper that injects compat types first
-cp "$SRC/../../proto/root_i386/usr/include/sys/avl.h"      "$SGSMSG_SHIM/sys/avl_orig.h"
-cp "$SRC/../../proto/root_i386/usr/include/sys/avl_impl.h" "$SGSMSG_SHIM/sys/avl_impl.h"
+# Use headers from the source tree; the proto may not exist yet.
+cp "$SRC/uts/common/sys/avl.h"      "$SGSMSG_SHIM/sys/avl_orig.h"
+cp "$SRC/uts/common/sys/avl_impl.h" "$SGSMSG_SHIM/sys/avl_impl.h"
 cat > "$SGSMSG_SHIM/sys/avl.h" << 'AVL_EOF'
 #pragma once
 #include "../solaris_compat.h"
@@ -981,13 +1030,108 @@ chmod 755 "$ONBLD_ROOT/bin/genoffsets"
 mkdir -p "$ONBLD_ROOT/bin/i386"
 ln -sf ../amd64/ld "$ONBLD_ROOT/bin/i386/ld"
 
+# ---------------------------------------------------------------
+# Build dmake (the Solaris make variant used to drive the full build)
+# This must be built here so that bldenv can find $MAKE and run
+# 'cd $SRC/tools && dmake install' for the rest of the tools.
+# ---------------------------------------------------------------
+echo ""
+echo "=== Building dmake ==="
+
+DMAKE_BUILD="$BUILD_TMPDIR/dmake"
+DMAKE_SRC="$SRC/cmd/make"
+DMAKE_INC="$DMAKE_SRC/include"
+DARWIN_COMPAT_DIR="$SRC/tools/darwin-compat"
+GETTEXT_PREFIX=$(brew --prefix gettext 2>/dev/null || echo /usr/local/opt/gettext)
+LIBELF_PREFIX=$(brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf)
+UTS_COMMON="$SRC/uts/common"
+UTS_INTEL="$SRC/uts/intel"
+
+CXX=/usr/bin/clang++
+
+DMAKE_CXXFLAGS="-O2 -std=c++11 -D_FILE_OFFSET_BITS=64"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -I$DMAKE_INC"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -I$DARWIN_COMPAT_DIR"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -I$LIBELF_PREFIX/include/libelf"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -idirafter$UTS_COMMON -idirafter$UTS_INTEL"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -I$GETTEXT_PREFIX/include"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -Wno-deprecated-declarations -Wno-format-security"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -Wno-format-nonliteral -Wno-format"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -Wno-unused-variable -Wno-unused-function"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -Wno-unused-value -Wno-parentheses -Wno-uninitialized"
+DMAKE_CXXFLAGS="$DMAKE_CXXFLAGS -Wno-switch -Wno-null-conversion"
+
+mkdir -p "$DMAKE_BUILD/bsd" "$DMAKE_BUILD/mksh" "$DMAKE_BUILD/vroot" "$DMAKE_BUILD/bin"
+
+_dmake_compile() {
+  local srcdir="$1" outdir="$2"
+  shift 2
+  local ok=1
+  for f in "$@"; do
+    if ! $CXX $DMAKE_CXXFLAGS -c "$srcdir/$f.cc" -o "$outdir/$f.o" 2>>"$DMAKE_BUILD/build.log"; then
+      echo "  ✗ compile $f.cc failed" >&2
+      ok=0
+    fi
+  done
+  [ "$ok" = "1" ]
+}
+
+# Build libbsd.a
+_dmake_compile "$DMAKE_SRC/lib/bsd" "$DMAKE_BUILD/bsd" bsd &&
+  ar rcs "$DMAKE_BUILD/libbsd.a" "$DMAKE_BUILD/bsd/bsd.o"
+
+# Build libmksh.a
+_dmake_compile "$DMAKE_SRC/lib/mksh" "$DMAKE_BUILD/mksh" \
+  dosys globals i18n macro misc mksh read &&
+  ar rcs "$DMAKE_BUILD/libmksh.a" "$DMAKE_BUILD/mksh"/*.o
+
+# Build libvroot.a
+_dmake_compile "$DMAKE_SRC/lib/vroot" "$DMAKE_BUILD/vroot" \
+  access args chdir chmod chown chroot creat execve lock lstat \
+  mkdir mount open readlink report rmdir stat truncate unlink utimes vroot setenv &&
+  ar rcs "$DMAKE_BUILD/libvroot.a" "$DMAKE_BUILD/vroot"/*.o
+
+# Build main dmake objects
+_dmake_compile "$DMAKE_SRC/bin" "$DMAKE_BUILD/bin" \
+  ar depvar doname dosys files globals implicit macro main misc \
+  nse_printdep parallel pmake read read2 rep state
+
+# Link dmake
+$CXX -o "$DMAKE_BUILD/dmake" "$DMAKE_BUILD/bin"/*.o \
+  "$DMAKE_BUILD/libmksh.a" "$DMAKE_BUILD/libvroot.a" "$DMAKE_BUILD/libbsd.a" \
+  "$GETTEXT_PREFIX/lib/libintl.a" -framework CoreFoundation -liconv \
+  2>>"$DMAKE_BUILD/build.log"
+
+if [ -x "$DMAKE_BUILD/dmake" ]; then
+  mkdir -p "$ONBLD_BIN"
+  cp "$DMAKE_BUILD/dmake" "$ONBLD_BIN/dmake"
+  ln -sf dmake "$ONBLD_BIN/make"
+  # Also install to bin/ (arch-independent) and amd64/
+  cp "$DMAKE_BUILD/dmake" "$ONBLD_ROOT/bin/amd64/dmake" 2>/dev/null || true
+  ln -sf dmake "$ONBLD_ROOT/bin/amd64/make" 2>/dev/null || true
+
+  # Install make.rules and svr4.make.rules so the full tools build can find
+  # implicit suffix rules (.c.o, .cc.o, etc.).  dmake looks for make.rules in
+  # {prefix}/../../share/ when run as bin/<mach>/dmake, i.e. opt/onbld/share/.
+  mkdir -p "$ONBLD_ROOT/share"
+  chmod 0644 "$ONBLD_ROOT/share/make.rules" "$ONBLD_ROOT/share/svr4.make.rules" 2>/dev/null || true
+  cp "$SRC/cmd/make/bin/make.rules.file" "$ONBLD_ROOT/share/make.rules"
+  cp "$SRC/cmd/make/bin/svr4.make.rules.file" "$ONBLD_ROOT/share/svr4.make.rules"
+  chmod 0444 "$ONBLD_ROOT/share/make.rules" "$ONBLD_ROOT/share/svr4.make.rules"
+
+  echo "  ✓ dmake"
+else
+  echo "  ✗ dmake FAILED (see $DMAKE_BUILD/build.log)"
+  tail -20 "$DMAKE_BUILD/build.log" >&2
+fi
+
 # Create .bldtools_done stamp file so Makefile skips the tools rebuild
 touch "$ONBLD_ROOT/.bldtools_done"
 echo "  .bldtools_done stamp created"
 
 echo ""
 echo "=== Summary ==="
-for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl smatch; do
+for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl smatch dmake; do
   if [ -x "$ONBLD_BIN/$tool" ]; then
     echo "  ✓ $tool"
   else
@@ -1005,3 +1149,8 @@ echo ""
 echo "Then install to /opt/onbld:"
 echo ""
 echo "  sudo rsync -a --delete $ONBLD_ROOT/ /opt/onbld/"
+echo ""
+echo "Or skip the full tools build and proceed straight to nightly (core build tools"
+echo "are now available in the proto area including dmake).  The full tools build adds"
+echo "~40 additional lint/check/documentation utilities but is not required for a"
+echo "basic nightly run."

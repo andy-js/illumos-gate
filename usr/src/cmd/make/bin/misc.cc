@@ -190,7 +190,7 @@ fatal(const char *message, ...)
  */
 /*VARARGS*/
 void
-warning(char * message, ...)
+warning(const char * message, ...)
 {
 	va_list args;
 
@@ -222,7 +222,7 @@ warning(char * message, ...)
  *
  *	Global variables used:
  */
-char *
+const char *
 time_to_string(const timestruc_t &time)
 {
 	struct tm		*tm;

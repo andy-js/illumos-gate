@@ -43,7 +43,7 @@ static  char	command_output_tmpfile[30];
 static	int	is_path = 0;
 static	char	sfile[MAXPATHLEN];
 extern "C" {
-static	void	(*warning_ptr) (char *, ...) = (void (*) (char *, ...)) NULL;
+static	void	(*warning_ptr) (const char *, ...) = (void (*) (const char *, ...)) NULL;
 }
 
 FILE *
@@ -113,7 +113,7 @@ close_file(void)
 	sprintf(lock_file, "%s/%s", search_dir, NSE_DEPINFO_LOCK);
 	err = file_lock(nse_depinfo_file, lock_file, &file_locked, 0);
 	if (err) {
-		if (warning_ptr != (void (*) (char *, ...)) NULL) {
+		if (warning_ptr != (void (*) (const char *, ...)) NULL) {
 			(*warning_ptr)(gettext("Couldn't write to %s"), nse_depinfo_file);
                       }
 		unlink(command_output_tmpfile);
