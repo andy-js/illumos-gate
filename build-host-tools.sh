@@ -1024,6 +1024,21 @@ exec /usr/bin/perl "$(dirname "$0")/genoffsets.pl" "$@"
 WRAPPER
 chmod 755 "$ONBLD_ROOT/bin/genoffsets"
 
+# Install the SGS ld (Solaris linker) to amd64/ld.
+# The native illumos SGS ld (from tools/sgs/ld) requires building the full sgs
+# library chain first.  As a bootstrap substitute, use the bsros cross-toolchain
+# GNU ld (binutils with elf_i386_sol2 / elf_x86_64_sol2 emulation) which is a
+# native macOS Mach-O binary and supports all the Solaris ELF formats needed.
+# Unknown illumos -z flags are silently ignored (warnings only, not errors).
+CROSS_LD=$(ls /opt/bsros/toolchain/*/bin/x86_64-pc-solaris2.11-ld 2>/dev/null | sort -V | tail -1)
+if [ -n "$CROSS_LD" ]; then
+    mkdir -p "$ONBLD_ROOT/bin/amd64"
+    ln -sf "$CROSS_LD" "$ONBLD_ROOT/bin/amd64/ld"
+    echo "  amd64/ld -> $CROSS_LD"
+else
+    echo "WARNING: no bsros cross-toolchain ld found; linker will be missing"
+fi
+
 # Ensure i386/ld points to the real Sun ld (amd64/ld), not any old GNU ld wrapper.
 # LD in Makefile.master resolves to amd64/ld directly; i386/ld is a convenience
 # symlink kept consistent here.
