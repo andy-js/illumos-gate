@@ -3585,7 +3585,16 @@ ctf_dwarf_convert(ctf_convert_t *cch, int fd, Elf *elf, ctf_file_t **fpp,
 
 	*fpp = NULL;
 
-	ret = dwarf_elf_init(elf, DW_DLC_READ, NULL, NULL, &dw, &derr);
+	/*
+	 * Use dwarf_init(fd) rather than dwarf_elf_init(elf) so that libdwarf
+	 * opens the ELF file using its own internal reader.  On macOS, libdwarf
+	 * is built with a statically-linked copy of Homebrew's libelf, while
+	 * libctf uses a separate illumos libelf.dylib.  Passing an illumos
+	 * Elf* to libdwarf's elf_getident() causes an ABI mismatch (different
+	 * Elf struct layouts) and returns NULL.  By letting libdwarf open the
+	 * file itself, all internal ELF accesses use a consistent struct layout.
+	 */
+	ret = dwarf_init(fd, DW_DLC_READ, NULL, NULL, &dw, &derr);
 	if (ret != DW_DLV_OK) {
 		if (ret == DW_DLV_NO_ENTRY ||
 		    dwarf_errno(derr) == DW_DLE_DEBUG_INFO_NULL) {
@@ -3595,7 +3604,7 @@ ctf_dwarf_convert(ctf_convert_t *cch, int fd, Elf *elf, ctf_file_t **fpp,
 		}
 
 		(void) snprintf(errbuf, errlen,
-		    "dwarf_elf_init() failed: %s\n", dwarf_errmsg(derr));
+		    "dwarf_init() failed: %s\n", dwarf_errmsg(derr));
 		return (ECTF_CONVBKERR);
 	}
 

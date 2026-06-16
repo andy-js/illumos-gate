@@ -35,7 +35,7 @@ install_h := TARGET += install_h
 lint := TARGET += lint
 _msg := TARGET += _msg
 
-MACH:sh= mach
+MACH:sh= mach 2>/dev/null || uname -p
 
 all clean clobber install install_h lint: $(SUBDIRS)
 
