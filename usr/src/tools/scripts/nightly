@@ -826,6 +826,8 @@ fi
 PATH="$OPTHOME/onbld/bin:$OPTHOME/onbld/bin/${MACH}:/usr/ccs/bin"
 PATH="$PATH:$OPTHOME/SUNWspro/bin:/usr/bin:/usr/sbin:/usr/ucb"
 PATH="$PATH:/usr/openwin/bin:/usr/sfw/bin:/opt/sfw/bin:."
+# On macOS, standard tools like date(1) live in /bin, not /usr/bin.
+[ "$(uname -s)" = "Darwin" ] && PATH="$PATH:/bin:/usr/local/bin"
 export PATH
 
 # roots of source trees, both relative to $SRC and absolute.

@@ -18,7 +18,7 @@
 #
 
 # -FnCt: debug-only, no bringover, run checks, build/use workspace tools
-export NIGHTLY_OPTIONS='-FnCt'
+export NIGHTLY_OPTIONS='-FCt'
 
 # Workspace root
 export CODEMGR_WS="$(cd "$(dirname "${BASH_SOURCE[0]:-${.sh.file:-$0}}")" 2>/dev/null && pwd || git rev-parse --show-toplevel)"
@@ -73,9 +73,20 @@ export SH=/bin/sh
 # Pre-built host tools installed at /opt/onbld.  The tools build
 # (build-host-tools.sh + full tools pass) produces these; see README.macos.md.
 #
-# Developers rebuilding the tools from source can override this before
-# sourcing: export ONBLD_TOOLS=$CODEMGR_WS/usr/src/tools/proto/root_i386-nd/opt/onbld
-export ONBLD_TOOLS="${ONBLD_TOOLS:-/opt/onbld}"
+# Auto-detect: if the in-tree proto dir exists (developer mid-build), use it;
+# otherwise fall back to the canonical /opt/onbld installation.
+# Note: nightly(1) unsets ONBLD_TOOLS before sourcing this file, so we cannot
+# rely on an inherited env var — we must compute it here from CODEMGR_WS.
+_proto="$CODEMGR_WS/usr/src/tools/proto/root_i386-nd/opt/onbld"
+if [ -d "$_proto" ]; then
+	export ONBLD_TOOLS="$_proto"
+else
+	export ONBLD_TOOLS="/opt/onbld"
+fi
+unset _proto
+# OPTHOME is the parent of the onbld directory; nightly uses it to construct
+# its own PATH.  Point it at ONBLD_TOOLS/.. so nightly finds our tools.
+export OPTHOME="${ONBLD_TOOLS%/onbld}"
 
 # -----------------------------------------------------------------------
 # dmake
