@@ -188,7 +188,7 @@ function build {
 
 	rm -f $SRC/${INSTALLOG}.out
 	cd $SRC
-	/bin/time $MAKE -e install 2>&1 | \
+	/usr/bin/time $MAKE -e install 2>&1 | \
 	    tee -a $SRC/${INSTALLOG}.out >> $LOGFILE
 
 	echo "\n==== Build errors ($LABEL) ====\n" >> $mail_msg_file
@@ -327,7 +327,7 @@ function build {
 
 			rm -f $SRC/pkg/${INSTALLOG}.out
 			cd $SRC/pkg
-			/bin/time $MAKE -e install 2>&1 | \
+			/usr/bin/time $MAKE -e install 2>&1 | \
 			    tee -a $SRC/pkg/${INSTALLOG}.out >> $LOGFILE
 
 			echo "\n==== package build errors ($LABEL) ====\n" \
@@ -368,7 +368,7 @@ function bootstrap_tools {
 
 	rm -f $TMPDIR/make-state ${TOOLS}/$INSTALLOG.out
 	cd ${TOOLS}
-	/bin/time $MAKE -K $TMPDIR/make-state -e TARGET=install bootstrap \
+	/usr/bin/time $MAKE -K $TMPDIR/make-state -e TARGET=install bootstrap \
 	    2>&1 | tee -a ${TOOLS}/$INSTALLOG.out >> $LOGFILE
 
 	echo "\n==== Bootstrap build errors ====\n" >> $mail_msg_file
@@ -399,7 +399,7 @@ function build_tools {
 
 	rm -f ${TOOLS}/${INSTALLOG}.out
 	cd ${TOOLS}
-	/bin/time $MAKE TOOLS_PROTO=${DESTROOT} -e install 2>&1 | \
+	/usr/bin/time $MAKE TOOLS_PROTO=${DESTROOT} -e install 2>&1 | \
 	    tee -a ${TOOLS}/${INSTALLOG}.out >> $LOGFILE
 
 	echo "\n==== Tools build errors ====\n" >> $mail_msg_file
