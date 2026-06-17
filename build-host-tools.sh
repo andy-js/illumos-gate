@@ -17,7 +17,10 @@ BUILD_TMPDIR="/tmp/illumos-host-tools-build"
 
 # Clear stale build artifacts to force regeneration of compat headers
 rm -rf "$BUILD_TMPDIR"
-mkdir -p "$ONBLD_BIN" "$ONBLD_LIB" "$BUILD_TMPDIR"
+mkdir -p "$ONBLD_BIN" "$ONBLD_LIB" "$ONBLD/bin/amd64" "$BUILD_TMPDIR"
+# Proto files installed by the illumos install(1) command are 0555; make
+# the proto tree writable so the bootstrap can overwrite them on re-runs.
+chmod -R u+w "$ONBLD" 2>/dev/null || true
 
 echo "=== Building illumos host tools for macOS ==="
 
