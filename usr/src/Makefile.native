@@ -126,4 +126,18 @@ MAPFILE.NES=
 MAPFILE.PGA=
 MAPFILE.NED=
 MAPFILES=
+
+#
+# On Darwin, ENVLDLIBS1 is exported from the build environment and contains
+# cross-compilation sysroot paths (-L$PROTO/lib -L$ADJUNCT_PROTO/usr/lib etc.)
+# intended for Solaris ELF targets.  LDLIBS32 and LDLIBS.cmd expand these via
+# $(ENVLDLIBS1), and cmd/Makefile.cmd sets LDLIBS = $(LDLIBS.cmd).  Native
+# macOS tools must not receive Solaris library search paths or the macOS linker
+# will find Solaris ELF shared libraries (e.g. libc.so) instead of the macOS
+# system libraries.  Clear LDLIBS32 here (Makefile.native is always included
+# last) so that $(LDLIBS.cmd) = $(LDLIBS32) evaluates to empty for native
+# builds, while per-tool LDLIBS += additions remain in effect.
+#
+LDLIBS32=
+LDLIBS64=
 #endif

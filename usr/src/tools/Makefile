@@ -263,6 +263,15 @@ _msg: $(MSGSUBDIRS)
 
 $(SUBDIRS): $(BOOT_SUBDIRS)
 
+#
+# On Darwin, mcs links tools/sgs/libconv/libconv.a which is produced by the
+# sgs subdirectory.  Without an explicit dependency, dmake may start mcs
+# before sgs/libconv finishes, causing the mcs link to fail.
+#
+#if $(BUILD_OS) == Darwin
+mcs: sgs
+#endif
+
 $(BOOT_SUBDIRS) $(SUBDIRS): $$(DOROOTDIRS) $$(DOROOTONBLDLIBPY) FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
