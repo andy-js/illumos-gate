@@ -233,6 +233,23 @@ clean:= DOROOTONBLDLIBPY=
 
 all install: $(SUBDIRS)
 
+#
+# On Darwin, GCC was built with --with-ld=$(ROOTONBLDBINMACH64)/ld.
+# After 'make clobber' wipes the tools proto, this symlink is gone and
+# the main build fails with 'collect2: cannot find ld'.  Recreate the
+# symlink pointing at the bsros cross-toolchain linker as part of install
+# so that it is available before any Solaris target linking begins.
+#
+#if $(BUILD_OS) == Darwin
+BSROS_CROSS_LD:sh= ls -1d /opt/bsros/toolchain/*/bin/x86_64-pc-solaris2.11-ld 2>/dev/null | sort -V | tail -1
+
+all install: $(ROOTONBLDBINMACH64)/ld
+
+$(ROOTONBLDBINMACH64)/ld: $(ROOTONBLDBINMACH64) FRC
+	$(RM) $@
+	$(SYMLINK) $(BSROS_CROSS_LD) $@
+#endif
+
 clean: $(SUBDIRS)
 
 clobber: $(SUBDIRS)
