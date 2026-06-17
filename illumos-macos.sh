@@ -125,6 +125,20 @@ export ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib -L$ADJUNCT_PROTO/lib -L$ADJUNCT_P
 export ENVLDLIBS2=
 export ENVLDLIBS3=
 
+#
+# On macOS the linker wrapper /opt/onbld/bin/amd64/ld is a Python script that
+# by default calls GNU ld (bsros), which does not support Solaris linker flags
+# such as -ztype=kmod.  Setting LD_ALTEXEC to the native illumos SGS ld binary
+# (ld.sgs, installed alongside the wrapper by the bldtools build) causes the
+# wrapper to dispatch to the SGS ld instead.  cw(1) only sets LD_ALTEXEC when
+# it is not already in the environment (see cw.c), so this global setting is
+# safe: it is used for direct $(LD) calls (e.g. kernel module links) and does
+# not interfere with cw-managed compilations.
+#
+_LD_SGS="$ONBLD_TOOLS/bin/amd64/ld.sgs"
+[[ -x "$_LD_SGS" ]] && export LD_ALTEXEC="$_LD_SGS"
+unset _LD_SGS
+
 # The SGS ld also uses LD_LIBRARY_PATH for link-time library search.
 # Set it so that Makefiles which invoke ld(1) directly (without explicit -L
 # flags) can still find the sysroot libraries.  32-bit uses LD_LIBRARY_PATH;

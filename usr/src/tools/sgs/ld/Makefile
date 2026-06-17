@@ -49,7 +49,20 @@ CERRWARN +=	-_clang=-Wno-switch -_clang=-Wno-dangling-else
 MAPFILES=
 #endif
 
+#
+# On Darwin, also install the native SGS ld binary as 'ld.sgs' so that
+# LD_ALTEXEC can point kernel-module link steps to it directly, bypassing
+# the Python wrapper (x86_64-pc-solaris2.11-ld) which falls back to GNU ld
+# and does not understand Solaris linker flags such as -ztype=kmod.
+#
+#if $(BUILD_OS) == Darwin
+install: $(ROOTONBLDMACH64PROG) $(ROOTONBLDBINMACH64)/ld.sgs
+
+$(ROOTONBLDBINMACH64)/ld.sgs: $(PROG)
+	$(INS.rename)
+#else
 install: $(ROOTONBLDMACH64PROG)
+#endif
 
 .KEEP_STATE:
 

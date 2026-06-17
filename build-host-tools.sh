@@ -1048,6 +1048,25 @@ fi
 mkdir -p "$ONBLD_ROOT/bin/i386"
 ln -sf ../amd64/ld "$ONBLD_ROOT/bin/i386/ld"
 
+#
+# ld.sgs is the native illumos SGS ld built from usr/src/tools/sgs/ld.  It is
+# installed alongside the Python wrapper (ld) so that LD_ALTEXEC can point to
+# it for link steps that require Solaris-specific linker flags (e.g. -ztype=kmod
+# for kernel modules), which the GNU ld backend silently ignores.
+#
+# The native SGS ld binary is built as part of the bldtools phase of nightly
+# and installed via usr/src/tools/sgs/ld/Makefile.  The bootstrap script
+# cannot build it here (it depends on libld.dylib, libelf.dylib etc. which are
+# themselves outputs of the sgs build).  Instead we install a placeholder stub
+# and rely on 'nightly -t' (bldtools) to replace it with the real binary.
+# After the FIRST successful bldtools build you can copy:
+#
+#   sudo cp TOOLS_PROTO/opt/onbld/bin/amd64/ld.sgs /opt/onbld/bin/amd64/ld.sgs
+#
+# illumos-macos.sh exports LD_ALTEXEC conditionally ([[ -x ld.sgs ]]) so it
+# is safe if ld.sgs is absent during the initial bootstrap pass.
+#
+
 # ---------------------------------------------------------------
 # Build dmake (the Solaris make variant used to drive the full build)
 # This must be built here so that bldenv can find $MAKE and run
