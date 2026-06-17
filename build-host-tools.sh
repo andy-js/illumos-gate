@@ -1123,10 +1123,10 @@ $CXX -o "$DMAKE_BUILD/dmake" "$DMAKE_BUILD/bin"/*.o \
 if [ -x "$DMAKE_BUILD/dmake" ]; then
   mkdir -p "$ONBLD_BIN"
   cp "$DMAKE_BUILD/dmake" "$ONBLD_BIN/dmake"
-  ln -sf dmake "$ONBLD_BIN/make"
-  # Also install to bin/ (arch-independent) and amd64/
+  # Do NOT create make -> dmake here; the full tools build installs 'make'
+  # as the real binary and creates 'dmake -> ./make'.  Creating make -> dmake
+  # here would cause a circular symlink once the tools build runs.
   cp "$DMAKE_BUILD/dmake" "$ONBLD_ROOT/bin/amd64/dmake" 2>/dev/null || true
-  ln -sf dmake "$ONBLD_ROOT/bin/amd64/make" 2>/dev/null || true
 
   # Install make.rules and svr4.make.rules so the full tools build can find
   # implicit suffix rules (.c.o, .cc.o, etc.).  dmake looks for make.rules in
