@@ -30,6 +30,14 @@ include ../Makefile.tools
 
 SUBDIRS = stabs ctfstrip libctf ctfdiff ctfdump ctfmerge ctfconvert
 
+#
+# On Darwin, libavl.so.1 is not a system library; build it from source so
+# that the in-tree CTF tools can link against it after a clobber.
+#
+#if $(BUILD_OS) == Darwin
+SUBDIRS += avl
+#endif
+
 .PARALLEL: $(SUBDIRS)
 
 all	:= TARGET= all
@@ -46,6 +54,10 @@ ctfdump: libctf
 ctfconvert: libctf
 stabs: libctf
 ctfstrip: libctf
+
+#if $(BUILD_OS) == Darwin
+libctf: avl
+#endif
 
 all clean clobber install lint: dwarf .WAIT $(SUBDIRS)
 
