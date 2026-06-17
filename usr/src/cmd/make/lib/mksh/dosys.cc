@@ -547,14 +547,53 @@ sh_command2string(String command, String destination)
 	int		chr;
 	int		status;
 	Boolean		command_generated_output = false;
+	/*
+	 * Use the SHELL make variable rather than popen(3C) so that the
+	 * shell used for :sh= expansion matches the one used for recipe
+	 * execution.  popen(3C) always invokes /bin/sh, which on non-illumos
+	 * systems (e.g. macOS) may lack ksh93 built-ins such as 'print' that
+	 * illumos Makefiles rely on for filename globbing.
+	 *
+	 * On illumos /bin/sh IS ksh93, so the behaviour is unchanged.
+	 * On macOS, Makefile.master sets SHELL to /usr/local/bin/ksh (ksh93)
+	 * which supports all the same built-ins.
+	 */
+	Name	sh = getvar(shell_name);
+	const char *sh_path = (sh != NULL && !IS_EQUAL(sh->string_mb, ""))
+	    ? sh->string_mb : "/bin/sh";
+	int	pipefd[2];
+	pid_t	pid;
 
 	command->text.p = NULL;
 	WCSTOMBS(mbs_buffer, command->buffer.start);
-	if ((fd = popen(mbs_buffer, "r")) == NULL) {
-		WCSTOMBS(mbs_buffer, command->buffer.start);
-		fatal_mksh(gettext("Could not run command `%s' for :sh transformation"),
-		      mbs_buffer);
+
+	if (pipe(pipefd) < 0) {
+		fatal_mksh(gettext("Could not create pipe for :sh transformation"));
 	}
+	pid = fork();
+	if (pid < 0) {
+		(void) close(pipefd[0]);
+		(void) close(pipefd[1]);
+		fatal_mksh(gettext("Could not fork for :sh transformation"));
+	}
+	if (pid == 0) {
+		/* child: wire stdout to the write end of the pipe */
+		(void) close(pipefd[0]);
+		if (pipefd[1] != 1) {
+			(void) dup2(pipefd[1], 1);
+			(void) close(pipefd[1]);
+		}
+		(void) execl(sh_path, sh_path, "-c", mbs_buffer, (char *)NULL);
+		_exit(127);
+	}
+	/* parent: read from the read end of the pipe */
+	(void) close(pipefd[1]);
+	if ((fd = fdopen(pipefd[0], "r")) == NULL) {
+		(void) close(pipefd[0]);
+		(void) waitpid(pid, &status, 0);
+		fatal_mksh(gettext("Could not open pipe for :sh transformation"));
+	}
+
 	while ((chr = getc(fd)) != EOF) {
 		if (chr == (int) newline_char) {
 			chr = (int) space_char;
@@ -570,6 +609,9 @@ sh_command2string(String command, String destination)
 	 * to the output so that the prompt appear in the right place.
 	 * We don't need that
 	 */
+	(void) fclose(fd);
+	(void) waitpid(pid, &status, 0);
+
 	if (command_generated_output){
 		if ( *(destination->text.p-1) == (int) space_char) {
 			* (-- destination->text.p) = '\0';
@@ -581,13 +623,12 @@ sh_command2string(String command, String destination)
 		 */
 		*(destination->text.p) = '\0';
 	}
-			
-	status = pclose(fd);
-	if (status != 0) {
+
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
 		WCSTOMBS(mbs_buffer, command->buffer.start);
 		fatal_mksh(gettext("The command `%s' returned status `%d'"),
 		      mbs_buffer,
-		      WEXITSTATUS(status));
+		      WIFEXITED(status) ? WEXITSTATUS(status) : -1);
 	}
 }
 
