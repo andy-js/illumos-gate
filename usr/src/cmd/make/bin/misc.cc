@@ -688,7 +688,17 @@ load_cached_names(void)
 	if (posix) {
 	  MBSTOWCS(wcs_buffer, "/usr/xpg4/bin/sh");
 	} else {
+#ifdef __APPLE__
+	  /*
+	   * On macOS /bin/sh is bash; use ksh93 as the default so that
+	   * illumos Makefiles using ksh93 built-ins (e.g. "print") work
+	   * correctly in :sh= macro assignments that are evaluated before
+	   * Makefile.master has had a chance to set SHELL=$(KSH93).
+	   */
+	  MBSTOWCS(wcs_buffer, "/usr/local/bin/ksh");
+#else
 	  MBSTOWCS(wcs_buffer, "/bin/sh");
+#endif
 	}
 	(void) SETVAR(shell_name, GETNAME(wcs_buffer, FIND_LENGTH), false);
 
