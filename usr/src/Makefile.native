@@ -63,6 +63,8 @@ CW_LINKER=
 Darwin_LIBELF_PREFIX:sh=	brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf
 Darwin_NATIVE_CPPFLAGS=	-I$(SRC)/tools/darwin-compat \
 			-I$(Darwin_LIBELF_PREFIX)/include/libelf \
+			-DSYSV \
+			-_clang=-fno-implicit-modules \
 			-_clang=-idirafter$(SRC)/uts/common \
 			-_clang=-idirafter$(SRC)/uts/intel
 NATIVE_CPPFLAGS=	$($(BUILD_OS)_NATIVE_CPPFLAGS)
