@@ -614,18 +614,13 @@ sh_command2string(String command, String destination)
 	 */
 	Name	sh = getvar(shell_name);
 	/*
-	 * On macOS, /bin/sh is bash and lacks ksh93 built-ins.  When SHELL
-	 * hasn't yet been set (e.g. a :sh= assignment appears before the
-	 * include of Makefile.master), fall back to the ksh93 that illumos
-	 * build machinery requires rather than /bin/sh.
+	 * On macOS /bin/sh is bash, not ksh93.  misc.cc initialises $(SHELL)
+	 * to /usr/local/bin/ksh before any Makefile is read, so sh will
+	 * normally be set correctly.  Fall back to /bin/sh (correct on
+	 * illumos; a misconfiguration error on macOS) only if somehow empty.
 	 */
-#ifdef __APPLE__
-	const char *sh_path = (sh != NULL && !IS_EQUAL(sh->string_mb, ""))
-	    ? sh->string_mb : "/usr/local/bin/ksh";
-#else
 	const char *sh_path = (sh != NULL && !IS_EQUAL(sh->string_mb, ""))
 	    ? sh->string_mb : "/bin/sh";
-#endif
 	int	pipefd[2];
 	pid_t	pid;
 	posix_spawn_file_actions_t fa;

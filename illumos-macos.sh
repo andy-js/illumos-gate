@@ -39,7 +39,6 @@ export GNUC_ROOT="$HOME/illumos-gcc-15"
 export PRIMARY_CC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-gcc,gnu"
 export PRIMARY_CCC="gcc15,$GNUC_ROOT/bin/x86_64-pc-solaris2.11-g++,gnu"
 
-# MAKEFLAGS=ek sets -e, meaning env vars override Makefile vars.
 # CC/CCC must NOT be set in the environment; Makefile.master drives them via
 # PRIMARY_CC/PRIMARY_CCC → cw.  Clear any compiler env vars that may have been
 # set by bsros SDK setup scripts or the user's shell profile.
@@ -162,7 +161,7 @@ export BUILDVERSION_EXEC="git describe --all --long --dirty"
 # -----------------------------------------------------------------------
 # misc
 # -----------------------------------------------------------------------
-export MAKEFLAGS='ek'
+export MAKEFLAGS='k'
 export SUNW_NO_UPDATE_NOTIFY='1'
 export UT_NO_USAGE_TRACKING='1'
 
@@ -216,12 +215,8 @@ export BUILD_PROJECT=''
 # -----------------------------------------------------------------------
 # Core filesystem tool overrides (macOS has these in /bin, not /usr/bin)
 # -----------------------------------------------------------------------
-# Use ksh93 as the recipe shell so that make rules using leading ';' in
-# POST_PROCESS_O (a pattern from Makefile.lib) work correctly.  illumos's
-# ksh93 allows '; cmd' as an empty-statement separator; macOS /bin/sh
-# (bash in POSIX mode) treats it as a syntax error.
-# DMAKE_SHELL is the sunmake-specific env var that overrides the hardcoded /bin/sh.
-export DMAKE_SHELL=/usr/local/bin/ksh
+# Use ksh93 as the recipe shell.  dmake defaults $(SHELL) to /usr/local/bin/ksh
+# on macOS (misc.cc), so no env override is needed.
 export SHELL=/usr/local/bin/ksh
 
 export SYMLINK="/bin/ln -s"
