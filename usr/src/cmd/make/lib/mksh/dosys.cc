@@ -40,7 +40,9 @@
  * Included files
  */
 #include <sys/wait.h>			/* WIFEXITED(status) */
+#ifndef __APPLE__
 #include <alloca.h>		/* alloca() */
+#endif
 
 #include <stdio.h>		/* errno */
 #include <errno.h>		/* errno */
@@ -170,6 +172,13 @@ redirect_io(char *stdout_file, char *stderr_file)
 static posix_spawnattr_t *
 nice_attr(posix_spawnattr_t *attr, int nice_prio)
 {
+#ifdef __APPLE__
+	/*
+	 * macOS does not implement sched_getscheduler() or
+	 * POSIX_SPAWN_SETSCHEDPARAM.  Skip priority adjustment.
+	 */
+	return (NULL);
+#else
 	struct sched_param param;
 	int policy, prio_min, prio_max;
 
@@ -198,6 +207,7 @@ nice_attr(posix_spawnattr_t *attr, int nice_prio)
 	}
 
 	return (attr);
+#endif /* __APPLE__ */
 }
 
 /*
@@ -592,11 +602,11 @@ sh_command2string(String command, String destination)
 	int		status;
 	Boolean		command_generated_output = false;
 	/*
-	 * Use the SHELL make variable rather than popen(3C) so that the
-	 * shell used for :sh= expansion matches the one used for recipe
-	 * execution.  popen(3C) always invokes /bin/sh, which on non-illumos
-	 * systems (e.g. macOS) may lack ksh93 built-ins such as 'print' that
-	 * illumos Makefiles rely on for filename globbing.
+	 * Use the SHELL make variable so that the shell used for :sh=
+	 * expansion matches the one used for recipe execution.  popen(3C)
+	 * always invokes /bin/sh, which on non-illumos systems (e.g. macOS)
+	 * may lack ksh93 built-ins such as 'print' that illumos Makefiles
+	 * rely on for filename globbing.
 	 *
 	 * On illumos /bin/sh IS ksh93, so the behaviour is unchanged.
 	 * On macOS, Makefile.master sets SHELL to /usr/local/bin/ksh (ksh93)
@@ -618,6 +628,7 @@ sh_command2string(String command, String destination)
 #endif
 	int	pipefd[2];
 	pid_t	pid;
+	posix_spawn_file_actions_t fa;
 
 	command->text.p = NULL;
 	WCSTOMBS(mbs_buffer, command->buffer.start);
@@ -625,24 +636,28 @@ sh_command2string(String command, String destination)
 	if (pipe(pipefd) < 0) {
 		fatal_mksh(gettext("Could not create pipe for :sh transformation"));
 	}
-	pid = fork();
-	if (pid < 0) {
-		(void) close(pipefd[0]);
-		(void) close(pipefd[1]);
-		fatal_mksh(gettext("Could not fork for :sh transformation"));
-	}
-	if (pid == 0) {
-		/* child: wire stdout to the write end of the pipe */
-		(void) close(pipefd[0]);
-		if (pipefd[1] != 1) {
-			(void) dup2(pipefd[1], 1);
-			(void) close(pipefd[1]);
-		}
-		(void) execl(sh_path, sh_path, "-c", mbs_buffer, (char *)NULL);
-		_exit(127);
-	}
-	/* parent: read from the read end of the pipe */
+
+	/*
+	 * Use posix_spawn() rather than fork/exec: redirect the child's
+	 * stdout to the write end of the pipe via file actions.
+	 */
+	(void) posix_spawn_file_actions_init(&fa);
+	(void) posix_spawn_file_actions_addclose(&fa, pipefd[0]);
+	(void) posix_spawn_file_actions_adddup2(&fa, pipefd[1], STDOUT_FILENO);
+	if (pipefd[1] != STDOUT_FILENO)
+		(void) posix_spawn_file_actions_addclose(&fa, pipefd[1]);
+
+	const char *argv[] = { sh_path, "-c", mbs_buffer, NULL };
+	int err = posix_spawn(&pid, sh_path, &fa, NULL,
+	    (char *const *)argv, environ);
+	(void) posix_spawn_file_actions_destroy(&fa);
 	(void) close(pipefd[1]);
+
+	if (err != 0) {
+		(void) close(pipefd[0]);
+		fatal_mksh(gettext("Could not spawn shell for :sh transformation"));
+	}
+
 	if ((fd = fdopen(pipefd[0], "r")) == NULL) {
 		(void) close(pipefd[0]);
 		(void) waitpid(pid, &status, 0);
