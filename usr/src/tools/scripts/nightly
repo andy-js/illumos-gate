@@ -697,15 +697,17 @@ fi
 
 #
 # place ourselves in a new task, respecting BUILD_PROJECT if set.
+# newtask(1) and project/task tracking are illumos-specific; skip on macOS.
 #
-if [ -z "$BUILD_PROJECT" ]; then
-	/usr/bin/newtask -c $$
-else
-	/usr/bin/newtask -c $$ -p $BUILD_PROJECT
+if [ "$(uname -s)" != "Darwin" ]; then
+	if [ -z "$BUILD_PROJECT" ]; then
+		/usr/bin/newtask -c $$
+	else
+		/usr/bin/newtask -c $$ -p $BUILD_PROJECT
+	fi
+	ps -o taskid= -p $$ | read build_taskid
+	ps -o project= -p $$ | read build_project
 fi
-
-ps -o taskid= -p $$ | read build_taskid
-ps -o project= -p $$ | read build_project
 
 #
 # See if NIGHTLY_OPTIONS is set

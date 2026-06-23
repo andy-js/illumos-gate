@@ -72,7 +72,10 @@ CPPFLAGS	= $(DEFS) $(INCLUDES) $(WARNFLAGS) \
 		  $(ENVCPPFLAGS3:-I%=-isystem %) \
 		  $(t.ENVCPPFLAGS4:I,%=-nostdinc -isystem %)
 
-CCLD		= $(GNU_ROOT)/bin/gld
+_GRUB_CROSS_BIN=	/opt/bsros/toolchain/3.12.0/bin/x86_64-pc-solaris2.11
+CCLD_SunOS=	$(GNU_ROOT)/bin/gld
+CCLD_Darwin=	$(_GRUB_CROSS_BIN)-ld.real
+CCLD=		$(CCLD_$(BUILD_OS))
 GLDTARGET	= -melf_i386_sol2
 LDFLAGS		= $(BASE_LDFLAGS)
 LINKFLAGS	= -g
@@ -84,7 +87,9 @@ OPTFLAGS	+= -fno-reorder-functions
 #WARNFLAGS	= -Wall -Wmissing-prototypes -Wunused -Wshadow \
 #		  -Wpointer-arith -Wundef
 
-OBJCOPY		= $(GNU_ROOT)/bin/gobjcopy
+OBJCOPY_SunOS=	$(GNU_ROOT)/bin/gobjcopy
+OBJCOPY_Darwin=	$(_GRUB_CROSS_BIN)-objcopy
+OBJCOPY=	$(OBJCOPY_$(BUILD_OS))
 
 AR		= /usr/ccs/bin/ar
 RANLIB		= :

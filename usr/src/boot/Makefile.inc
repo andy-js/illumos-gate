@@ -16,11 +16,23 @@
 #
 
 # loader.help build needs better awk
-AWK=		/usr/xpg4/bin/awk
-GLD=		$(GNU_ROOT)/bin/gld
-OBJCOPY=	$(GNU_ROOT)/bin/gobjcopy
-OBJDUMP=	$(GNU_ROOT)/bin/gobjdump
-GSTRIP=		$(GNU_ROOT)/bin/gstrip
+AWK_SunOS=	/usr/xpg4/bin/awk
+AWK_Darwin=	/usr/bin/awk
+AWK=		$(AWK_$(BUILD_OS))
+
+_BOOT_CROSS_BIN=	/opt/bsros/toolchain/3.12.0/bin/x86_64-pc-solaris2.11
+GLD_SunOS=	$(GNU_ROOT)/bin/gld
+GLD_Darwin=	$(_BOOT_CROSS_BIN)-ld.real
+GLD=		$(GLD_$(BUILD_OS))
+OBJCOPY_SunOS=	$(GNU_ROOT)/bin/gobjcopy
+OBJCOPY_Darwin=	$(_BOOT_CROSS_BIN)-objcopy
+OBJCOPY=	$(OBJCOPY_$(BUILD_OS))
+OBJDUMP_SunOS=	$(GNU_ROOT)/bin/gobjdump
+OBJDUMP_Darwin=	$(_BOOT_CROSS_BIN)-objdump
+OBJDUMP=	$(OBJDUMP_$(BUILD_OS))
+GSTRIP_SunOS=	$(GNU_ROOT)/bin/gstrip
+GSTRIP_Darwin=	$(_BOOT_CROSS_BIN)-strip
+GSTRIP=		$(GSTRIP_$(BUILD_OS))
 
 # Default Console font setup.
 # We want it to be the same as kernel.
