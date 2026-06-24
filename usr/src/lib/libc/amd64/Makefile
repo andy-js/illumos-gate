@@ -1095,7 +1095,7 @@ DYNFLAGS +=	$(RTLDINFO)
 # are marked 'protected' in the mapfiles, this is a minimal set (15 to 20).
 DYNFLAGS +=	-znow
 
-BUILD.s=	$(AS) $(ASFLAGS) $< -c -o $@
+BUILD.s=	$(AS) $(ASFLAGS) $($(BUILD_OS)_AS_CPPFLAGS_EXTRA) $< -c -o $@
 
 # Override this top level flag so the compiler builds in its native
 # C99 mode.  This has been enabled to support the complex arithmetic
