@@ -41,6 +41,8 @@ CFLAGS +=	$(CCVERBOSE)
 CERRWARN +=	$(CNOWARN_UNINIT)
 CERRWARN +=	-_gcc=-Wno-parentheses
 CPPFLAGS +=	-D_REENTRANT -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 $(HAL_DBUS_CPPFLAGS)
+# dbus headers use static inline (C99); override the default C89 standard
+CSTD=		$(CSTD_GNU99)
 
 # not linted
 SMATCH=off

@@ -448,6 +448,18 @@ parse_opts(int argc, char **argv)
 		} else {
 			*(cmd_opt.cpp_opt + 0) = strdup_vital(p);
 		}
+#ifdef __APPLE__
+		/*
+		 * On macOS, the system cpp (clang-based) automatically
+		 * injects built-in headers and system include paths that
+		 * geniconvtbl's lexer cannot parse.  Pass -P (suppress line
+		 * markers) and -undef (suppress predefined macros / system
+		 * header auto-inclusion) so the output only contains the
+		 * content of the .src file itself.
+		 */
+		(void) cpp_opt_append("-P", NULL);
+		(void) cpp_opt_append("-undef", NULL);
+#endif
 	}
 	return (0);
 }

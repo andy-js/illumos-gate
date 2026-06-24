@@ -122,7 +122,9 @@ export PKGFMT_OUTPUT='v2'
 # ADJUNCT_PROTO follows as a fallback for libraries not yet built from source.
 # NOTE: The sysroot 32-bit libc.so.1 has been copied to ROOT/lib so that the
 # real libc (with assfail3) is found first even when ROOT is searched first.
-export ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib -L$ADJUNCT_PROTO/lib -L$ADJUNCT_PROTO/usr/lib -L$ADJUNCT_PROTO/usr/lib/mps"
+# GNUC_ROOT/lib is listed before ADJUNCT_PROTO so that the libstdc++ from the
+# illumos-gcc toolchain takes precedence over any older libstdc++ in the sysroot.
+export ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib -L$GNUC_ROOT/lib -L$ADJUNCT_PROTO/lib -L$ADJUNCT_PROTO/usr/lib -L$ADJUNCT_PROTO/usr/lib/mps"
 export ENVLDLIBS2=
 export ENVLDLIBS3=
 
