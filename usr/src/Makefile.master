@@ -685,7 +685,7 @@ AS_CPPFLAGS=	$(CPPFLAGS.first) $(CPPFLAGS.master)
 # C preprocessor).  Force -x assembler-with-cpp so that #include directives
 # in assembly source files (e.g. <sys/asm_linkage.h>) are always expanded.
 #
-Darwin_AS_CPPFLAGS_EXTRA=	-x assembler-with-cpp
+Darwin_AS_CPPFLAGS_EXTRA=	-_gcc=-xassembler-with-cpp
 AS_CPPFLAGS +=			$($(BUILD_OS)_AS_CPPFLAGS_EXTRA)
 JAVAFLAGS=	-source 7 -target 7 -Xlint:deprecation,-options
 $(BLD_JAVA_11)JAVAFLAGS=	-source 7 -target 7 -Xlint:-options

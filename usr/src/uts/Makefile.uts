@@ -156,7 +156,8 @@ ALWAYS_DEFS		= $(ALWAYS_DEFS_$(CLASS))
 CPPFLAGS	= $(ALWAYS_DEFS) $(ALL_DEFS) $(CONFIG_DEFS) \
 		   $(INCLUDE_PATH) $(EXTRA_OPTIONS)
 AS_CPPFLAGS	= $(ALWAYS_DEFS) $(ALL_DEFS) $(CONFIG_DEFS) $(AS_DEFS) \
-		   $(AS_INC_PATH) $(EXTRA_OPTIONS)
+		   $(AS_INC_PATH) $(EXTRA_OPTIONS) \
+		   $($(BUILD_OS)_AS_CPPFLAGS_EXTRA)
 
 #
 #	Make it (relatively) easy to share compilation options between
