@@ -211,7 +211,7 @@ ELFDUMP=	$(ELFDUMP_$(BUILD_OS))
 # which produces the expected ELF archive format.
 AR_SunOS=	/usr/bin/ar
 AR_Linux=	ar
-AR_Darwin=	x86_64-pc-solaris2.11-ar
+AR_Darwin=	/opt/bsros/toolchain/3.12.0/bin/x86_64-pc-solaris2.11-ar
 AR=		$(AR_$(BUILD_OS))
 M4=		/usr/bin/m4
 GM4=		/usr/bin/gm4

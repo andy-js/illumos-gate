@@ -36,6 +36,15 @@ CPPFLAGS +=	-I$(SRC)/lib/libc/inc -I$(ELFCAP) \
 include		$(SRC)/Makefile.native
 include		$(SRC)/Makefile.master.64
 
+#
+# For the native Darwin tools build, bld_vernote.ksh must produce Mach-O
+# assembler format (not ELF).  The MACH environment variable is always set
+# to "i386" by nightly, so we override it explicitly for this sub-build.
+#
+BUILD_OS:sh=		uname -s
+Darwin_VERNOTE_FLAGS=	MACH=darwin
+VERNOTE_FLAGS=		$($(BUILD_OS)_VERNOTE_FLAGS)
+
 .PARALLEL:	$(PICS)
 .KEEP_STATE:
 

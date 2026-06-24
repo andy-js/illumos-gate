@@ -65,7 +65,7 @@ $(SRCDIR)/common/%.c $(SRCDIR)/common/%_machelf.c:	%_msg.h
 			-n sgs_msg_libconv_$* $<
 
 vernote.s:	bld_vernote $(README_REVISION) $(ONLDREADME)
-		./bld_vernote \
+		$(VERNOTE_FLAGS) ./bld_vernote \
 			-R `perl $(README_REVISION) $(ONLDREADME)` \
 			-r "$(RELEASE)" -o $@
 
