@@ -63,7 +63,9 @@ CPPFLAGS=		-D_TS_ERRNO
 # and <gelf.h> do not embed this path; they rely on it being in -I instead.
 #
 Darwin_LIBELF_PREFIX:sh=	brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf
-CPPFLAGS_Darwin=	-I$(SRC)/tools/darwin-compat \
+CPPFLAGS_Darwin=	-DSYSV \
+			-_clang=-fno-implicit-modules \
+			-I$(SRC)/tools/darwin-compat \
 			-I$(Darwin_LIBELF_PREFIX)/include/libelf \
 			-_clang=-idirafter$(SRC)/uts/common \
 			-_clang=-idirafter$(SRC)/uts/intel
