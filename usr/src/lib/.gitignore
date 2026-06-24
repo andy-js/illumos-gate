@@ -230,7 +230,6 @@ libnisdb/db_vers_c.h
 libnsl/nis/gen/nis_clnt.h
 
 libresolv2/include/make_os_version
-libresolv2/include/os_version.h
 libresolv2/include/port_ipv6.h
 libresolv2/include/probe_ipv6
 

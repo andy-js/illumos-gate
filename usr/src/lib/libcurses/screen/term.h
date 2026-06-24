@@ -46,6 +46,27 @@
 extern "C" {
 #endif
 
+#define	auto_left_margin 			CUR _b1
+#define	auto_right_margin 			CUR _b2
+#define	no_esc_ctlc 			CUR _b3
+#define	ceol_standout_glitch 			CUR _b4
+#define	eat_newline_glitch 			CUR _b5
+#define	erase_overstrike 			CUR _b6
+#define	generic_type 			CUR _b7
+#define	hard_copy 			CUR _b8
+#define	has_meta_key 			CUR _b9
+#define	has_status_line 			CUR _b10
+#define	insert_null_glitch 			CUR _b11
+#define	memory_above 			CUR _b12
+#define	memory_below 			CUR _b13
+#define	move_insert_mode 			CUR _b14
+#define	move_standout_mode 			CUR _b15
+#define	over_strike 			CUR _b16
+#define	status_line_esc_ok 			CUR _b17
+#define	dest_tabs_magic_smso 			CUR _b18
+#define	tilde_glitch 			CUR _b19
+#define	transparent_underline 			CUR _b20
+#define	xon_xoff 			CUR _b21
 #define	needs_xon_xoff 			CURB _needs_xon_xoff
 #define	prtr_silent 			CURB _prtr_silent
 #define	hard_cursor 			CURB _hard_cursor
@@ -62,6 +83,14 @@ extern "C" {
 #define	semi_auto_right_margin 		CURB _semi_auto_right_margin
 #define	cpi_changes_res 		CURB _cpi_changes_res
 #define	lpi_changes_res 		CURB _lpi_changes_res
+#define	columns 			CUR _c1
+#define	init_tabs 			CUR _c2
+#define	lines 			CUR _c3
+#define	lines_of_memory 			CUR _c4
+#define	magic_cookie_glitch 			CUR _c5
+#define	padding_baud_rate 			CUR _c6
+#define	virtual_terminal 			CUR _c7
+#define	width_status_line 			CUR _c8
 #define	num_labels 			CURN _num_labels
 #define	label_height 			CURN _labl_height
 #define	label_width 			CURN _labl_width
