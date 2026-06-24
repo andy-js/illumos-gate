@@ -1162,13 +1162,64 @@ else
   tail -20 "$DMAKE_BUILD/build.log" >&2
 fi
 
+# Build illumos msgfmt and xgettext
+#
+# On macOS the build uses MSGFMT=$(ONBLD_TOOLS)/bin/$(MACH)/msgfmt and
+# XGETTEXT=$(ONBLD_TOOLS)/bin/$(MACH)/xgettext.  Build them here so they
+# are available as pre-installed tools when running nightly(1) with +t.
+echo ""
+echo "=== Building msgfmt and xgettext ==="
+MSGFMT_CMDDIR="$SRC/cmd/msgfmt"
+MSGFMT_BUILD="$BUILD_TMPDIR/msgfmt"
+rm -rf "$MSGFMT_BUILD" && mkdir -p "$MSGFMT_BUILD"
+
+_msgfmt_cflags() {
+  /usr/bin/clang -finline -fno-inline-functions -fno-builtin \
+    -D__sun -std=gnu89 \
+    -DSYSV -fno-implicit-modules -Wno-typedef-redefinition \
+    -I"$MSGFMT_CMDDIR" -I"$SRC/lib/libc/inc" \
+    -I"$SRC/tools/darwin-compat" \
+    -DTEXTDOMAINMAX=256 \
+    '-D__NORETURN=__attribute__((__noreturn__))' \
+    -Wno-deprecated-declarations -Wno-format \
+    -Wno-incompatible-pointer-types-discards-qualifiers \
+    -Wno-parentheses \
+    "$@"
+}
+
+# Generate lexer source from .l file
+/usr/bin/lex -t "$MSGFMT_CMDDIR/xgettext.lx.l" > "$MSGFMT_BUILD/xgettext.lx.c" &&
+
+# Compile xgettext
+_msgfmt_cflags -c "$MSGFMT_CMDDIR/xgettext.c" -o "$MSGFMT_BUILD/xgettext.o" &&
+_msgfmt_cflags -Wno-unused-label \
+    -c "$MSGFMT_BUILD/xgettext.lx.c" -o "$MSGFMT_BUILD/xgettext.lx.o" &&
+/usr/bin/clang -o "$MSGFMT_BUILD/xgettext" \
+    "$MSGFMT_BUILD/xgettext.o" "$MSGFMT_BUILD/xgettext.lx.o" &&
+
+# Compile msgfmt
+_msgfmt_cflags -c "$MSGFMT_CMDDIR/msgfmt.c"      -o "$MSGFMT_BUILD/msgfmt.o" &&
+_msgfmt_cflags -c "$MSGFMT_CMDDIR/check_header.c" -o "$MSGFMT_BUILD/check_header.o" &&
+_msgfmt_cflags -c "$MSGFMT_CMDDIR/option.c"       -o "$MSGFMT_BUILD/option.o" &&
+_msgfmt_cflags -c "$MSGFMT_CMDDIR/util.c"         -o "$MSGFMT_BUILD/util.o" &&
+/usr/bin/clang -o "$MSGFMT_BUILD/msgfmt" \
+    "$MSGFMT_BUILD/msgfmt.o" "$MSGFMT_BUILD/check_header.o" \
+    "$MSGFMT_BUILD/option.o" "$MSGFMT_BUILD/util.o" &&
+
+# Install
+cp "$MSGFMT_BUILD/xgettext" "$ONBLD_BIN/xgettext" &&
+cp "$MSGFMT_BUILD/msgfmt"   "$ONBLD_BIN/msgfmt" &&
+chmod 755 "$ONBLD_BIN/xgettext" "$ONBLD_BIN/msgfmt" &&
+echo "  ✓ xgettext, msgfmt" ||
+echo "  ✗ xgettext/msgfmt build FAILED"
+
 # Create .bldtools_done stamp file so Makefile skips the tools rebuild
 touch "$ONBLD_ROOT/.bldtools_done"
 echo "  .bldtools_done stamp created"
 
 echo ""
 echo "=== Summary ==="
-for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl smatch dmake; do
+for tool in ctfconvert ctfmerge ctfdiff ctfdump ctfstrip ctfstabs cw install rpcgen sgsmsg geniconvtbl smatch dmake xgettext msgfmt; do
   if [ -x "$ONBLD_BIN/$tool" ]; then
     echo "  ✓ $tool"
   else

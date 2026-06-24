@@ -651,11 +651,32 @@ dump_structure(short Booleans[], short Numbers[], short Strings[])
 					    (unsigned)term_names +
 					    string_table);
 				}
-				unlink(linkname);
-				if (link(filename, linkname) < 0)
-					syserr_abort("Can't link %s to %s",
-					    filename, linkname);
-				DEBUG(1, "Linked %s\n", linkname);
+				{
+				struct stat src_st, dst_st;
+				/*
+				 * On case-insensitive file systems (e.g. macOS
+				 * APFS), 'filename' and 'linkname' may resolve
+				 * to the same path when they differ only in
+				 * case.  Compare inodes: if they already match,
+				 * the alias is already accessible and no link
+				 * operation is needed.
+				 */
+				if (stat(filename, &src_st) == 0 &&
+				    stat(linkname, &dst_st) == 0 &&
+				    src_st.st_dev == dst_st.st_dev &&
+				    src_st.st_ino == dst_st.st_ino) {
+					DEBUG(1,
+					    "Skipping same-file link: %s\n",
+					    linkname);
+				} else {
+					unlink(linkname);
+					if (link(filename, linkname) < 0)
+						syserr_abort(
+						    "Can't link %s to %s",
+						    filename, linkname);
+					DEBUG(1, "Linked %s\n", linkname);
+				}
+			}
 			} else DEBUG(1, "Would have linked %s\n", linkname);
 		}
 	}

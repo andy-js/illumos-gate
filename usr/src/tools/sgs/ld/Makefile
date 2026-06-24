@@ -59,7 +59,9 @@ MAPFILES=
 install: $(ROOTONBLDMACH64PROG) $(ROOTONBLDBINMACH64)/ld.sgs
 
 $(ROOTONBLDBINMACH64)/ld.sgs: $(PROG)
-	$(INS.rename)
+	$(RM) $@
+	$(INS) -s -m $(FILEMODE) -f $(@D) $(PROG)
+	$(MV) $(@D)/$(PROG) $@
 #else
 install: $(ROOTONBLDMACH64PROG)
 #endif
