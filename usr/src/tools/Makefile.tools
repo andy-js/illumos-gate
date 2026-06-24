@@ -65,6 +65,7 @@ CPPFLAGS=		-D_TS_ERRNO
 Darwin_LIBELF_PREFIX:sh=	brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf
 CPPFLAGS_Darwin=	-DSYSV \
 			-_clang=-fno-implicit-modules \
+			-_clang=-Wno-typedef-redefinition \
 			-I$(SRC)/tools/darwin-compat \
 			-I$(Darwin_LIBELF_PREFIX)/include/libelf \
 			-_clang=-idirafter$(SRC)/uts/common \

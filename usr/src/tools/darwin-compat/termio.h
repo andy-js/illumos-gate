@@ -23,4 +23,14 @@
 #define	termio	termios
 #define	NCC	NCCS
 
+/*
+ * illumos curses.h uses SGTTY/SGTTYS as typedefs for terminal state.
+ * On illumos with SYSV defined, curses.h typedefs struct termio/termios to
+ * SGTTY/SGTTYS.  Define them unconditionally here so they are available
+ * regardless of how the SYSV preprocessor path resolves under parallel
+ * compilation on macOS.  Duplicate identical typedefs are permitted in C11.
+ */
+typedef struct termios	SGTTY;
+typedef struct termios	SGTTYS;
+
 #endif	/* _TERMIO_H */
