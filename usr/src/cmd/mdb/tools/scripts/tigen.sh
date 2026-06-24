@@ -39,7 +39,7 @@
 # are included that simply access the arrays and return the saved properties.
 #
 
-PATH=/usr/bin; export PATH
+PATH=/usr/bin:/bin; export PATH
 
 PROGNAME=$(basename "$0")
 
@@ -54,7 +54,7 @@ extract_section()
 	typeset skel="$1"
 	typeset secname="$2"
 
-	nawk <$skel -v name=$secname -v skel=$skel '
+	awk <$skel -v name=$secname -v skel=$skel '
 	    /\/\* [^ ]* [^ ]* \*\// && $3 == name {
 		if ($2 == "BEGIN") {
 			printing = 1;
@@ -142,11 +142,10 @@ for term in $termlist; do
 			echo "`basename $0`: unknown type for $attr: $type" >& 2
 			exit 1
 		esac
-		echo "\t{ \"$attr\", $type, (void *)$data },"
+		printf '\t{ "%s", %s, (void *)%s },\n' "$attr" "$type" "$data"
 	done
 
-	echo "\t{ NULL, 0, NULL }"
-	echo "};\n"
+	printf '\t{ NULL, 0, NULL }\n};\n'
 
 	$verbose && echo "done" >& 2
 done
@@ -159,9 +158,9 @@ echo "# 1 \"dynamic array from tigen\""
 echo "static const termio_desc_t termio_db[] = {"
 for term in $termlist; do
 	cterm=$(echo "$term" |tr '-' '_')
-	echo "\t{ \"$term\", ${cterm}_attrs },"
+	printf '\t{ "%s", %s_attrs },\n' "$term" "$cterm"
 done
-echo "\t{ NULL, NULL }\n};"
+printf '\t{ NULL, NULL }\n};\n'
 
 extract_section $terminfo_skel EPILOGUE
 

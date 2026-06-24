@@ -23,6 +23,38 @@ extern "C" {
  */
 #define	_RESTRICT_KYWD	restrict
 
+/*
+ * When sgs/include is placed before the illumos proto-area include path,
+ * this stub is picked up instead of the real sys/feature_tests.h which
+ * normally includes sys/ccompile.h.  Tools like elfcap.chk also include
+ * illumos system headers (stdio.h, stdlib.h) that rely on the compiler-
+ * attribute macros (__PRINTFLIKE, __NORETURN, etc.) defined in ccompile.h.
+ * Provide equivalent definitions here so those headers compile correctly
+ * under macOS Clang.
+ */
+#if defined(__GNUC__) || defined(__ATTRIBUTE_IMPLEMENTED)
+#define	__PRINTFLIKE(__n)	__attribute__((__format__(printf, __n, (__n)+1)))
+#define	__VPRINTFLIKE(__n)	__attribute__((__format__(printf, __n, 0)))
+#define	__KPRINTFLIKE(__n)	__attribute__((__format__(printf, __n, (__n)+1)))
+#define	__KVPRINTFLIKE(__n)	__attribute__((__format__(printf, __n, 0)))
+#ifndef	__NORETURN
+#define	__NORETURN		__attribute__((__noreturn__))
+#endif
+#else
+#define	__PRINTFLIKE(__n)
+#define	__VPRINTFLIKE(__n)
+#define	__KPRINTFLIKE(__n)
+#define	__KVPRINTFLIKE(__n)
+#ifndef	__NORETURN
+#define	__NORETURN
+#endif
+#endif	/* __GNUC__ || __ATTRIBUTE_IMPLEMENTED */
+
+/* _NORETURN_KYWD is used in illumos stdlib.h for abort() etc. */
+#ifndef	_NORETURN_KYWD
+#define	_NORETURN_KYWD	/* nothing — C89 compat */
+#endif
+
 #ifdef	__cplusplus
 }
 #endif

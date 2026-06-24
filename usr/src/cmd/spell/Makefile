@@ -80,7 +80,8 @@ spellin1 hashmk1 := CFLAGS = $(NATIVE_CFLAGS)
 spellin1 hashmk1 := POST_PROCESS =
 spellin1 hashmk1 := CPPFLAGS =
 spellin1 hashmk1 := LDLIBS =
-spellin1 hashmk1 := LDFLAGS = $(BDIRECT)
+spellin1 hashmk1 := LDFLAGS =
+spellin1 hashmk1 := LDCHECKS =
 spellin1 hashmk1 := NATIVE_LIBS = libc.so
 
 $(ROOTSPELLD)/% $(ROOTVARADMD)/% : %

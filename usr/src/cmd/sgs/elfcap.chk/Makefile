@@ -30,7 +30,16 @@ NATIVE_LIBS +=	libc.so
 # files they will need to rebuild that, but the same is true if we move
 # this into tools (and it becomes more annoying).
 #
-CPPFLAGS =	-I$(SRC)/tools/sgs/include $(CPPFLAGS.native) -I$(ELFCAP)
+# On Darwin the proto-area system headers (stdio.h, stdlib.h) reference
+# Solaris libc internals (e.g. __iob[]) that do not exist in macOS libc.
+# Use $(NATIVE_ADJUNCT)/include (macOS /usr/include) directly instead of
+# the full $(CPPFLAGS.native) which includes the proto-area headers.
+#
+CPPFLAGS_ELFCAP_SunOS =	$(CPPFLAGS.native)
+CPPFLAGS_ELFCAP_Darwin =	-I$(NATIVE_ADJUNCT)/include
+CPPFLAGS =	-I$(SRC)/tools/sgs/include \
+		$(CPPFLAGS_ELFCAP_$(BUILD_OS)) \
+		-I$(ELFCAP)
 LDFLAGS += $(BDIRECT)
 
 all: $(PROG)

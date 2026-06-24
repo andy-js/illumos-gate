@@ -847,6 +847,12 @@ LINK.cc=		$(CCC) $(CCFLAGS) $(CPPFLAGS) $(NORUNPATH) \
 LINK64.cc=		$(CCC) $(CCFLAGS64) $(CPPFLAGS) $(NORUNPATH) \
 			$(LDFLAGS) $(CCNEEDED64) $(LDCHECKS)
 
+# NATIVELINK.c is used for host (native) helper tools built with $(NATIVECC).
+# On Darwin, $(LDFLAGS) and $(LDCHECKS) contain Solaris-specific linker flags
+# (-Bdirect, -zassert-deflib, etc.) that macOS ld does not understand, so they
+# are intentionally omitted here.
+NATIVELINK.c=		$(NATIVECC) $(CFLAGS) $(CPPFLAGS)
+
 # For some future builds, NATIVE_MACH and MACH might be different.
 # Therefore, NATIVE_MACH needs to be redefined in the
 # environment as `uname -p` to override this macro.

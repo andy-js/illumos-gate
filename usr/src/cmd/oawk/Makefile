@@ -108,7 +108,7 @@ proctab.c :	$(MAKEPRCTAB)
 		$(MAKEPRCTAB) > $@
 
 $(MAKEPRCTAB) :	$(NATIVEDIR) $(NATIVEOBJS)
-		$(LINK.c) $(NATIVEOBJS) -o $@ $(XLDLIBS5CC)
+		$(NATIVELINK.c) $(NATIVEOBJS) -o $@ $(XLDLIBS5CC)
 
 install :	all $(ROOTPROG)
 
