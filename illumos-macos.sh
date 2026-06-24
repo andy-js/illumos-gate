@@ -52,12 +52,14 @@ export NATIVE_PRIMARY_CCC="clang,/usr/bin/clang++,clang"
 # These provide:
 #   - sys/sysmacros.h stub (required by lz4.c used in makesoftcore etc.)
 #   - noreturn_compat.h: defines __NORETURN before ficl.h redefines __dead2
+#   - libelf.h / gelf.h from Homebrew portable-libelf (for setdynflag, mdb)
 # The uts/common include path is added via -idirafter so that illumos
 # kernel headers (sys/byteorder.h, sys/note.h, etc.) are found as a
 # fallback after macOS SDK headers, without conflicting with them.
 _DARWIN_COMPAT="$CODEMGR_WS/usr/src/tools/darwin-compat"
-export NATIVE_CPPFLAGS="-I${_DARWIN_COMPAT} -include ${_DARWIN_COMPAT}/noreturn_compat.h -idirafter${CODEMGR_WS}/usr/src/uts/common -idirafter${CODEMGR_WS}/usr/src/uts/intel"
-unset _DARWIN_COMPAT
+_LIBELF_PREFIX=$(brew --prefix libelf 2>/dev/null || echo /usr/local/opt/libelf)
+export NATIVE_CPPFLAGS="-I${_DARWIN_COMPAT} -I${_LIBELF_PREFIX}/include/libelf -include ${_DARWIN_COMPAT}/noreturn_compat.h -idirafter${CODEMGR_WS}/usr/src/uts/common -idirafter${CODEMGR_WS}/usr/src/uts/intel"
+unset _DARWIN_COMPAT _LIBELF_PREFIX
 
 # -----------------------------------------------------------------------
 # Sysroot / adjunct proto (provides illumos headers and libraries)

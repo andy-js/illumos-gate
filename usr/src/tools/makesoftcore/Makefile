@@ -32,7 +32,11 @@ UTS_CPPFLAGS_Darwin =
 CPPFLAGS +=	$(UTS_CPPFLAGS_$(BUILD_OS))
 OBJS=		makesoftcore.o lz4.o
 SRCS=		makesoftcore.c $(LZ4)/lz4.c
-LDLIBS=		-lumem
+# On illumos, ficl uses libumem for its allocator.
+# On Darwin (macOS), libumem is not a system library; malloc/free from
+# the system libc are sufficient for the host-native makesoftcore tool.
+SunOS_LDLIBS=	-lumem
+LDLIBS=		$($(BUILD_OS)_LDLIBS)
 NATIVE_LIBS +=	libumem.so
 
 # not linted

@@ -42,7 +42,9 @@ all: $(ALL_SOS)
 
 include $(SRC)/lib/iconv_modules/Makefile.iconv
 
-LDFLAGS = $(DYNFLAGS) $(LDLIBS)
+LDLIBS = $(LDLIBS32) -lc
+
+LDFLAGS = $(DYNFLAGS)
 
 CFLAGS		+= -D_REENTRANT
 

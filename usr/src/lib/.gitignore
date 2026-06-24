@@ -132,7 +132,6 @@ libc/port/gen/new_list.c
 
 libcurses/screen/curses.h
 libcurses/screen/keycaps
-libcurses/screen/keyname.c
 libcurses/screen/termcap.c
 libcurses/screen/tifget.c
 libcurses/screen/tifnames.c
