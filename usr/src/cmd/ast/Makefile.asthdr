@@ -73,7 +73,13 @@ $(ROOTHDRDIR)/%: $(HDRDIR32)/% $(HDRDIR64)/%
 	    { \
 	        set +o errexit ; \
 	        print -n "$${boilerplate}" ; \
-	        /usr/bin/diff -D $(AST64BITCPPSYMBOL) "$(HDRDIR32)/$(@F)" "$(HDRDIR64)/$(@F)" ; true ;\
+	        diff_out=`/usr/bin/diff -D $(AST64BITCPPSYMBOL) \
+	            "$(HDRDIR32)/$(@F)" "$(HDRDIR64)/$(@F)"` ; \
+	        if [[ -n "$$diff_out" ]]; then \
+	            printf "%s\n" "$$diff_out" ; \
+	        else \
+	            cat "$(HDRDIR32)/$(@F)" ; \
+	        fi ; \
 	    } >"tmpastinclude/$(@F)" ; \
 	fi
 	$(INS) -s -m $(FILEMODE) -f $(@D) "tmpastinclude/$(@F)"

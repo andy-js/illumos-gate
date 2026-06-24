@@ -196,7 +196,7 @@ main(int argc, char *argv[])
 	compressedSize = lz4_compress(uncompressed, compressed,
 	    uncompressedSize, compressedSize, 0);
 
-	fprintf(f, "static size_t ficlSoftcoreUncompressedSize = %d; "
+	fprintf(f, "static size_t ficlSoftcoreUncompressedSize = %zu; "
 	    "/* not including trailing null */\n", uncompressedSize);
 	fprintf(f, "\n");
 	fprintf(f, "#if !FICL_WANT_LZ4_SOFTCORE\n");
@@ -209,7 +209,7 @@ main(int argc, char *argv[])
 	fprintf(f, "\n");
 	fprintf(f, "extern int lz4_decompress(void *, void *, size_t, "
 	    "size_t, int);\n\n");
-	fprintf(f, "static unsigned char ficlSoftcoreCompressed[%d] = "
+	fprintf(f, "static unsigned char ficlSoftcoreCompressed[%zu] = "
 	    "{\n", compressedSize);
 	fprintDataAsHex(f, compressed, compressedSize);
 	fprintf(f, "\t};\n");

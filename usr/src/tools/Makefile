@@ -117,9 +117,7 @@ i386_SUBDIRS=			\
 
 #
 # On Darwin, exclude only tools that require deep Solaris kernel/libc
-# integration unavailable on macOS:
-#
-#   makesoftcore: creates Solaris soft-core format, not relevant on macOS
+# integration unavailable on macOS.
 #
 # All other tools now build on Darwin after porting work.
 #
@@ -161,6 +159,7 @@ Darwin_UNSHIPPED_SUBDIRS =	\
 Darwin_i386_SUBDIRS=		\
 	cpcgen			\
 	elfextract		\
+	makesoftcore		\
 	mbh_patch		\
 	btxld
 

@@ -23,7 +23,6 @@
 /*	  All Rights Reserved  	*/
 
 #include "awk.h"
-#include <stdio.h>
 
 struct tok
 {	char *tnm;

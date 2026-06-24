@@ -151,7 +151,9 @@ extern "C" {
 #include <stdint.h>
 #include <string.h>
 
+#ifndef	__dead2
 #define	__dead2	__NORETURN
+#endif
 extern void pager_open(void);
 extern int pager_output(const char *);
 extern void pager_close(void);
