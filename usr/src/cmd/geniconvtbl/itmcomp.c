@@ -44,7 +44,11 @@
 #endif
 #define	ITMSUFFIX	".bt"
 #define	ME_DEFAULT	"geniconvtbl"
+#ifdef __APPLE__
+#define	CPP_PATH	"/usr/bin/cpp"
+#else
 #define	CPP_PATH	"/usr/lib/cpp"
+#endif
 
 itmc_ref_t	*ref_first[ITMC_OBJ_LAST + 1];
 itmc_ref_t	*ref_last[ITMC_OBJ_LAST + 1];

@@ -918,7 +918,8 @@ GT_EOF
 cd "$GENICONV_BUILD"
 
 # Generate parser with bison 3.x yacc-compat mode; fallback to system yacc
-BISON="/usr/local/Cellar/bison/3.8.2/bin/bison"
+BISON="$(brew --prefix bison 2>/dev/null)/bin/bison"
+[ -x "$BISON" ] || BISON="/usr/local/Cellar/bison/3.8.2/bin/bison"
 [ -x "$BISON" ] || BISON="/usr/bin/bison"
 "$BISON" -y -d -o y.tab.c "$GENICONV_SRC/itm_comp.y" 2>/dev/null
 sed -f "$GENICONV_SRC/yacc.sed" y.tab.c > y.tab.c.tmp && mv y.tab.c.tmp y.tab.c

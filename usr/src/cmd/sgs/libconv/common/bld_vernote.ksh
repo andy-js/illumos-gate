@@ -156,10 +156,10 @@ fi
 
 if [[ $MACH = "sparc" ]]; then
 	build_sparcnote
-elif [[ $(uname -s) = "Darwin" ]]; then
-	build_darwinnote
 elif [[ $MACH = "i386" ]]; then
 	build_i386note
+elif [[ $(uname -s) = "Darwin" ]]; then
+	build_darwinnote
 else
 	echo "I don't know how to build a vernote.s for ${MACH}, so sorry"
 	exit 1
