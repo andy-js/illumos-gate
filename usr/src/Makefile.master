@@ -679,6 +679,14 @@ CPPFLAGS.native=$(ENVCPPFLAGS1) $(ENVCPPFLAGS2) $(ENVCPPFLAGS3) \
 		$(ENVCPPFLAGS4) -I$(NATIVE_ADJUNCT)/include
 CPPFLAGS=	$(CPPFLAGS.first) $(CPPFLAGS.master)
 AS_CPPFLAGS=	$(CPPFLAGS.first) $(CPPFLAGS.master)
+#
+# On macOS (case-insensitive filesystem), %.o: %.s pattern rules can match
+# .S files, causing the cross-compiler to treat them as plain assembly (no
+# C preprocessor).  Force -x assembler-with-cpp so that #include directives
+# in assembly source files (e.g. <sys/asm_linkage.h>) are always expanded.
+#
+Darwin_AS_CPPFLAGS_EXTRA=	-x assembler-with-cpp
+AS_CPPFLAGS +=			$($(BUILD_OS)_AS_CPPFLAGS_EXTRA)
 JAVAFLAGS=	-source 7 -target 7 -Xlint:deprecation,-options
 $(BLD_JAVA_11)JAVAFLAGS=	-source 7 -target 7 -Xlint:-options
 

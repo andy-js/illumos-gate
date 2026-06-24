@@ -143,3 +143,14 @@ MAPFILES=
 LDLIBS32=
 LDLIBS64=
 #endif
+
+#
+# On Darwin, native tools produce Mach-O binaries linked by Apple ld.
+# Makefile.master sets AR_Darwin to the bsros ELF archiver (SVR4 format),
+# which is needed for cross-compile target libraries (processed by ctfmerge
+# and the Solaris linker).  However, Apple ld requires BSD-format archives
+# for Mach-O objects.  Override AR_Darwin here so that native-tools builds
+# (which always include Makefile.native) use the macOS system ar.
+#
+AR_Darwin=	/usr/bin/ar
+AR=		$(AR_$(BUILD_OS))
