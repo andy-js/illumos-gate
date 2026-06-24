@@ -46,9 +46,11 @@ CFLAGS += $(CCVERBOSE)
 CERRWARN += $(CNOWARN_UNINIT)
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-switch
+CERRWARN += -_clang=-Wno-parentheses
+CERRWARN += -_clang=-Wno-switch
 
 # because of labels from yacc
-escparse.o := CERRWARN += -_gcc=-Wno-unused-label
+escparse.o := CERRWARN += -_gcc=-Wno-unused-label -_clang=-Wno-unused-label
 
 # esclex.c is flex-generated; flex uses uint8_t* internally while the
 # .l source treats yytext as char*: suppress pointer-sign mismatches.

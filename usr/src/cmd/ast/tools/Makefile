@@ -84,10 +84,13 @@ CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-implicit-fallthrough
 CERRWARN += -_gcc=-Wno-unused-value
 CERRWARN += $(CNOWARN_UNINIT)
-# clang (used for native host build on macOS) warns about string+int arithmetic
-# and const char[] ident strings that are unused
-CERRWARN += -_gcc=-Wno-string-plus-int
-CERRWARN += -_gcc=-Wno-unused-const-variable
+# clang (used for native host build on macOS) requires its own -Wno- flags
+CERRWARN += -_clang=-Wno-parentheses
+CERRWARN += -_clang=-Wno-implicit-fallthrough
+CERRWARN += -_clang=-Wno-unused-value
+CERRWARN += -_clang=-Wno-logical-op-parentheses
+CERRWARN += -_clang=-Wno-string-plus-int
+CERRWARN += -_clang=-Wno-unused-const-variable
 SMATCH= off
 
 .KEEP_STATE:

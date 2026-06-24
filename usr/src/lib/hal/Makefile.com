@@ -31,6 +31,9 @@ include $(SRC)/cmd/hal/Makefile.hal
 
 CPPFLAGS =	$(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS) $(CPPFLAGS.master)
 
+# dbus headers use static inline (C99); avoid -std=gnu89 for hal
+CSTD =		$(CSTD_GNU99)
+
 #
 # Ensure `all' is the default target.
 #
