@@ -1,0 +1,18 @@
+# GENERATED FILE - DO NOT EDIT
+$mapfile_version 2
+
+SYMBOL_SCOPE {
+    global:
+        _lib_version;
+        ___Argv;
+        __environ_lock;
+        __longdouble_used;
+        __xpg4;
+        __xpg6;
+        _environ;
+        _mcount;
+        _start_crt;
+        environ;
+    local:
+        *;
+};

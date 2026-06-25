@@ -43,13 +43,29 @@ MAIN2=		main.2
 TEMPLATE1=	map.noexeglobs.1.template
 TEMPLATE2=	map.noexeglobs.2.template
 
+#if $(BUILD_OS) == Darwin
+all install:
+		@true
+#else
 all install:	$(FILES)
+#endif
 
 clean:
 		$(RM) $(SYMS1) $(SYMS2) $(MAIN1) $(MAIN2)
 
+#
+# On Darwin (macOS) cross-compilation builds, the mapfiles are pre-generated
+# and committed to source control.  The Python-based ld linker is far too slow
+# to regenerate them during every build.  Skip clobber of the generated files
+# on Darwin so that the committed copies are preserved.
+#
+#if $(BUILD_OS) == Darwin
+clobber:	clean
+		@true
+#else
 clobber:	clean
 		$(RM) $(FILES)
+#endif
 
 # A number of dynamic executables have their own definitions of interfaces that
 # exist in system libraries.  To prevent name-space pollution it is desirable
