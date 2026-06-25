@@ -28,21 +28,7 @@
  */
 
 #include <sys/types.h>
-#include <sys/time.h>	/* for hrtime_t */
-#ifdef __APPLE__
-/*
- * macOS does not provide gethrtime().  hrtime_t is defined by the sysroot's
- * <sys/time.h> as longlong_t; we provide the implementation via CLOCK_MONOTONIC.
- */
-#include <time.h>
-hrtime_t
-gethrtime(void)
-{
-	struct timespec ts;
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ((hrtime_t)ts.tv_sec * 1000000000LL + ts.tv_nsec);
-}
-#endif	/* __APPLE__ */
+#include <sys/time.h>	/* for hrtime_t and gethrtime() */
 #include <strings.h>
 #include "stats.h"
 #include "alloc.h"
