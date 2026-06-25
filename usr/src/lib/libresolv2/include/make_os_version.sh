@@ -4,10 +4,18 @@
 # All rights reserved.
 #
 
-UNAME_R=`/usr/bin/uname -r`
+# On macOS, mv/rm/cmp live in /bin rather than /usr/bin
+PATH=/usr/bin:/bin; export PATH
 
-OS_MAJOR=`echo $UNAME_R | /usr/bin/sed -e 's/^\([^.]*\).*/\1/'`
-OS_MINOR=`echo $UNAME_R | /usr/bin/sed -e 's/^[^.]*\.\([^.]*\).*/\1/'`
+# When cross-compiling on macOS for illumos, always use Solaris 5.11 version
+if [ "`uname -s`" = "Darwin" ]; then
+	UNAME_R="5.11"
+else
+	UNAME_R=`uname -r`
+fi
+
+OS_MAJOR=`echo $UNAME_R | sed -e 's/^\([^.]*\).*/\1/'`
+OS_MINOR=`echo $UNAME_R | sed -e 's/^[^.]*\.\([^.]*\).*/\1/'`
 OS_VERSION=`echo $UNAME_R | tr '.' '_'`
 
 cat <<EOF > new_os_version.h
@@ -22,12 +30,12 @@ cat <<EOF > new_os_version.h
 EOF
 
 if [ -f os_version.h ]; then
-	if /usr/bin/cmp -s new_os_version.h os_version.h; then
-		/usr/bin/rm -f new_os_version.h
+	if cmp -s new_os_version.h os_version.h; then
+		rm -f new_os_version.h
 	else
-		/usr/bin/rm -f os_version.h
-		/usr/bin/mv new_os_version.h os_version.h
+		rm -f os_version.h
+		mv new_os_version.h os_version.h
 	fi
 else
-	/usr/bin/mv new_os_version.h os_version.h
+	mv new_os_version.h os_version.h
 fi

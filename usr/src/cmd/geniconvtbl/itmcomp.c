@@ -450,15 +450,31 @@ parse_opts(int argc, char **argv)
 		}
 #ifdef __APPLE__
 		/*
-		 * On macOS, the system cpp (clang-based) automatically
-		 * injects built-in headers and system include paths that
-		 * geniconvtbl's lexer cannot parse.  Pass -P (suppress line
-		 * markers) and -undef (suppress predefined macros / system
-		 * header auto-inclusion) so the output only contains the
-		 * content of the .src file itself.
+		 * On macOS the system cpp (clang-based) injects macOS system
+		 * headers that geniconvtbl's lexer cannot parse.  Use
+		 * -nostdinc to suppress macOS system include paths and -P to
+		 * suppress #line markers.  Then add the illumos proto-area
+		 * include directory (from ENVCPPFLAGS1) so that .src files
+		 * can still #include Solaris system headers such as
+		 * <sys/errno.h>.
 		 */
-		(void) cpp_opt_append("-P", NULL);
-		(void) cpp_opt_append("-undef", NULL);
+		{
+			const char *ecp1 = getenv("ENVCPPFLAGS1");
+			(void) cpp_opt_append("-P", NULL);
+			(void) cpp_opt_append("-nostdinc", NULL);
+			if (ecp1 != NULL) {
+				/*
+				 * ENVCPPFLAGS1 is "-I<proto>/usr/include";
+				 * strip the leading "-I" and pass as two
+				 * separate tokens so cpp_opt_append can handle
+				 * the space-separated form.
+				 */
+				const char *ipath = (strncmp(ecp1, "-I", 2) == 0)
+				    ? ecp1 + 2 : ecp1;
+				(void) cpp_opt_append("-I",
+				    (char *)(uintptr_t)ipath);
+			}
+		}
 #endif
 	}
 	return (0);

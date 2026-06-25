@@ -75,6 +75,7 @@ LIBUSR	=	$(LPLIB)/users/liblpusr.a
 
 CERRWARN +=	-_gcc=-Wno-sequence-point
 CERRWARN +=	-_gcc=-Wno-implicit-function-declaration
+CERRWARN +=	-_clang=-Wno-implicit-function-declaration
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	$(CNOWARN_UNINIT)
 CERRWARN +=	-_gcc=-Wno-unused-variable
