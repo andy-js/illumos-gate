@@ -54,7 +54,7 @@ extern "C" {
 
 #define	_INPUTPENDING	cur_term->_iwait
 #define	_PUTS(x, y)	(void) tputs(x, y, _outch)
-#define	_VIDS(na, oa)	(vidupdate((na), (oa), _outch), curscr->_attrs = (na))
+#define	_VIDS(na, oa)	((void)vidupdate((na), (oa), _outch), curscr->_attrs = (na))
 #define	_ONINSERT()	(_PUTS(enter_insert_mode, 1), SP->phys_irm = TRUE)
 #define	_OFFINSERT()	(_PUTS(exit_insert_mode, 1), SP->phys_irm = FALSE)
 #define	_STRNOTEQ(a, b)	(a == NULL ? (b != NULL) : \
