@@ -783,6 +783,20 @@ MAPFILE.INT =		mapfile-intf
 # assignments.
 #
 LDLIBS32 =	$(ENVLDLIBS1) $(ENVLDLIBS2) $(ENVLDLIBS3)
+#
+# On Darwin, the illumos-gcc toolchain's libstdc++ must appear before the
+# ADJUNCT_PROTO sysroot because the sysroot may contain an older libstdc++
+# that lacks the C++11 ABI (std::__cxx11) symbols.  Proto-area subdirectories
+# for krb5 and gss are also listed here so that the source-built libraries
+# take precedence over any stubs in ADJUNCT_PROTO/usr/lib.
+#
+GCCLIBDIR_LDFLAG_Darwin =	-L$(GCCLIBDIR)
+GCCLIBDIR64_LDFLAG_Darwin =	-L$(GCCLIBDIR64)
+PROTO_SUBDIRS_LDFLAG_Darwin =	-L$(ROOT)/usr/lib/krb5 -L$(ROOT)/usr/lib/gss
+PROTO_SUBDIRS_LDFLAG64_Darwin =	-L$(ROOT)/usr/lib/krb5/$(MACH64) \
+				-L$(ROOT)/usr/lib/gss/$(MACH64)
+LDLIBS32 +=	$(GCCLIBDIR_LDFLAG_$(BUILD_OS))
+LDLIBS32 +=	$(PROTO_SUBDIRS_LDFLAG_$(BUILD_OS))
 LDLIBS32 +=	$(ADJUNCT_PROTO:%=-L%/usr/lib -L%/lib -L%/usr/lib/mps)
 LDLIBS.cmd =	$(LDLIBS32)
 LDLIBS.lib =	$(LDLIBS32)
@@ -790,6 +804,8 @@ LDLIBS.lib =	$(LDLIBS32)
 LDLIBS64 =	$(ENVLDLIBS1:%=%/$(MACH64)) \
 		$(ENVLDLIBS2:%=%/$(MACH64)) \
 		$(ENVLDLIBS3:%=%/$(MACH64))
+LDLIBS64 +=	$(GCCLIBDIR64_LDFLAG_$(BUILD_OS))
+LDLIBS64 +=	$(PROTO_SUBDIRS_LDFLAG64_$(BUILD_OS))
 LDLIBS64 +=     $(ADJUNCT_PROTO:%=-L%/usr/lib/$(MACH64) -L%/lib/$(MACH64) -L%/usr/lib/mps/$(MACH64))
 
 #

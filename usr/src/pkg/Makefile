@@ -34,7 +34,7 @@ include $(SRC)/Makefile.master
 # Make sure we're getting a consistent execution environment for the
 # embedded scripts.
 #
-SHELL= /usr/bin/ksh93
+SHELL= $(KSH93)
 
 #
 # To suppress package dependency generation on any system, regardless

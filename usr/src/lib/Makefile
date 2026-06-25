@@ -48,6 +48,7 @@ include ../Makefile.master
 #
 POLICYKIT_SUBDIRS_SunOS=	policykit
 POLICYKIT_SUBDIRS_Linux=	policykit
+POLICYKIT_SUBDIRS_Darwin=	policykit
 POLICYKIT_SUBDIRS=		$(POLICYKIT_SUBDIRS_$(BUILD_OS))
 
 PYTHON_SUBDIRS_SunOS=		pylibbe pysolaris pyzfs
